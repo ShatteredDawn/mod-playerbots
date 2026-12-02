@@ -4,7 +4,8 @@
  */
 
 #include "CurrentCcTargetValue.h"
-#include "PlayerbotAI.h"
+
+#include "Playerbots.h"
 
 class FindCurrentCcTargetStrategy : public FindTargetStrategy
 {
@@ -13,7 +14,7 @@ public:
     {
     }
 
-    void CheckAttacker(Unit* attacker, ThreatManager*) override
+    void CheckAttacker(Unit* attacker, ThreatMgr* threatMgr) override
     {
         if (botAI->HasAura(spell, attacker))
             result = attacker;

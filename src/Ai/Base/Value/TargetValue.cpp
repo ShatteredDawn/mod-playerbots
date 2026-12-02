@@ -5,49 +5,26 @@
 
 #include "TargetValue.h"
 
-#include "CombatManager.h"
 #include "LastMovementValue.h"
 #include "ObjectGuid.h"
 #include "Playerbots.h"
 #include "RtiTargetValue.h"
 #include "ScriptedCreature.h"
-#include "Strategy.h"
-#include "ThreatManager.h"
-
-GuidSet GatherStrategyTargetExclusions(PlayerbotAI* botAI, TargetValueExclusionType type)
-{
-    GuidSet exclusions;
-    if (!botAI || type == TargetValueExclusionType::None || !botAI->HasTargetExclusions())
-        return exclusions;
-
-    for (auto const& strategyName : botAI->GetStrategies(BOT_STATE_COMBAT))
-    {
-        Strategy* strategy = botAI->GetStrategy(strategyName, BOT_STATE_COMBAT);
-        if (!strategy)
-            continue;
-
-        strategy->AppendTargetExclusions(exclusions, type);
-    }
-
-    return exclusions;
-}
+#include "ThreatMgr.h"
 
 Unit* FindTargetStrategy::GetResult() { return result; }
-
-TargetValueExclusionType FindTargetStrategy::GetExclusionType() { return TargetValueExclusionType::None; }
 
 Unit* TargetValue::FindTarget(FindTargetStrategy* strategy)
 {
     GuidVector attackers = botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get();
-    GuidSet const dynamicExclusions = GatherStrategyTargetExclusions(botAI, strategy->GetExclusionType());
     for (ObjectGuid const guid : attackers)
     {
         Unit* unit = botAI->GetUnit(guid);
-        if (!unit || dynamicExclusions.find(guid) != dynamicExclusions.end())
+        if (!unit)
             continue;
 
-        ThreatManager& threatMgr = unit->GetThreatMgr();
-        strategy->CheckAttacker(unit, &threatMgr);
+        ThreatMgr& ThreatMgr = unit->GetThreatMgr();
+        strategy->CheckAttacker(unit, &ThreatMgr);
     }
 
     return strategy->GetResult();
@@ -167,23 +144,24 @@ Unit* FindTargetValue::Calculate()
     {
         return nullptr;
     }
-    for (auto const& [guid, ref] : bot->GetThreatMgr().GetThreatenedByMeList())
+    HostileReference* ref = bot->getHostileRefMgr().getFirst();
+    while (ref)
     {
-        Unit* unit = ref->GetOwner();
-        if (!unit)
-            continue;
-
+        ThreatMgr* threatManager = ref->GetSource();
+        Unit* unit = threatManager->GetOwner();
         std::wstring wnamepart;
         Utf8toWStr(unit->GetName(), wnamepart);
         wstrToLower(wnamepart);
         if (!qualifier.empty() && qualifier.length() == wnamepart.length() && Utf8FitTo(qualifier, wnamepart))
+        {
             return unit;
+        }
+        ref = ref->next();
     }
-
     return nullptr;
 }
 
-void FindBossTargetStrategy::CheckAttacker(Unit* attacker, ThreatManager*)
+void FindBossTargetStrategy::CheckAttacker(Unit* attacker, ThreatMgr* threatManager)
 {
     UnitAI* unitAI = attacker->GetAI();
     BossAI* bossAI = dynamic_cast<BossAI*>(unitAI);

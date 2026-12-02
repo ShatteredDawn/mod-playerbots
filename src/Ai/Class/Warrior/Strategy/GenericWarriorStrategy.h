@@ -7,8 +7,6 @@
 #define _PLAYERBOT_GENERICWARRIORSTRATEGY_H
 
 #include "CombatStrategy.h"
-#include "CreateNextAction.h"
-#include "WarriorActions.h"
 
 class PlayerbotAI;
 
@@ -49,7 +47,8 @@ private:
     static ActionNode* charge([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "charge",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -58,7 +57,8 @@ private:
     static ActionNode* mocking_blow([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "mocking blow",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -67,7 +67,8 @@ private:
     static ActionNode* overpower([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "overpower",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -76,7 +77,8 @@ private:
     static ActionNode* berserker_rage([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
+            "berserker rage",
+            /*P*/ { NextAction("berserker stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -85,7 +87,8 @@ private:
     static ActionNode* recklessness([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
+            "recklessness",
+            /*P*/ { NextAction("berserker stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -94,7 +97,8 @@ private:
     static ActionNode* whirlwind([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
+            "whirlwind",
+            /*P*/ { NextAction("berserker stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -103,7 +107,8 @@ private:
     static ActionNode* pummel([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
+            "pummel",
+            /*P*/ { NextAction("berserker stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -112,7 +117,8 @@ private:
     static ActionNode* intercept([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
+            "intercept",
+            /*P*/ { NextAction("berserker stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -121,7 +127,8 @@ private:
     static ActionNode* taunt([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "taunt",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -130,7 +137,8 @@ private:
     static ActionNode* revenge([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "revenge",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -139,7 +147,8 @@ private:
     static ActionNode* shield_block([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "shield block",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -148,7 +157,8 @@ private:
     static ActionNode* disarm([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "disarm",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -157,7 +167,8 @@ private:
     static ActionNode* shield_wall([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "shield wall",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -166,7 +177,8 @@ private:
     static ActionNode* intervene([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastDefensiveStanceAction>(1.0f) },
+            "intervene",
+            /*P*/ { NextAction("defensive stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -175,7 +187,8 @@ private:
     static ActionNode* mortal_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "mortal strike",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -184,7 +197,8 @@ private:
     static ActionNode* retaliation([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "retaliation",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -193,7 +207,8 @@ private:
     static ActionNode* shattering_throw([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBattleStanceAction>(1.0f) },
+            "shattering throw",
+            /*P*/ { NextAction("battle stance") },
             /*A*/ {},
             /*C*/ {}
         );

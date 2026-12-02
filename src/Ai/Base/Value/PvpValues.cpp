@@ -5,57 +5,77 @@
 
 #include "PvpValues.h"
 
+#include "BattlegroundEY.h"
 #include "BattlegroundMgr.h"
-#include "AreaDefines.h"
+#include "BattlegroundWS.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 
-Player* FlagCarrierValue::GetBattlegroundFlagCarrier(Battleground& battleground) const
-{
-    const uint32_t mapId = battleground.GetMapId();
-
-    if (mapId != MAP_WARSONG_GULCH && mapId != MAP_EYE_OF_THE_STORM)
-    {
-        return nullptr;
-    }
-
-    const TeamId botTeamId = this->bot->GetTeamId();
-    const TeamId opposedTeamId = botTeamId == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE;
-
-    TeamId flagCarrierTeamIdLookup = TEAM_NEUTRAL;
-
-    if (mapId == MAP_WARSONG_GULCH)
-    {
-        flagCarrierTeamIdLookup = this->sameTeam ? botTeamId : opposedTeamId;
-    }
-
-    const ObjectGuid& flagCarrierGUID = battleground.GetFlagPickerGUID(flagCarrierTeamIdLookup);
-
-    if (flagCarrierGUID.IsEmpty())
-    {
-        return nullptr;
-    }
-
-    Player* const flagCarrier = ObjectAccessor::GetPlayer(battleground.GetBgMap(), flagCarrierGUID);
-
-    if (flagCarrier == nullptr)
-    {
-        return nullptr;
-    }
-
-    return flagCarrier;
-}
-
 Unit* FlagCarrierValue::Calculate()
 {
-    Battleground* const battleground = this->bot->GetBattleground();
+    Unit* carrier = nullptr;
 
-    if (battleground == nullptr)
+    if (botAI->GetBot()->InBattleground())
     {
-        return nullptr;
+        if (botAI->GetBot()->GetBattlegroundTypeId() == BattlegroundTypeId::BATTLEGROUND_WS)
+        {
+            BattlegroundWS* bg = (BattlegroundWS*)botAI->GetBot()->GetBattleground();
+
+            if (!bg)
+                return nullptr;
+
+            if ((!sameTeam && bot->GetTeamId() == TEAM_HORDE || (sameTeam && bot->GetTeamId() == TEAM_ALLIANCE)) &&
+                !bg->GetFlagPickerGUID(TEAM_HORDE).IsEmpty())
+                carrier = ObjectAccessor::GetPlayer(bg->GetBgMap(), bg->GetFlagPickerGUID(TEAM_HORDE));
+
+            if ((!sameTeam && bot->GetTeamId() == TEAM_ALLIANCE || (sameTeam && bot->GetTeamId() == TEAM_HORDE)) &&
+                !bg->GetFlagPickerGUID(TEAM_ALLIANCE).IsEmpty())
+                carrier = ObjectAccessor::GetPlayer(bg->GetBgMap(), bg->GetFlagPickerGUID(TEAM_ALLIANCE));
+
+            if (carrier)
+            {
+                if (ignoreRange || bot->IsWithinDistInMap(carrier, sPlayerbotAIConfig.sightDistance))
+                {
+                    return carrier;
+                }
+                else
+                    return nullptr;
+            }
+        }
+
+        if (botAI->GetBot()->GetBattlegroundTypeId() == BATTLEGROUND_EY)
+        {
+            BattlegroundEY* bg = (BattlegroundEY*)botAI->GetBot()->GetBattleground();
+
+            if (!bg)
+                return nullptr;
+
+            if (bg->GetFlagPickerGUID().IsEmpty())
+                return nullptr;
+
+            Player* fc = ObjectAccessor::GetPlayer(bg->GetBgMap(), bg->GetFlagPickerGUID());
+            if (!fc)
+                return nullptr;
+
+            if (!sameTeam && (fc->GetTeamId() != bot->GetTeamId()))
+                carrier = fc;
+
+            if (sameTeam && (fc->GetTeamId() == bot->GetTeamId()))
+                carrier = fc;
+
+            if (carrier)
+            {
+                if (ignoreRange || bot->IsWithinDistInMap(carrier, sPlayerbotAIConfig.sightDistance))
+                {
+                    return carrier;
+                }
+                else
+                    return nullptr;
+            }
+        }
     }
 
-    return this->GetBattlegroundFlagCarrier(*battleground);
+    return carrier;
 }
 
 std::vector<CreatureData const*> BgMastersValue::Calculate()
@@ -116,7 +136,7 @@ CreatureData const* BgMasterValue::NearestBm(bool allowDead)
         if (rbmPair && rDist <= dist)
             continue;
 
-        CreatureTemplate const* bmTemplate = sObjectMgr->GetCreatureTemplate(bmPair->id);
+        CreatureTemplate const* bmTemplate = sObjectMgr->GetCreatureTemplate(bmPair->id1);
         if (!bmTemplate)
             continue;
 

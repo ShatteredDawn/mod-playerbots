@@ -6,9 +6,7 @@
 #include "Talentspec.h"
 
 #include "Event.h"
-#include "Player.h"
-#include "SpellMgr.h"
-#include "World.h"
+#include "Playerbots.h"
 
 uint32 TalentSpec::TalentListEntry::tabPage() const
 {
@@ -142,7 +140,7 @@ bool TalentSpec::CheckTalents(uint32 level, std::ostringstream* out)
 }
 
 // Set the talents for the bots to the current spec.
-void TalentSpec::ApplyTalents(Player* bot, std::ostringstream*)
+void TalentSpec::ApplyTalents(Player* bot, std::ostringstream* out)
 {
     for (auto& entry : talents)
     {
@@ -316,10 +314,10 @@ std::vector<TalentSpec::TalentListEntry> TalentSpec::GetTalentTree(uint32 tabpag
     std::vector<TalentListEntry> retList;
 
     for (auto& entry : talents)
-        if (entry.tabPage() == uint32(tabpage))
+        if (entry.tabPage() == tabpage)
             retList.push_back(entry);
 
-    return retList;
+    return std::move(retList);
 }
 
 uint32 TalentSpec::GetTalentPoints(int32 tabpage) { return GetTalentPoints(talents, tabpage); };
@@ -332,14 +330,8 @@ uint32 TalentSpec::GetTalentPoints(std::vector<TalentListEntry>& talents, int32 
 
     uint32 tPoints = 0;
     for (auto& entry : talents)
-    {
-        const int64_t entryTabPage = entry.tabPage();
-
-        if (entryTabPage == tabpage)
-        {
+        if (entry.tabPage() == tabpage)
             tPoints = tPoints + entry.rank;
-        }
-    }
 
     return tPoints;
 }
@@ -376,7 +368,7 @@ std::string const TalentSpec::GetTalentLink()
     if (treeLink[2] != "0")
         link = link + "-" + treeLink[2];
 
-    return link;
+    return std::move(link);
 }
 
 uint32 TalentSpec::highestTree()
@@ -403,7 +395,7 @@ uint32 TalentSpec::highestTree()
     return 0;
 }
 
-std::string const TalentSpec::FormatSpec(Player*)
+std::string const TalentSpec::FormatSpec(Player* bot)
 {
     // uint8 cls = bot->getClass(); //not used, (used in lined 403), line marked for removal.
 
@@ -454,7 +446,7 @@ std::vector<TalentSpec::TalentListEntry> TalentSpec::SubTalentList(std::vector<T
             {
                 if (reverse == ABSOLUTE_DIST)
                     newentry.rank = std::abs(int32(newentry.rank - oldentry.rank));
-                else if (reverse == ADDED_POINTS || reverse == uint32(REMOVED_POINTS))
+                else if (reverse == ADDED_POINTS || reverse == REMOVED_POINTS)
                     newentry.rank = std::max(0u, (newentry.rank - oldentry.rank) * (reverse / 2));
                 else
                     newentry.rank = (newentry.rank - oldentry.rank) * reverse;

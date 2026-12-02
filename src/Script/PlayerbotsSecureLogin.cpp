@@ -52,14 +52,15 @@ public:
     PlayerbotsSecureLoginServerScript()
         : ServerScript("PlayerbotsSecureLoginServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) {}
 
-    bool CanPacketReceive(WorldSession* /*session*/, WorldPacket const& packet) override
+    bool CanPacketReceive(WorldSession* /*session*/, WorldPacket& packet) override
     {
         if (packet.GetOpcode() != CMSG_PLAYER_LOGIN)
             return true;
 
-        WorldPacket pkt(packet);
+        auto const oldPos = packet.rpos();
         ObjectGuid loginGuid;
-        pkt >> loginGuid;
+        packet >> loginGuid;
+        packet.rpos(oldPos);
 
         if (!loginGuid)
             return true;

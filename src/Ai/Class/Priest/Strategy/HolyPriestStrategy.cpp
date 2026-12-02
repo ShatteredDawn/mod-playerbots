@@ -4,11 +4,8 @@
  */
 
 #include "HolyPriestStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericPriestStrategyActionNodeFactory.h"
-#include "GenericSpellActions.h"
-#include "PriestActions.h"
-#include "ReachTargetActions.h"
+
+#include "Playerbots.h"
 
 class HolyPriestStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -19,8 +16,9 @@ private:
     static ActionNode* smite([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "smite",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastShootAction>(1.0f) },
+            /*A*/ { NextAction("shoot") },
             /*C*/ {}
         );
     }
@@ -34,9 +32,9 @@ HolyPriestStrategy::HolyPriestStrategy(PlayerbotAI* botAI) : HealPriestStrategy(
 std::vector<NextAction> HolyPriestStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastSmiteAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastManaBurnAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<CastStarshardsAction>(ACTION_DEFAULT)
+        NextAction("smite", ACTION_DEFAULT + 0.2f),
+        NextAction("mana burn", ACTION_DEFAULT + 0.1f),
+        NextAction("starshards", ACTION_DEFAULT)
     };
 }
 
@@ -48,7 +46,7 @@ void HolyPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "holy fire",
             {
-                CreateNextAction<CastHolyFireAction>(ACTION_NORMAL + 9.0f)
+                NextAction("holy fire", ACTION_NORMAL + 9)
             }
         )
     );
@@ -56,7 +54,7 @@ void HolyPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shadowfiend",
             {
-                CreateNextAction<CastShadowfiendAction>(ACTION_HIGH)
+                NextAction("shadowfiend", ACTION_HIGH)
             }
         )
     );
@@ -64,7 +62,7 @@ void HolyPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium mana",
             {
-                CreateNextAction<CastShadowfiendAction>(ACTION_HIGH)
+                NextAction("shadowfiend", ACTION_HIGH)
             }
         )
     );
@@ -72,7 +70,7 @@ void HolyPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastManaBurnAction>(ACTION_HIGH)
+                NextAction("mana burn", ACTION_HIGH)
             }
         )
     );
@@ -85,7 +83,7 @@ HolyHealPriestStrategy::HolyHealPriestStrategy(PlayerbotAI* botAI) : GenericPrie
 
 std::vector<NextAction> HolyHealPriestStrategy::getDefaultActions()
 {
-    return { CreateNextAction<CastShootAction>(ACTION_DEFAULT) };
+    return { NextAction("shoot", ACTION_DEFAULT) };
 }
 
 void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -96,8 +94,8 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "group heal setting",
             {
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_MEDIUM_HEAL + 9.0f),
-                CreateNextAction<CastCircleOfHealingAction>(ACTION_MEDIUM_HEAL + 8.0f)
+                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 9),
+                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 8)
             }
         )
     );
@@ -106,10 +104,10 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium group heal setting",
             {
-                CreateNextAction<CastDivineHymnAction>(ACTION_CRITICAL_HEAL + 7.0f),
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_CRITICAL_HEAL + 6.0f),
-                CreateNextAction<CastCircleOfHealingAction>(ACTION_CRITICAL_HEAL + 5.0f),
-                CreateNextAction<CastPrayerOfHealingAction>(ACTION_CRITICAL_HEAL + 4.0f)
+                NextAction("divine hymn", ACTION_CRITICAL_HEAL + 7),
+                NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 6),
+                NextAction("circle of healing on party", ACTION_CRITICAL_HEAL + 5),
+                NextAction("prayer of healing on party", ACTION_CRITICAL_HEAL + 4)
             }
         )
     );
@@ -118,11 +116,11 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member critical health",
             {
-                CreateNextAction<CastGuardianSpiritOnPartyAction>(ACTION_CRITICAL_HEAL + 6.0f),
-                CreateNextAction<CastPowerWordShieldOnPartyAction>(ACTION_CRITICAL_HEAL + 5.0f),
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_CRITICAL_HEAL + 3.0f),
-                CreateNextAction<CastGreaterHealOnPartyAction>(ACTION_MEDIUM_HEAL + 2.0f),
-                CreateNextAction<CastFlashHealOnPartyAction>(ACTION_CRITICAL_HEAL + 1.0f),
+                NextAction("guardian spirit on party", ACTION_CRITICAL_HEAL + 6),
+                NextAction("power word: shield on party", ACTION_CRITICAL_HEAL + 5),
+                NextAction("prayer of mending on party", ACTION_CRITICAL_HEAL + 3),
+                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
+                NextAction("flash heal on party", ACTION_CRITICAL_HEAL + 1),
             }
         )
     );
@@ -131,10 +129,10 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member low health",
             {
-                CreateNextAction<CastCircleOfHealingAction>(ACTION_MEDIUM_HEAL + 4.0f),
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_MEDIUM_HEAL + 3.0f),
-                CreateNextAction<CastGreaterHealOnPartyAction>(ACTION_MEDIUM_HEAL + 2.0f),
-                CreateNextAction<CastFlashHealOnPartyAction>(ACTION_MEDIUM_HEAL + 1.0f)
+                NextAction("circle of healing on party", ACTION_MEDIUM_HEAL + 4),
+                NextAction("prayer of mending on party", ACTION_MEDIUM_HEAL + 3),
+                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 2),
+                NextAction("flash heal on party", ACTION_MEDIUM_HEAL + 1)
             }
         )
     );
@@ -143,10 +141,10 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member medium health",
             {
-                CreateNextAction<CastCircleOfHealingAction>(ACTION_LIGHT_HEAL + 7.0f),
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_LIGHT_HEAL + 6.0f),
-                CreateNextAction<CastGreaterHealOnPartyAction>(ACTION_MEDIUM_HEAL + 5.0f),
-                CreateNextAction<CastFlashHealOnPartyAction>(ACTION_LIGHT_HEAL + 4.0f),
+                NextAction("circle of healing on party", ACTION_LIGHT_HEAL + 7),
+                NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 6),
+                NextAction("greater heal on party", ACTION_MEDIUM_HEAL + 5),
+                NextAction("flash heal on party", ACTION_LIGHT_HEAL + 4),
             }
         )
     );
@@ -155,8 +153,8 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member almost full health",
             {
-                CreateNextAction<CastRenewOnPartyAction>(ACTION_LIGHT_HEAL + 2.0f),
-                CreateNextAction<CastPrayerOfMendingAction>(ACTION_LIGHT_HEAL + 1.0f),
+                NextAction("renew on party", ACTION_LIGHT_HEAL + 2),
+                NextAction("prayer of mending on party", ACTION_LIGHT_HEAL + 1),
             }
         )
     );
@@ -165,7 +163,7 @@ void HolyHealPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                CreateNextAction<ReachPartyMemberToHealAction>(ACTION_CRITICAL_HEAL + 10.0f)
+                NextAction("reach party member to heal", ACTION_CRITICAL_HEAL + 10)
             }
         )
     );

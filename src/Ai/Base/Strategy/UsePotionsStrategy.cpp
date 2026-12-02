@@ -5,26 +5,20 @@
 
 #include "UsePotionsStrategy.h"
 
-#include "CreateNextAction.h"
-#include "UseItemAction.h"
-#include "ActionNode.h"
+#include "Playerbots.h"
 
 class UsePotionsStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
-    UsePotionsStrategyActionNodeFactory()
-    {
-        creators["healthstone"] = &healthstone;
-    }
+    UsePotionsStrategyActionNodeFactory() { creators["healthstone"] = &healthstone; }
 
 private:
-    static ActionNode* healthstone(PlayerbotAI*)
+    static ActionNode* healthstone(PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            /*P*/ {},
-            /*A*/ { CreateNextAction<UseHealingPotion>(1.0f) },
-            /*C*/ {}
-        );
+        return new ActionNode("healthstone",
+                              /*P*/ {},
+                              /*A*/ { NextAction("healing potion") },
+                              /*C*/ {});
     }
 };
 
@@ -37,20 +31,8 @@ void UsePotionsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     Strategy::InitTriggers(triggers);
 
+    triggers.push_back(new TriggerNode(
+        "critical health", { NextAction("healthstone", ACTION_MEDIUM_HEAL + 1) }));
     triggers.push_back(
-        new TriggerNode(
-            "critical health",
-            {
-                CreateNextAction<UseHealthstone>(ACTION_MEDIUM_HEAL + 1.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "medium mana",
-            {
-                CreateNextAction<UseManaPotion>(ACTION_EMERGENCY)
-            }
-        )
-    );
+        new TriggerNode("low mana", { NextAction("mana potion", ACTION_EMERGENCY) }));
 }

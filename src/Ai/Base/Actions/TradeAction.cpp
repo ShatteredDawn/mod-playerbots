@@ -8,7 +8,7 @@
 #include "Event.h"
 #include "ItemCountValue.h"
 #include "ItemVisitors.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
 bool TradeAction::Execute(Event event)
 {
@@ -56,18 +56,7 @@ bool TradeAction::Execute(Event event)
     }
 
     size_t pos = text.rfind(" ");
-
-    uint32_t count = 1;
-
-    if (pos != std::string::npos)
-    {
-        const int32_t possibleValue = atoi(text.substr(pos + 1).c_str());
-
-        if (possibleValue > 0)
-        {
-            count = possibleValue;
-        }
-    }
+    int count = pos != std::string::npos ? atoi(text.substr(pos + 1).c_str()) : 1;
 
     std::vector<Item*> found = parseItems(text);
     if (found.empty())
@@ -80,7 +69,7 @@ bool TradeAction::Execute(Event event)
             continue;
 
         int8 slot = item->CanBeTraded() ? -1 : TRADE_SLOT_NONTRADED;
-        if (TradeItem(item, slot) && slot != TRADE_SLOT_NONTRADED && ++traded >= uint32(count))
+        if (TradeItem(item, slot) && slot != TRADE_SLOT_NONTRADED && ++traded >= count)
             break;
     }
 

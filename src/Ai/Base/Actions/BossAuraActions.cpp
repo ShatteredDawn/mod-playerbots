@@ -9,9 +9,6 @@
 
 #include "BossAuraActions.h"
 #include "BossAuraTriggers.h"
-#include "HunterActions.h"
-#include "PaladinActions.h"
-#include "CreateNextAction.h"
 
 const std::string ADD_STRATEGY_CHAR = "+";
 
@@ -21,11 +18,11 @@ bool BossFireResistanceAction::isUseful()
     return bossFireResistanceTrigger.IsActive();
 }
 
-bool BossFireResistanceAction::Execute(Event)
+bool BossFireResistanceAction::Execute(Event event)
 {
     PaladinFireResistanceStrategy paladinFireResistanceStrategy(botAI);
     botAI->ChangeStrategy(ADD_STRATEGY_CHAR + paladinFireResistanceStrategy.getName(), BotState::BOT_STATE_COMBAT);
-    botAI->DoSpecificAction(CreateNextAction<CastFireResistanceAuraAction>(1.0f).factory, Event(), true);
+    botAI->DoSpecificAction("fire resistance aura", Event(), true);
     return true;
 }
 
@@ -35,11 +32,11 @@ bool BossFrostResistanceAction::isUseful()
     return bossFrostResistanceTrigger.IsActive();
 }
 
-bool BossFrostResistanceAction::Execute(Event)
+bool BossFrostResistanceAction::Execute(Event event)
 {
     PaladinFrostResistanceStrategy paladinFrostResistanceStrategy(botAI);
     botAI->ChangeStrategy(ADD_STRATEGY_CHAR + paladinFrostResistanceStrategy.getName(), BotState::BOT_STATE_COMBAT);
-    botAI->DoSpecificAction(CreateNextAction<CastFrostResistanceAuraAction>(1.0f).factory, Event(), true);
+    botAI->DoSpecificAction("frost resistance aura", Event(), true);
     return true;
 }
 
@@ -49,11 +46,11 @@ bool BossNatureResistanceAction::isUseful()
     return bossNatureResistanceTrigger.IsActive();
 }
 
-bool BossNatureResistanceAction::Execute(Event)
+bool BossNatureResistanceAction::Execute(Event event)
 {
     HunterNatureResistanceStrategy hunterNatureResistanceStrategy(botAI);
     botAI->ChangeStrategy(ADD_STRATEGY_CHAR + hunterNatureResistanceStrategy.getName(), BotState::BOT_STATE_COMBAT);
-    botAI->DoSpecificAction(CreateNextAction<CastAspectOfTheWildAction>(1.0f).factory, Event(), true);
+    botAI->DoSpecificAction("aspect of the wild", Event(), true);
     return true;
 }
 
@@ -63,10 +60,10 @@ bool BossShadowResistanceAction::isUseful()
     return bossShadowResistanceTrigger.IsActive();
 }
 
-bool BossShadowResistanceAction::Execute(Event)
+bool BossShadowResistanceAction::Execute(Event event)
 {
     PaladinShadowResistanceStrategy paladinShadowResistanceStrategy(botAI);
     botAI->ChangeStrategy(ADD_STRATEGY_CHAR + paladinShadowResistanceStrategy.getName(), BotState::BOT_STATE_COMBAT);
-    botAI->DoSpecificAction(CreateNextAction<CastShadowResistanceAuraAction>(1.0f).factory, Event(), true);
+    botAI->DoSpecificAction("shadow resistance aura", Event(), true);
     return true;
 }

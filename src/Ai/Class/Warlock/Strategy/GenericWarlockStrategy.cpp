@@ -4,12 +4,32 @@
  */
 
 #include "GenericWarlockStrategy.h"
-#include "CancelChannelAction.h"
-#include "WarlockActions.h"
+#include "Strategy.h"
+#include "Playerbots.h"
+
+class GenericWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    GenericWarlockStrategyActionNodeFactory()
+    {
+        creators["banish on cc"] = &banish_on_cc;
+        creators["fear on cc"] = &fear_on_cc;
+        creators["spell lock"] = &spell_lock;
+        creators["devour magic purge"] = &devour_magic_purge;
+        creators["devour magic cleanse"] = &devour_magic_cleanse;
+    }
+
+private:
+    static ActionNode* banish_on_cc(PlayerbotAI*) { return new ActionNode("banish on cc", {}, {}, {}); }
+    static ActionNode* fear_on_cc(PlayerbotAI*) { return new ActionNode("fear on cc", {}, {}, {}); }
+    static ActionNode* spell_lock(PlayerbotAI*) { return new ActionNode("spell lock", {}, {}, {}); }
+    static ActionNode* devour_magic_purge(PlayerbotAI*) { return new ActionNode("devour magic purge", {}, {}, {}); }
+    static ActionNode* devour_magic_cleanse(PlayerbotAI*) { return new ActionNode("devour magic cleanse", {}, {}, {}); }
+};
 
 GenericWarlockStrategy::GenericWarlockStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new GenericWarlockStrategyActionNodeFactory());
 }
 
 std::vector<NextAction> GenericWarlockStrategy::getDefaultActions()
@@ -25,7 +45,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastLifeTapAction>(95.0f)
+                NextAction("life tap", 95.0f)
             }
         )
     );
@@ -33,7 +53,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium threat",
             {
-                CreateNextAction<CastSoulshatterAction>(55.0f)
+                NextAction("soulshatter", 55.0f)
             }
         )
     );
@@ -41,7 +61,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "spell lock",
             {
-                CreateNextAction<CastSpellLockAction>(40.0f)
+                NextAction("spell lock", 40.0f)
             }
         )
     );
@@ -49,7 +69,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "no soul shard",
             {
-                CreateNextAction<CreateSoulShardAction>(60.0f)
+                NextAction("create soul shard", 60.0f)
             }
         )
     );
@@ -57,7 +77,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "too many soul shards",
             {
-                CreateNextAction<DestroySoulShardAction>(60.0f)
+                NextAction("destroy soul shard", 60.0f)
             }
         )
     );
@@ -65,7 +85,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "devour magic purge",
             {
-                CreateNextAction<CastDevourMagicPurgeAction>(50.0f)
+                NextAction("devour magic purge", 50.0f)
             }
         )
     );
@@ -73,7 +93,7 @@ void GenericWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "devour magic cleanse",
             {
-                CreateNextAction<CastDevourMagicCleanseAction>(50.0f)
+                NextAction("devour magic cleanse", 50.0f)
             }
         )
     );
@@ -87,12 +107,12 @@ void AoEWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastImmolationAuraAction>(26.0f),
-                CreateNextAction<CastShadowfuryAction>(23.0f),
-                CreateNextAction<CastShadowflameAction>(22.5f),
-                CreateNextAction<CastSeedOfCorruptionOnAttackerAction>(22.0f),
-                CreateNextAction<CastSeedOfCorruptionAction>(21.5f),
-                CreateNextAction<CastRainOfFireAction>(21.0f)
+                NextAction("immolation aura", 26.0f),
+                NextAction("shadowfury", 23.0f),
+                NextAction("shadowflame", 22.5f),
+                NextAction("seed of corruption on attacker", 22.0f),
+                NextAction("seed of corruption", 21.5f),
+                NextAction("rain of fire", 21.0f)
             }
         )
     );
@@ -100,18 +120,18 @@ void AoEWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     triggers.push_back(
         new TriggerNode("rain of fire channel check",
             {
-                CreateNextAction<CancelChannelAction>(21.5f)
+                NextAction("cancel channel", 21.5f)
             }
         )
     );
 }
 
-void WarlockBoostStrategy::InitTriggers(std::vector<TriggerNode*>&)
+void WarlockBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // Placeholder for future boost triggers
 }
 
-void WarlockPetStrategy::InitTriggers(std::vector<TriggerNode*>&)
+void WarlockPetStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // Placeholder for future pet triggers
 }
@@ -122,7 +142,7 @@ void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "banish",
             {
-                CreateNextAction<CastBanishOnCcAction>(33.0f)
+                NextAction("banish on cc", 33.0f)
             }
         )
     );
@@ -130,7 +150,7 @@ void WarlockCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "fear",
             {
-                CreateNextAction<CastFearOnCcAction>(32.0f)
+                NextAction("fear on cc", 32.0f)
             }
         )
     );
@@ -146,7 +166,7 @@ void WarlockCurseOfAgonyStrategy::InitTriggers(std::vector<TriggerNode*>& trigge
         new TriggerNode(
             "curse of agony on attacker",
             {
-                CreateNextAction<CastCurseOfAgonyOnAttackerAction>(18.5f)
+                NextAction("curse of agony on attacker", 18.5f)
             }
         )
     );
@@ -154,7 +174,7 @@ void WarlockCurseOfAgonyStrategy::InitTriggers(std::vector<TriggerNode*>& trigge
         new TriggerNode(
             "curse of agony",
             {
-                CreateNextAction<CastCurseOfAgonyAction>(17.0f)
+                NextAction("curse of agony", 17.0f)
             }
         )
     );
@@ -170,7 +190,7 @@ void WarlockCurseOfTheElementsStrategy::InitTriggers(std::vector<TriggerNode*>& 
         new TriggerNode(
             "curse of the elements",
             {
-                CreateNextAction<CastCurseOfTheElementsAction>(29.0f)
+                NextAction("curse of the elements", 29.0f)
             }
         )
     );
@@ -186,7 +206,7 @@ void WarlockCurseOfDoomStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "curse of doom",
             {
-                CreateNextAction<CastCurseOfDoomAction>(29.0f)
+                NextAction("curse of doom", 29.0f)
             }
         )
     );
@@ -202,7 +222,7 @@ void WarlockCurseOfExhaustionStrategy::InitTriggers(std::vector<TriggerNode*>& t
         new TriggerNode(
             "curse of exhaustion",
             {
-                CreateNextAction<CastCurseOfExhaustionAction>(29.0f)
+                NextAction("curse of exhaustion", 29.0f)
             }
         )
     );
@@ -218,7 +238,7 @@ void WarlockCurseOfTonguesStrategy::InitTriggers(std::vector<TriggerNode*>& trig
         new TriggerNode(
             "curse of tongues",
             {
-                CreateNextAction<CastCurseOfTonguesAction>(29.0f)
+                NextAction("curse of tongues", 29.0f)
             }
         )
     );
@@ -234,7 +254,7 @@ void WarlockCurseOfWeaknessStrategy::InitTriggers(std::vector<TriggerNode*>& tri
         new TriggerNode(
             "curse of weakness",
             {
-                CreateNextAction<CastCurseOfWeaknessAction>(29.0f)
+                NextAction("curse of weakness", 29.0f)
             }
         )
     );

@@ -5,72 +5,23 @@
 
 #include "EnemyPlayerValue.h"
 
-#include "CombatManager.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
 #include "Vehicle.h"
 
 bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
 {
-    // Apply parent's filtering first (includes level difference checks)
-    if (!PossibleTargetsValue::AcceptUnit(unit))
-    {
-        return false;
-    }
-
     bool inCannon = botAI->IsInVehicle(false, true);
+    Player* enemy = dynamic_cast<Player*>(unit);
+    if (enemy && botAI->IsOpposing(enemy) && enemy->IsPvP() &&
+        !sPlayerbotAIConfig.IsPvpProhibited(enemy->GetZoneId(), enemy->GetAreaId()) &&
+        !enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NON_ATTACKABLE_2) &&
+        ((inCannon || !enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))) &&
+        /*!enemy->HasStealthAura() && !enemy->HasInvisibilityAura()*/ enemy->CanSeeOrDetect(bot) &&
+        !(enemy->HasSpiritOfRedemptionAura()))
+        return true;
 
-    Player* const enemy = dynamic_cast<Player*>(unit);
-
-    if (enemy == nullptr)
-    {
-        return false;
-    }
-
-    if (!this->botAI->IsOpposing(enemy))
-    {
-        return false;
-    }
-
-    if (!enemy->IsPvP())
-    {
-        return false;
-    }
-
-    if (PlayerbotAIConfig::instance().IsPvpProhibited(enemy->GetZoneId(), enemy->GetAreaId()))
-    {
-        return false;
-    }
-
-    if (enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NON_ATTACKABLE_2))
-    {
-        return false;
-    }
-
-    if (enemy->HasSpiritOfRedemptionAura())
-    {
-        return false;
-    }
-
-    if (!this->bot->CanSeeOrDetect(enemy))
-    {
-        return false;
-    }
-
-    if (!inCannon && enemy->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))
-    {
-        return false;
-    }
-
-    // If with master, only attack if master is PvP flagged
-    Player* const master = botAI->GetMaster();
-
-    if (master != nullptr && !master->IsPvP() && !master->IsFFAPvP())
-    {
-        return false;
-    }
-
-    return true;
+    return false;
 }
 
 Unit* EnemyPlayerValue::Calculate()
@@ -89,21 +40,34 @@ Unit* EnemyPlayerValue::Calculate()
             controllingVehicle = true;
     }
 
-    // 1. Check units we are currently in PvP combat with.
+    // 1. Check units we are currently in combat with.
     std::vector<Unit*> targets;
     Unit* pVictim = bot->GetVictim();
-    for (auto const& [guid, combatRef] : bot->GetCombatManager().GetPvPCombatRefs())
+    HostileReference* pReference = bot->getHostileRefMgr().getFirst();
+    while (pReference)
     {
-        Unit* pTarget = combatRef->GetOther(bot);
-        if (!pTarget || pTarget == pVictim || !pTarget->IsPlayer() || !pTarget->CanSeeOrDetect(bot) ||
-            !bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
-            continue;
+        ThreatMgr* threatMgr = pReference->GetSource();
+        if (Unit* pTarget = threatMgr->GetOwner())
+        {
+            if (pTarget != pVictim && pTarget->IsPlayer() && pTarget->CanSeeOrDetect(bot) &&
+                bot->IsWithinDist(pTarget, VISIBILITY_DISTANCE_NORMAL))
+            {
+                if (bot->GetTeamId() == TEAM_HORDE)
+                {
+                    if (pTarget->HasAura(23333))
+                        return pTarget;
+                }
+                else
+                {
+                    if (pTarget->HasAura(23335))
+                        return pTarget;
+                }
 
-        if ((bot->GetTeamId() == TEAM_HORDE && pTarget->HasAura(23333)) ||
-            (bot->GetTeamId() == TEAM_ALLIANCE && pTarget->HasAura(23335)))
-            return pTarget;
+                targets.push_back(pTarget);
+            }
+        }
 
-        targets.push_back(pTarget);
+        pReference = pReference->next();
     }
 
     if (!targets.empty())

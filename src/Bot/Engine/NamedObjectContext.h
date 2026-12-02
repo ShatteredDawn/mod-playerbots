@@ -6,12 +6,14 @@
 #ifndef _PLAYERBOT_NAMEDOBJECTCONEXT_H
 #define _PLAYERBOT_NAMEDOBJECTCONEXT_H
 
+#include <list>
 #include <set>
-#include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <functional>
-#include <cstdint>
+
+#include "Common.h"
 
 class PlayerbotAI;
 
@@ -20,9 +22,9 @@ class Qualified
 public:
     Qualified(){};
     Qualified(std::string const qualifier) : qualifier(qualifier) {}
-    Qualified(int32_t qualifier1) { Qualify(qualifier1); }
+    Qualified(int32 qualifier1) { Qualify(qualifier1); }
 
-    virtual void Qualify(int32_t qual);
+    virtual void Qualify(int qual);
 
     virtual void Qualify(std::string const qual) { qualifier = qual; }
 
@@ -31,7 +33,7 @@ public:
     static std::string const MultiQualify(const std::vector<std::string>& qualifiers, const std::string& separator,
                                           const std::string_view brackets = "{}");
     static std::vector<std::string> getMultiQualifiers(const std::string& qualifier1);
-    static int32_t getMultiQualifier(const std::string& qualifier1, uint32_t pos);
+    static int32 getMultiQualifier(const std::string& qualifier1, uint32 pos);
 
 protected:
     std::string qualifier;
@@ -170,19 +172,7 @@ public:
         for (typename std::unordered_map<std::string, T*>::const_iterator i = created.begin(); i != created.end(); i++)
         {
             if (i->second)
-            {
-                // @TODO: This needs to be addressed by refactoring those raw pointers to std::unique_ptr or values.
-#if defined(__clang__)
-    #pragma clang diagnostic push
-    #pragma clang diagnostic ignored "-Wdelete-incomplete"
-#endif
-
                 delete i->second;
-
-#if defined(__clang__)
-  #pragma clang diagnostic pop
-#endif
-            }
         }
 
         created.clear();

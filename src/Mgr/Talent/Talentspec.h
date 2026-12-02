@@ -6,9 +6,7 @@
 #ifndef _PLAYERBOT_TALENTSPEC_H
 #define _PLAYERBOT_TALENTSPEC_H
 
-#include <cstdint>
-#include <string>
-#include "Player.h"
+#include "Action.h"
 
 struct TalentEntry;
 struct TalentTabEntry;
@@ -27,17 +25,17 @@ class TalentSpec
 public:
     struct TalentListEntry
     {
-        uint32_t entry;
-        uint32_t rank;
-        uint32_t maxRank;
+        uint32 entry;
+        uint32 rank;
+        uint32 maxRank;
         TalentEntry const* talentInfo;
         TalentTabEntry const* talentTabInfo;
-        uint32_t tabPage() const;
+        uint32 tabPage() const;
     };
 
     TalentSpec(){};
     virtual ~TalentSpec() {}
-    TalentSpec(uint32_t classMask);
+    TalentSpec(uint32 classMask);
     TalentSpec(TalentSpec* base, std::string const link);
     TalentSpec(Player* bot);
     TalentSpec(Player* bot, std::string const link);

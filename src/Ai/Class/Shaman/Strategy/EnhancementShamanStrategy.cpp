@@ -4,10 +4,8 @@
  */
 
 #include "EnhancementShamanStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "ReachTargetActions.h"
-#include "ShamanActions.h"
+
+#include "Playerbots.h"
 
 // ===== Action Node Factory =====
 class EnhancementShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
@@ -15,18 +13,35 @@ class EnhancementShamanStrategyActionNodeFactory : public NamedObjectFactory<Act
 public:
     EnhancementShamanStrategyActionNodeFactory()
     {
+        creators["stormstrike"] = &stormstrike;
         creators["lava lash"] = &lava_lash;
+        creators["feral spirit"] = &feral_spirit;
+        creators["lightning bolt"] = &lightning_bolt;
+        creators["earth shock"] = &earth_shock;
+        creators["flame shock"] = &flame_shock;
+        creators["shamanistic rage"] = &shamanistic_rage;
+        creators["call of the elements"] = &call_of_the_elements;
+        creators["lightning shield"] = &lightning_shield;
     }
 
 private:
+    static ActionNode* stormstrike(PlayerbotAI*) { return new ActionNode("stormstrike", {}, {}, {}); }
     static ActionNode* lava_lash([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "lava lash",
             /*P*/ {},
-            /*A*/ { CreateNextAction<MeleeAction>(1.0f) },
+            /*A*/ { NextAction("melee") },
             /*C*/ {}
         );
     }
+    static ActionNode* feral_spirit(PlayerbotAI*) { return new ActionNode("feral spirit", {}, {}, {}); }
+    static ActionNode* lightning_bolt(PlayerbotAI*) { return new ActionNode("lightning bolt", {}, {}, {}); }
+    static ActionNode* earth_shock(PlayerbotAI*) { return new ActionNode("earth shock", {}, {}, {}); }
+    static ActionNode* flame_shock(PlayerbotAI*) { return new ActionNode("flame shock", {}, {}, {}); }
+    static ActionNode* shamanistic_rage(PlayerbotAI*) { return new ActionNode("shamanistic rage", {}, {}, {}); }
+    static ActionNode* call_of_the_elements(PlayerbotAI*) { return new ActionNode("call of the elements", {}, {}, {}); }
+    static ActionNode* lightning_shield(PlayerbotAI*) { return new ActionNode("lightning shield", {}, {}, {}); }
 };
 
 // ===== Single Target Strategy =====
@@ -39,11 +54,11 @@ EnhancementShamanStrategy::EnhancementShamanStrategy(PlayerbotAI* botAI) : Gener
 std::vector<NextAction> EnhancementShamanStrategy::getDefaultActions()
 {
     return {
-       CreateNextAction<CastStormstrikeAction>(5.5f),
-       CreateNextAction<CastFeralSpiritAction>(5.4f),
-       CreateNextAction<CastEarthShockAction>(5.3f),
-       CreateNextAction<CastLavaLashAction>(5.2f),
-       CreateNextAction<MeleeAction>(5.0f)
+       NextAction("stormstrike", 5.5f),
+       NextAction("feral spirit", 5.4f),
+       NextAction("earth shock", 5.3f),
+       NextAction("lava lash", 5.2f),
+       NextAction("melee", 5.0f)
     };
 }
 
@@ -57,7 +72,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "call of the elements and enemy within melee",
             {
-                CreateNextAction<CastCallOfTheElementsAction>(60.0f)
+                NextAction("call of the elements", 60.0f)
             }
         )
     );
@@ -67,7 +82,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "spirit walk ready",
             {
-                CreateNextAction<CastSpiritWalkAction>(50.0f)
+                NextAction("spirit walk", 50.0f)
             }
         )
     );
@@ -77,7 +92,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<ReachMeleeAction>(40.0f)
+                NextAction("reach melee", 40.0f)
             }
         )
     );
@@ -85,7 +100,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "maelstrom weapon 5",
             {
-                CreateNextAction<CastLightningBoltAction>(20.0f)
+                NextAction("lightning bolt", 20.0f)
             }
         )
     );
@@ -93,7 +108,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "maelstrom weapon 4",
             {
-                CreateNextAction<CastLightningBoltAction>(19.5f)
+                NextAction("lightning bolt", 19.5f)
             }
         )
     );
@@ -101,7 +116,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "flame shock",
             {
-                CreateNextAction<CastFlameShockAction>(19.0f)
+                NextAction("flame shock", 19.0f)
             }
         )
     );
@@ -109,7 +124,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "lightning shield",
             {
-                CreateNextAction<CastLightningShieldAction>(18.5f)
+                NextAction("lightning shield", 18.5f)
             }
         )
     );
@@ -119,7 +134,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "medium mana",
             {
-                CreateNextAction<CastShamanisticRageAction>(23.0f)
+                NextAction("shamanistic rage", 23.0f)
             }
         )
     );
@@ -127,7 +142,7 @@ void EnhancementShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "low health",
             {
-                CreateNextAction<CastShamanisticRageAction>(23.0f)
+                NextAction("shamanistic rage", 23.0f)
             }
         )
     );

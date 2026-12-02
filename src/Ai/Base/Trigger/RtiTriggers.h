@@ -6,7 +6,6 @@
 #ifndef _PLAYERBOT_RTITRIGGERS_H
 #define _PLAYERBOT_RTITRIGGERS_H
 
-#include "GenericTriggers.h"
 #include "Trigger.h"
 
 class PlayerbotAI;
@@ -15,14 +14,6 @@ class NoRtiTrigger : public Trigger
 {
 public:
     NoRtiTrigger(PlayerbotAI* botAI) : Trigger(botAI, "no rti target") {}
-
-    bool IsActive() override;
-};
-
-class RtiCcTrigger : public HasCcTargetTrigger
-{
-public:
-    RtiCcTrigger(PlayerbotAI* botAI, std::string const name) : HasCcTargetTrigger(botAI, name) {}
 
     bool IsActive() override;
 };

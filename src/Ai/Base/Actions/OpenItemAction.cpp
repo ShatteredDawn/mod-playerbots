@@ -7,35 +7,35 @@
 #include "LootObjectStack.h"
 #include "AiObjectContext.h"
 
-bool OpenItemAction::Execute(Event)
+bool OpenItemAction::Execute(Event event)
 {
-    Item* const item = botAI->FindOpenableItem();
+    bool foundOpenable = false;
 
-    if (item == nullptr)
+    Item* item = botAI->FindOpenableItem();
+    if (item)
     {
-        return false;
+        uint8 bag = item->GetBagSlot();  // Retrieves the bag slot (0 for main inventory)
+        uint8 slot = item->GetSlot();    // Retrieves the actual slot inside the bag
+
+        OpenItem(item, bag, slot);
+        foundOpenable = true;
     }
 
-    uint8_t bag = item->GetBagSlot();  // Retrieves the bag slot (255 for main inventory)
-    uint8_t slot = item->GetSlot();    // Retrieves the actual slot inside the bag
-
-    this->OpenItem(item, bag, slot);
-
-    return true;
+    return foundOpenable;
 }
 
-void OpenItemAction::OpenItem(Item* item, uint8_t bag, uint8_t slot)
+void OpenItemAction::OpenItem(Item* item, uint8 bag, uint8 slot)
 {
     WorldPacket packet(CMSG_OPEN_ITEM);
     packet << bag << slot;
-    this->bot->GetSession()->HandleOpenItemOpcode(packet);
+    bot->GetSession()->HandleOpenItemOpcode(packet);
 
     // Store the item GUID as the loot target
     LootObject lootObject;
     lootObject.guid = item->GetGUID();
-    this->botAI->GetAiObjectContext()->GetValue<LootObject>("loot target")->Set(lootObject);
+    botAI->GetAiObjectContext()->GetValue<LootObject>("loot target")->Set(lootObject);
 
     std::ostringstream out;
     out << "Opened item: " << item->GetTemplate()->Name1;
-    this->botAI->TellMaster(out.str());
+    botAI->TellMaster(out.str());
 }

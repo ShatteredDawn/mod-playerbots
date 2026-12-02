@@ -5,17 +5,10 @@
 
 #include "TankAssistStrategy.h"
 
-#include "ChooseTargetActions.h"
-#include "CreateNextAction.h"
+#include "Playerbots.h"
 
 void TankAssistStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode(
-            "tank assist",
-            {
-                CreateNextAction<TankAssistAction>(50.0f)
-            }
-        )
-    );
+        new TriggerNode("tank assist", { NextAction("tank assist", 50.0f) }));
 }

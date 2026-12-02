@@ -4,49 +4,12 @@
  */
 
 #include "GenericWarriorNonCombatStrategy.h"
-#include "CreateNextAction.h"
-#include "ImbueAction.h"
-#include "WarriorActions.h"
 
-class GenericWarriorNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
-{
-public:
-    GenericWarriorNonCombatStrategyActionNodeFactory() { creators["berserker rage"] = &berserker_rage; }
-
-private:
-    static ActionNode* berserker_rage(PlayerbotAI*)
-    {
-        return new ActionNode(
-            { CreateNextAction<CastBerserkerStanceAction>(1.0f) },
-            {},
-            {}
-        );
-    }
-};
-
-GenericWarriorNonCombatStrategy::GenericWarriorNonCombatStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)
-{
-    actionNodeFactories.Add(new GenericWarriorNonCombatStrategyActionNodeFactory());
-}
+#include "Playerbots.h"
 
 void GenericWarriorNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     NonCombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "often",
-            {
-                CreateNextAction<ImbueWithStoneAction>(1.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "fear sleep sap",
-            {
-                CreateNextAction<CastBerserkerRageAction>(ACTION_EMERGENCY + 1.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("often", { NextAction("apply stone", 1.0f) }));
 }

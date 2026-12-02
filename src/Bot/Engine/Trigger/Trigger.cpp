@@ -5,8 +5,9 @@
 
 #include "Trigger.h"
 
-#include "AiObjectContext.h"
 #include "Event.h"
+#include "Playerbots.h"
+#include "Timer.h"
 
 Trigger::Trigger(PlayerbotAI* botAI, std::string const name, int32 checkInterval)
     : AiNamedObject(botAI, name),
@@ -27,20 +28,18 @@ Event Trigger::Check()
     return event;
 }
 
-Value<Unit*>* Trigger::GetTargetValue() { return this->context->GetValue<Unit*>(GetTargetName()); }
+Value<Unit*>* Trigger::GetTargetValue() { return context->GetValue<Unit*>(GetTargetName()); }
 
 Unit* Trigger::GetTarget() { return GetTargetValue()->Get(); }
 
 bool Trigger::needCheck(uint32 now)
 {
-    if (this->checkInterval < 2)
+    if (checkInterval < 2)
         return true;
 
-    const int64_t signedLastCheckTime = this->lastCheckTime;
-
-    if (!this->lastCheckTime || now - signedLastCheckTime >= this->checkInterval)
+    if (!lastCheckTime || now - lastCheckTime >= checkInterval)
     {
-        this->lastCheckTime = now;
+        lastCheckTime = now;
         return true;
     }
 

@@ -4,10 +4,8 @@
  */
 
 #include "TankPaladinStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "PaladinActions.h"
-#include "ReachTargetActions.h"
+
+#include "Playerbots.h"
 
 class TankPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -25,16 +23,18 @@ private:
     static ActionNode* seal_of_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of command",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfCorruptionAction>(1.0f) },
+            /*A*/ { NextAction("seal of corruption") },
             /*C*/ {}
         );
     }
     static ActionNode* seal_of_corruption([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of corruption",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfVengeanceAction>(1.0f) },
+            /*A*/ { NextAction("seal of vengeance") },
             /*C*/ {}
         );
     }
@@ -42,8 +42,9 @@ private:
     static ActionNode* seal_of_vengeance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of vengeance",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfRighteousnessAction>(1.0f) },
+            /*A*/ { NextAction("seal of righteousness") },
             /*C*/ {}
         );
     }
@@ -51,8 +52,9 @@ private:
     static ActionNode* hand_of_reckoning([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "hand of reckoning",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastRighteousDefenseAction>(1.0f) },
+            /*A*/ { NextAction("righteous defense") },
             /*C*/ {}
         );
     }
@@ -66,10 +68,10 @@ TankPaladinStrategy::TankPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStr
 std::vector<NextAction> TankPaladinStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<ShieldOfRighteousnessAction>(ACTION_DEFAULT + 0.6f),
-        CreateNextAction<CastHammerOfTheRighteousAction>(ACTION_DEFAULT + 0.5f),
-        CreateNextAction<CastJudgementOfWisdomAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("shield of righteousness", ACTION_DEFAULT + 0.6f),
+        NextAction("hammer of the righteous", ACTION_DEFAULT + 0.5f),
+        NextAction("judgement of wisdom", ACTION_DEFAULT + 0.4f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -81,7 +83,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "seal",
             {
-                CreateNextAction<CastSealOfCorruptionAction>(ACTION_HIGH)
+                NextAction("seal of corruption", ACTION_HIGH)
             }
         )
     );
@@ -89,24 +91,23 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastSealOfWisdomAction>(ACTION_HIGH + 9.0f)
+                NextAction("seal of wisdom", ACTION_HIGH + 9)
             }
         )
     );
-    triggers.push_back(
-        new TriggerNode(
-            "light aoe",
-            {
-                CreateNextAction<CastAvengersShieldAction>(ACTION_HIGH + 5.0f)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode(
+        "light aoe",
+        {
+            NextAction("avenger's shield", ACTION_HIGH + 5)
+        }
+    )
+);
     triggers.push_back(
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastConsecrationAction>(ACTION_HIGH + 7.0f),
-                CreateNextAction<CastAvengersShieldAction>(ACTION_HIGH + 6.0f)
+                NextAction("consecration", ACTION_HIGH + 7),
+                NextAction("avenger's shield", ACTION_HIGH + 6)
             }
         )
     );
@@ -114,31 +115,46 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                CreateNextAction<CastHandOfReckoningAction>(ACTION_HIGH + 7.0f)
+                NextAction("hand of reckoning", ACTION_HIGH + 7)
             }
         )
     );
     triggers.push_back(
         new TriggerNode(
             "medium health",
-            {
-                CreateNextAction<CastHolyShieldAction>(ACTION_HIGH + 4.0f)
+                { NextAction("holy shield", ACTION_HIGH + 4)
             }
         )
     );
     triggers.push_back(
         new TriggerNode(
-            "avenging wrath",
+            "low health",
             {
-                CreateNextAction<CastAvengingWrathAction>(ACTION_HIGH + 2.0f)
+                NextAction("holy shield", ACTION_HIGH + 4)
             }
         )
     );
+    triggers.push_back(
+        new TriggerNode(
+            "critical health",
+            {
+                NextAction("holy shield", ACTION_HIGH + 4)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+        "avenging wrath",
+        {
+            NextAction("avenging wrath", ACTION_HIGH + 2)
+        }
+    )
+);
     triggers.push_back(
         new TriggerNode(
             "target critical health",
             {
-                CreateNextAction<CastHammerOfWrathAction>(ACTION_CRITICAL_HEAL)
+                NextAction("hammer of wrath", ACTION_CRITICAL_HEAL)
             }
         )
     );
@@ -146,7 +162,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "righteous fury",
             {
-                CreateNextAction<CastRighteousFuryAction>(ACTION_HIGH + 8.0f)
+                NextAction("righteous fury", ACTION_HIGH + 8)
             }
         )
     );
@@ -154,7 +170,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium group heal setting",
             {
-                CreateNextAction<CastDivineSacrificeAction>(ACTION_HIGH + 5.0f)
+                NextAction("divine sacrifice", ACTION_HIGH + 5)
             }
         )
     );
@@ -162,7 +178,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enough mana",
             {
-                CreateNextAction<CastConsecrationAction>(ACTION_HIGH + 4.0f)
+                NextAction("consecration", ACTION_HIGH + 4)
             }
         )
     );
@@ -170,7 +186,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "not facing target",
             {
-                CreateNextAction<SetFacingTargetAction>(ACTION_NORMAL + 7.0f)
+                NextAction("set facing", ACTION_NORMAL + 7)
             }
         )
     );
@@ -178,7 +194,7 @@ void TankPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<ReachMeleeAction>(ACTION_HIGH + 1.0f)
+                NextAction("reach melee", ACTION_HIGH + 1)
             }
         )
     );

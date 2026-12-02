@@ -11,7 +11,7 @@
 #include "LastMovementValue.h"
 #include "Playerbots.h"
 
-bool MoveToRpgTargetAction::Execute(Event)
+bool MoveToRpgTargetAction::Execute(Event event)
 {
     GuidPosition guidP = AI_VALUE(GuidPosition, "rpg target");
     Unit* unit = botAI->GetUnit(guidP);
@@ -24,6 +24,7 @@ bool MoveToRpgTargetAction::Execute(Event)
     {
         return false;
     }
+    Player* player = guidP.GetPlayer();
 
     WorldObject* wo = nullptr;
     if (unit)

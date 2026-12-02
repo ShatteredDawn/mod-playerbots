@@ -7,9 +7,7 @@
 
 #include "ChatHelper.h"
 #include "CraftValue.h"
-#include "DBCStructure.h"
 #include "Event.h"
-#include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 
 std::map<uint32, SkillLineAbilityEntry const*> SetCraftAction::skillSpells;
@@ -26,8 +24,7 @@ bool SetCraftAction::Execute(Event event)
     if (link == "reset")
     {
         data.Reset();
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster("I will not craft anything");
         return true;
     }
 
@@ -40,8 +37,7 @@ bool SetCraftAction::Execute(Event event)
     ItemIds itemIds = chat->parseItems(link);
     if (itemIds.empty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_usage", "Usage: 'craft [itemId]' or 'craft reset'", {}));
+        botAI->TellMaster("Usage: 'craft [itemId]' or 'craft reset'");
         return false;
     }
 
@@ -72,9 +68,7 @@ bool SetCraftAction::Execute(Event event)
         if (!spellInfo)
             continue;
 
-        const SkillLineAbilityEntry* const skillLine = skillSpells[spellId];
-
-        if (skillLine != nullptr)
+        if (SkillLineAbilityEntry const* skillLine = skillSpells[spellId])
         {
             for (uint8 i = 0; i < 3; ++i)
             {
@@ -88,7 +82,7 @@ bool SetCraftAction::Execute(Event event)
                             continue;
                         }
 
-                        uint32 itemid = uint32_t(spellInfo->Reagent[x]);
+                        uint32 itemid = spellInfo->Reagent[x];
                         uint32 reagentsRequired = spellInfo->ReagentCount[x];
                         if (itemid)
                         {
@@ -103,8 +97,7 @@ bool SetCraftAction::Execute(Event event)
 
     if (data.required.empty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_cannot_craft", "I cannot craft this", {}));
+        botAI->TellMaster("I cannot craft this");
         return false;
     }
 
@@ -119,8 +112,7 @@ void SetCraftAction::TellCraft()
     CraftData& data = AI_VALUE(CraftData&, "craft");
     if (data.IsEmpty())
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "craft_reset", "I will not craft anything", {}));
+        botAI->TellMaster("I will not craft anything");
         return;
     }
 
@@ -128,7 +120,8 @@ void SetCraftAction::TellCraft()
     if (!proto)
         return;
 
-    std::ostringstream reagentsOut;
+    std::ostringstream out;
+    out << "I will craft " << chat->FormatItem(proto) << " using reagents: ";
 
     bool first = true;
     for (std::map<uint32, uint32>::iterator i = data.required.begin(); i != data.required.end(); ++i)
@@ -143,24 +136,20 @@ void SetCraftAction::TellCraft()
                 first = false;
             }
             else
-                reagentsOut << ", ";
+                out << ", ";
 
-            reagentsOut << chat->FormatItem(reagent, required);
+            out << chat->FormatItem(reagent, required);
 
             uint32 given = data.obtained[item];
             if (given)
             {
-                reagentsOut << "|cffffff00(x" << given << " given)|r ";
+                out << "|cffffff00(x" << given << " given)|r ";
             }
         }
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "craft_summary",
-        "I will craft %item using reagents: %reagents (craft fee: %money)",
-        {{"%item", chat->FormatItem(proto)},
-         {"%reagents", reagentsOut.str()},
-         {"%money", chat->formatMoney(GetCraftFee(data))}}));
+    out << " (craft fee: " << chat->formatMoney(GetCraftFee(data)) << ")";
+    botAI->TellMaster(out.str());
 }
 
 uint32 SetCraftAction::GetCraftFee(CraftData& data)

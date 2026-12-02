@@ -17,15 +17,11 @@
 
 #include "Playerbots.h"
 
-#include "BattlefieldScript.h"
 #include "Channel.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "DatabaseLoader.h"
 #include "GuildTaskMgr.h"
-#include "HakkarTheSoulflayer/script/HakkarTheSoulflayerScript.h"
-#include "HakkarTheSoulflayer/script/HakkarTheSoulflayerPlayerScript.h"
-#include "HakkarTheSoulflayerUnitScriptPlayer.h"
 #include "PlayerScript.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotGuildMgr.h"
@@ -34,7 +30,6 @@
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
 #include "PlayerbotCommandScript.h"
-#include "ZulGurubInstanceScript.h"
 #include "cmath"
 #include "BattleGroundTactics.h"
 
@@ -118,12 +113,61 @@ public:
 
             if (sPlayerbotAIConfig.enabled || sPlayerbotAIConfig.randomBotAutologin)
             {
-                std::string maxAllowedBotCount = std::to_string(sRandomPlayerbotMgr.GetMaxAllowedBotCount());
+                std::string roundedTime =
+                    std::to_string(std::ceil((sPlayerbotAIConfig.maxRandomBots * 0.11 / 60) * 10) / 10.0);
+                roundedTime = roundedTime.substr(0, roundedTime.find('.') + 2);
 
                 ChatHandler(player->GetSession()).SendSysMessage(
-                    "|cff00ff00Playerbots:|r The server is configured with " + maxAllowedBotCount + " bots.");
+                    "|cff00ff00Playerbots:|r bot initialization at server startup takes about '"
+                    + roundedTime + "' minutes.");
             }
         }
+    }
+
+    bool OnPlayerBeforeTeleport(Player* /*player*/, uint32 /*mapid*/, float /*x*/, float /*y*/, float /*z*/,
+                                float /*orientation*/, uint32 /*options*/, Unit* /*target*/) override
+    {
+        /* for now commmented out until proven its actually required
+        * havent seen any proof CleanVisibilityReferences() is needed
+
+        // If the player is not safe to touch, do nothing
+        if (!player)
+            return true;
+
+        // If same map or not in world do nothing
+        if (!player->IsInWorld() || player->GetMapId() == mapid)
+            return true;
+
+        // If real player do nothing
+        PlayerbotAI* ai = GET_PLAYERBOT_AI(player);
+        if (!ai || ai->IsRealPlayer())
+            return true;
+
+        // Cross-map bot teleport: defer visibility reference cleanup.
+        // CleanVisibilityReferences() erases this bot's GUID from other objects' visibility containers.
+        // This is intentionally done via the event queue (instead of directly here) because erasing
+        // from other players' visibility maps inside the teleport call stack can hit unsafe re-entrancy
+        // or iterator invalidation while visibility updates are in progress
+        ObjectGuid guid = player->GetGUID();
+        player->m_Events.AddEventAtOffset(
+            [guid, mapid]()
+            {
+                // do nothing, if the player is not safe to touch
+                Player* p = ObjectAccessor::FindPlayer(guid);
+                if (!p || !p->IsInWorld() || p->IsDuringRemoveFromWorld())
+                    return;
+
+                // do nothing if we are already on the target map
+                if (p->GetMapId() == mapid)
+                    return;
+
+                p->GetObjectVisibilityContainer().CleanVisibilityReferences();
+            },
+            Milliseconds(0));
+
+        */
+
+        return true;
     }
 
     void OnPlayerAfterUpdate(Player* player, uint32 diff) override
@@ -190,7 +234,7 @@ public:
         return true;
     }
 
-    bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 /*lang*/, std::string& msg, Guild*) override
+    bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 /*lang*/, std::string& msg, Guild* guild) override
     {
         if (type != CHAT_MSG_GUILD)
         {
@@ -439,7 +483,7 @@ public:
         }
     }
 
-    void OnPlayerbotUpdate(uint32) override
+    void OnPlayerbotUpdate(uint32 diff) override
     {
         sRandomPlayerbotMgr.UpdateSessions();  // Per-bot updates only
     }
@@ -485,20 +529,20 @@ public:
         switch (bg->GetBgTypeID())
         {
             case BATTLEGROUND_WS:
-                data.allianceStrategy = uint8_t(urand(0, WS_STRATEGY_MAX - 1));
-                data.hordeStrategy = uint8_t(urand(0, WS_STRATEGY_MAX - 1));
+                data.allianceStrategy = urand(0, WS_STRATEGY_MAX - 1);
+                data.hordeStrategy = urand(0, WS_STRATEGY_MAX - 1);
                 break;
             case BATTLEGROUND_AB:
-                data.allianceStrategy = uint8_t(urand(0, AB_STRATEGY_MAX - 1));
-                data.hordeStrategy = uint8_t(urand(0, AB_STRATEGY_MAX - 1));
+                data.allianceStrategy = urand(0, AB_STRATEGY_MAX - 1);
+                data.hordeStrategy = urand(0, AB_STRATEGY_MAX - 1);
                 break;
             case BATTLEGROUND_AV:
-                data.allianceStrategy = uint8_t(urand(0, AV_STRATEGY_MAX - 1));
-                data.hordeStrategy = uint8_t(urand(0, AV_STRATEGY_MAX - 1));
+                data.allianceStrategy = urand(0, AV_STRATEGY_MAX - 1);
+                data.hordeStrategy = urand(0, AV_STRATEGY_MAX - 1);
                 break;
             case BATTLEGROUND_EY:
-                data.allianceStrategy = uint8_t(urand(0, EY_STRATEGY_MAX - 1));
-                data.hordeStrategy = uint8_t(urand(0, EY_STRATEGY_MAX - 1));
+                data.allianceStrategy = urand(0, EY_STRATEGY_MAX - 1);
+                data.hordeStrategy = urand(0, EY_STRATEGY_MAX - 1);
                 break;
             default:
                 break;
@@ -510,24 +554,10 @@ public:
     void OnBattlegroundEnd(Battleground* bg, TeamId /*winnerTeam*/) override { bgStrategies.erase(bg->GetInstanceID()); }
 };
 
-// Workaround for missing InitEnabledHooksIfNeeded for new BattlefieldScript in ScriptMgr
-class PlayerbotsBattlefieldScript : public BattlefieldScript
-{
-public:
-    PlayerbotsBattlefieldScript() : BattlefieldScript("PlayerbotsBattlefieldScript") { }
-};
-
 void AddPlayerbotsSecureLoginScripts();
-
-void AddSC_MagtheridonBotScripts();
-void AddSC_TempestKeepBotScripts();
-void AddSC_HyjalSummitBotScripts();
-void AddSC_IcecrownBotScripts();
-void AddSC_RubySanctumBotScripts();
 
 void AddPlayerbotsScripts()
 {
-    new PlayerbotsBattlefieldScript();
     new PlayerbotsDatabaseScript();
     new PlayerbotsPlayerScript();
     new PlayerbotsMiscScript();
@@ -538,13 +568,4 @@ void AddPlayerbotsScripts()
     AddPlayerbotsSecureLoginScripts();
     AddPlayerbotsCommandscripts();
     PlayerBotsGuildValidationScript();
-    AddSC_MagtheridonBotScripts();
-    AddSC_TempestKeepBotScripts();
-    new ZulGurubInstanceScript();
-    new HakkarTheSoulflayerScript();
-    new HakkarTheSoulflayerPlayerScript();
-    new HakkarTheSoulflayerUnitScriptPlayer();
-    AddSC_HyjalSummitBotScripts();
-    AddSC_IcecrownBotScripts();
-    AddSC_RubySanctumBotScripts();
 }

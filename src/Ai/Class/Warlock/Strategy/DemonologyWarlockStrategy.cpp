@@ -4,25 +4,66 @@
  */
 
 #include "DemonologyWarlockStrategy.h"
-#include "CreateNextAction.h"
-#include "MovementActions.h"
-#include "ReachTargetActions.h"
-#include "WarlockActions.h"
+#include "Playerbots.h"
 
+// ===== Action Node Factory =====
+class DemonologyWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    DemonologyWarlockStrategyActionNodeFactory()
+    {
+        creators["metamorphosis"] = &metamorphosis;
+        creators["demonic empowerment"] = &demonic_empowerment;
+        creators["corruption"] = &corruption;
+        creators["corruption on attacker"] = &corruption_on_attacker;
+        creators["immolate"] = &immolate;
+        creators["immolate on attacker"] = &immolate_on_attacker;
+        creators["incinerate"] = &incinerate;
+        creators["soul fire"] = &soul_fire;
+        creators["shadow bolt"] = &shadow_bolt;
+        creators["life tap"] = &life_tap;
+        creators["immolation aura"] = &immolation_aura;
+        creators["shadowflame"] = &shadowflame;
+        creators["seed of corruption on attacker"] = &seed_of_corruption_on_attacker;
+        creators["seed of corruption"] = &seed_of_corruption;
+        creators["rain of fire"] = &rain_of_fire;
+        creators["demon charge"] = &demon_charge;
+    }
+
+private:
+    static ActionNode* metamorphosis(PlayerbotAI*) { return new ActionNode("metamorphosis", {}, {}, {}); }
+    static ActionNode* demonic_empowerment(PlayerbotAI*) { return new ActionNode("demonic empowerment", {}, {}, {}); }
+    static ActionNode* corruption(PlayerbotAI*) { return new ActionNode("corruption", {}, {}, {}); }
+    static ActionNode* corruption_on_attacker(PlayerbotAI*) { return new ActionNode("corruption on attacker", {}, {}, {}); }
+    static ActionNode* immolate(PlayerbotAI*) { return new ActionNode("immolate", {}, {}, {}); }
+    static ActionNode* immolate_on_attacker(PlayerbotAI*) { return new ActionNode("immolate on attacker", {}, {}, {}); }
+    static ActionNode* incinerate(PlayerbotAI*) { return new ActionNode("incinerate", {}, {}, {}); }
+    static ActionNode* soul_fire(PlayerbotAI*) { return new ActionNode("soul fire", {}, {}, {}); }
+    static ActionNode* shadow_bolt(PlayerbotAI*) { return new ActionNode("shadow bolt", {}, {}, {}); }
+    static ActionNode* life_tap(PlayerbotAI*) { return new ActionNode("life tap", {}, {}, {}); }
+    static ActionNode* immolation_aura(PlayerbotAI*) { return new ActionNode("immolation aura", {}, {}, {}); }
+    static ActionNode* shadowflame(PlayerbotAI*) { return new ActionNode("shadowflame", {}, {}, {}); }
+    static ActionNode* seed_of_corruption_on_attacker(PlayerbotAI*) { return new ActionNode("seed of corruption on attacker", {}, {}, {}); }
+    static ActionNode* seed_of_corruption(PlayerbotAI*) { return new ActionNode("seed of corruption", {}, {}, {}); }
+    static ActionNode* rain_of_fire(PlayerbotAI*) { return new ActionNode("rain of fire", {}, {}, {}); }
+    static ActionNode* demon_charge(PlayerbotAI*) { return new ActionNode("demon charge", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 DemonologyWarlockStrategy::DemonologyWarlockStrategy(PlayerbotAI* botAI) : GenericWarlockStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new DemonologyWarlockStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> DemonologyWarlockStrategy::getDefaultActions()
 {
     return {
-       CreateNextAction<CastCorruptionAction>(5.5f),
-       CreateNextAction<CastImmolateAction>(5.4f),
-       CreateNextAction<CastShadowBoltAction>(5.3f),
-       CreateNextAction<CastIncinerateAction>(5.2f),
-       CreateNextAction<CastShootAction>(5.0f) };
+       NextAction("corruption", 5.5f),
+       NextAction("immolate", 5.4f),
+       NextAction("shadow bolt", 5.3f),
+       NextAction("incinerate", 5.2f),
+       NextAction("shoot", 5.0f) };
 }
 
 // ===== Trigger Initialization ===
@@ -35,7 +76,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "metamorphosis",
             {
-                CreateNextAction<CastMetamorphosisAction>(28.5f)
+                NextAction("metamorphosis", 28.5f)
             }
         )
     );
@@ -43,7 +84,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "demonic empowerment",
             {
-                CreateNextAction<CastDemonicEmpowermentAction>(28.0f)
+                NextAction("demonic empowerment", 28.0f)
             }
         )
     );
@@ -53,7 +94,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "corruption on attacker",
             {
-                CreateNextAction<CastCorruptionOnAttackerAction>(19.5f)
+                NextAction("corruption on attacker", 19.5f)
             }
         )
     );
@@ -61,7 +102,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "immolate on attacker",
             {
-                CreateNextAction<CastImmolateOnAttackerAction>(19.0f)
+                NextAction("immolate on attacker", 19.0f)
             }
         )
     );
@@ -69,7 +110,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "corruption",
             {
-                CreateNextAction<CastCorruptionAction>(18.0f)
+                NextAction("corruption", 18.0f)
             }
         )
     );
@@ -77,7 +118,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "immolate",
             {
-                CreateNextAction<CastImmolateAction>(17.5f)
+                NextAction("immolate", 17.5f)
             }
         )
     );
@@ -87,7 +128,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "decimation",
             {
-                CreateNextAction<CastSoulFireAction>(17.0f)
+                NextAction("soul fire", 17.0f)
             }
         )
     );
@@ -95,7 +136,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "molten core",
             {
-                CreateNextAction<CastIncinerateAction>(16.5f)
+                NextAction("incinerate", 16.5f)
             }
         )
     );
@@ -105,7 +146,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "life tap glyph buff",
             {
-                CreateNextAction<CastLifeTapAction>(29.5f)
+                NextAction("life tap", 29.5f)
             }
         )
     );
@@ -113,7 +154,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "life tap",
             {
-                CreateNextAction<CastLifeTapAction>(5.1f)
+                NextAction("life tap", 5.1f)
             }
         )
     );
@@ -122,7 +163,7 @@ void DemonologyWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "meta melee flee check",
             {
-                CreateNextAction<FleeAction>(39.0f)
+                NextAction("flee", 39.0f)
             }
         )
     );
@@ -140,8 +181,8 @@ void MetaMeleeAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "immolation aura active",
             {
-                CreateNextAction<ReachMeleeAction>(25.5f),
-                CreateNextAction<DemonChargeAction>(25.0f)
+                NextAction("reach melee", 25.5f),
+                NextAction("demon charge", 25.0f)
             }
         )
     );

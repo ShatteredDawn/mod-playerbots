@@ -4,55 +4,90 @@
  */
 
 #include "DpsRogueStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "ReachTargetActions.h"
-#include "RogueActions.h"
-#include "RogueComboActions.h"
-#include "RogueFinishingActions.h"
-#include "RogueOpeningActions.h"
+
+#include "Playerbots.h"
 
 class DpsRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
     DpsRogueStrategyActionNodeFactory()
     {
+        creators["mutilate"] = &mutilate;
         creators["sinister strike"] = &sinister_strike;
         creators["kick"] = &kick;
+        creators["kidney shot"] = &kidney_shot;
         creators["backstab"] = &backstab;
+        creators["melee"] = &melee;
         creators["rupture"] = &rupture;
     }
 
 private:
+    static ActionNode* melee([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "melee",
+            /*P*/ {},
+            /*A*/ {
+                NextAction("mutilate") },
+            /*C*/ {}
+        );
+    }
+    static ActionNode* mutilate([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "mutilate",
+            /*P*/ {},
+            /*A*/ {
+                NextAction("sinister strike") },
+            /*C*/ {}
+        );
+    }
     static ActionNode* sinister_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "sinister strike",
             /*P*/ {},
-            /*A*/ { CreateNextAction<MeleeAction>(1.0f) },
+            /*A*/ {
+                NextAction("melee") },
             /*C*/ {}
         );
     }
     static ActionNode* kick([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "kick",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastKidneyShotAction>(1.0f) },
+            /*A*/ {
+                NextAction("kidney shot") },
+            /*C*/ {}
+        );
+    }
+    static ActionNode* kidney_shot([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "kidney shot",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
     static ActionNode* backstab([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "backstab",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSinisterStrikeAction>(1.0f) },
+            /*A*/ {
+                NextAction("mutilate") },
             /*C*/ {}
         );
     }
     static ActionNode* rupture([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "rupture",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastEviscerateAction>(1.0f) },
+            /*A*/ {
+                NextAction("eviscerate") },
             /*C*/ {}
         );
     }
@@ -66,8 +101,8 @@ DpsRogueStrategy::DpsRogueStrategy(PlayerbotAI* botAI) : MeleeCombatStrategy(bot
 std::vector<NextAction> DpsRogueStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastKillingSpreeAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("killing spree", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -79,8 +114,8 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high energy available",
             {
-                CreateNextAction<CastGarroteAction>(ACTION_HIGH + 7.0f),
-                CreateNextAction<CastAmbushAction>(ACTION_HIGH + 6.0f)
+                NextAction("garrote", ACTION_HIGH + 7),
+                NextAction("ambush", ACTION_HIGH + 6)
             }
         )
     );
@@ -89,7 +124,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high energy available",
             {
-                CreateNextAction<CastSinisterStrikeAction>(ACTION_NORMAL + 3.0f)
+                NextAction("sinister strike", ACTION_NORMAL + 3)
             }
         )
     );
@@ -98,17 +133,17 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "slice and dice",
             {
-                CreateNextAction<CastSliceAndDiceAction>(ACTION_HIGH + 2.0f)
+                NextAction("slice and dice", ACTION_HIGH + 2)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "combo points 5 available",
+            "combo points available",
             {
-                CreateNextAction<CastRuptureAction>(ACTION_HIGH + 1.0f),
-                CreateNextAction<CastEviscerateAction>(ACTION_HIGH)
+                NextAction("rupture", ACTION_HIGH + 1),
+                NextAction("eviscerate", ACTION_HIGH)
             }
         )
     );
@@ -117,7 +152,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "target with combo points almost dead",
             {
-                CreateNextAction<CastEviscerateAction>(ACTION_HIGH + 0.2f)
+                NextAction("eviscerate", ACTION_HIGH + 2)
             }
         )
     );
@@ -126,7 +161,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium threat",
             {
-                CreateNextAction<CastVanishAction>(ACTION_HIGH)
+                NextAction("vanish", ACTION_HIGH)
             }
         )
     );
@@ -135,8 +170,8 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low health",
             {
-                CreateNextAction<CastEvasionAction>(ACTION_HIGH + 9.0f),
-                CreateNextAction<CastFeintAction>(ACTION_HIGH + 8.0f)
+                NextAction("evasion", ACTION_HIGH + 9),
+                NextAction("feint", ACTION_HIGH + 8)
             }
         )
     );
@@ -145,7 +180,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastCloakOfShadowsAction>(ACTION_HIGH + 7.0f)
+                NextAction("cloak of shadows", ACTION_HIGH + 7)
             }
         )
     );
@@ -154,7 +189,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kick",
             {
-                CreateNextAction<CastKickAction>(ACTION_INTERRUPT + 2.0f)
+                NextAction("kick", ACTION_INTERRUPT + 2)
             }
         )
     );
@@ -163,7 +198,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kick on enemy healer",
             {
-                CreateNextAction<CastKickOnEnemyHealerAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("kick on enemy healer", ACTION_INTERRUPT + 1)
             }
         )
     );
@@ -172,7 +207,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "light aoe",
             {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 3.0f)
+                NextAction("blade flurry", ACTION_HIGH + 3)
             }
         )
     );
@@ -181,7 +216,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "blade flurry",
                 {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 2.0f)
+                NextAction("blade flurry", ACTION_HIGH + 2)
             }
         )
     );
@@ -190,9 +225,9 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<CastStealthAction>(ACTION_HIGH + 3.0f),
-                CreateNextAction<CastSprintAction>(ACTION_HIGH + 2.0f),
-                CreateNextAction<ReachMeleeAction>(ACTION_HIGH + 1.0f)
+                NextAction("stealth", ACTION_HIGH + 3),
+                NextAction("sprint", ACTION_HIGH + 2),
+                NextAction("reach melee", ACTION_HIGH + 1)
             }
         )
     );
@@ -201,7 +236,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "expose armor",
             {
-                CreateNextAction<CastExposeArmorAction>(ACTION_HIGH + 3.0f)
+                NextAction("expose armor", ACTION_HIGH + 3)
             }
         )
     );
@@ -210,7 +245,7 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low tank threat",
             {
-                CreateNextAction<CastTricksOfTheTradeOnMainTankAction>(ACTION_HIGH + 7.0f)
+                NextAction("tricks of the trade on main tank", ACTION_HIGH + 7)
             }
         )
     );
@@ -222,6 +257,9 @@ public:
     StealthedRogueStrategyActionNodeFactory()
     {
         creators["ambush"] = &ambush;
+        creators["cheap shot"] = &cheap_shot;
+        creators["garrote"] = &garrote;
+        creators["sap"] = &sap;
         creators["sinister strike"] = &sinister_strike;
     }
 
@@ -229,8 +267,39 @@ private:
     static ActionNode* ambush([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "ambush",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastGarroteAction>(1.0f) },
+            /*A*/ { NextAction("garrote") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* cheap_shot([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "cheap shot",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* garrote([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "garrote",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* sap([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "sap",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -238,8 +307,9 @@ private:
     static ActionNode* sinister_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "sinister strike",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastCheapShotAction>(1.0f) },
+            /*A*/ { NextAction("cheap shot") },
             /*C*/ {}
         );
     }
@@ -253,11 +323,11 @@ StealthedRogueStrategy::StealthedRogueStrategy(PlayerbotAI* botAI) : Strategy(bo
 std::vector<NextAction> StealthedRogueStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastAmbushAction>(ACTION_NORMAL + 4),
-        CreateNextAction<CastBackstabAction>(ACTION_NORMAL + 3),
-        CreateNextAction<CastCheapShotAction>(ACTION_NORMAL + 2),
-        CreateNextAction<CastSinisterStrikeAction>(ACTION_NORMAL + 1),
-        CreateNextAction<MeleeAction>(ACTION_NORMAL)
+        NextAction("ambush", ACTION_NORMAL + 4),
+        NextAction("backstab", ACTION_NORMAL + 3),
+        NextAction("cheap shot", ACTION_NORMAL + 2),
+        NextAction("sinister strike", ACTION_NORMAL + 1),
+        NextAction("melee", ACTION_NORMAL)
     };
 }
 
@@ -265,9 +335,9 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
         new TriggerNode(
-            "combo points 5 available",
+            "combo points available",
             {
-                CreateNextAction<CastEviscerateAction>(ACTION_HIGH)
+                NextAction("eviscerate", ACTION_HIGH)
             }
         )
     );
@@ -275,7 +345,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kick",
             {
-                CreateNextAction<CastCheapShotAction>(ACTION_INTERRUPT)
+                NextAction("cheap shot", ACTION_INTERRUPT)
             }
         )
     );
@@ -283,7 +353,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kick on enemy healer",
             {
-                CreateNextAction<CastCheapShotAction>(ACTION_INTERRUPT)
+                NextAction("cheap shot", ACTION_INTERRUPT)
             }
         )
     );
@@ -291,7 +361,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "behind target",
             {
-                CreateNextAction<CastAmbushAction>(ACTION_HIGH)
+                NextAction("ambush", ACTION_HIGH)
             }
         )
     );
@@ -299,7 +369,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "not behind target",
             {
-                CreateNextAction<CastCheapShotAction>(ACTION_HIGH)
+                NextAction("cheap shot", ACTION_HIGH)
             }
         )
     );
@@ -307,7 +377,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy flagcarrier near",
             {
-                CreateNextAction<CastSprintAction>(ACTION_EMERGENCY + 1.0f)
+                NextAction("sprint", ACTION_EMERGENCY + 1)
             }
         )
     );
@@ -315,7 +385,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "unstealth",
             {
-                CreateNextAction<UnstealthAction>(ACTION_NORMAL)
+                NextAction("unstealth", ACTION_NORMAL)
             }
         )
     );
@@ -324,7 +394,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "no stealth",
             {
-                CreateNextAction<CheckStealthAction>(ACTION_EMERGENCY)
+                NextAction("check stealth", ACTION_EMERGENCY)
             }
         )
     );
@@ -332,7 +402,7 @@ void StealthedRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sprint",
             {
-                CreateNextAction<CastSprintAction>(ACTION_INTERRUPT)
+                NextAction("sprint", ACTION_INTERRUPT)
             }
         )
     );
@@ -344,7 +414,7 @@ void StealthStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "stealth",
             {
-                CreateNextAction<CastStealthAction>(ACTION_INTERRUPT)
+                NextAction("stealth", ACTION_INTERRUPT)
             }
         )
     );
@@ -356,7 +426,7 @@ void RogueAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "light aoe",
             {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH)
+                NextAction("blade flurry", ACTION_HIGH)
             }
         )
     );
@@ -364,7 +434,7 @@ void RogueAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<FanOfKnivesAction>(ACTION_NORMAL + 5.0f)
+                NextAction("fan of knives", ACTION_NORMAL + 5)
             }
         )
     );
@@ -376,7 +446,7 @@ void RogueBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "adrenaline rush",
             {
-                CreateNextAction<CastAdrenalineRushAction>(ACTION_HIGH + 2.0f)
+                NextAction("adrenaline rush", ACTION_HIGH + 2)
             }
         )
     );
@@ -388,8 +458,8 @@ void RogueCcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sap",
             {
-                CreateNextAction<CastStealthAction>(ACTION_INTERRUPT),
-                CreateNextAction<CastSapAction>(ACTION_INTERRUPT)
+                NextAction("stealth", ACTION_INTERRUPT),
+                NextAction("sap", ACTION_INTERRUPT)
             }
         )
     );

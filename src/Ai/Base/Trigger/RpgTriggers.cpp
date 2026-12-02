@@ -31,16 +31,9 @@ bool RpgTrigger::IsActive() { return true; }
 
 Event RpgTrigger::Check()
 {
-    if (
-        (
-            !NoRpgTargetTrigger::IsActive()
-        && (AI_VALUE(std::string, "next rpg action") == "choose rpg target")
-        )
-        || !FarFromRpgTargetTrigger::IsActive()
-    )
-    {
+    if (!NoRpgTargetTrigger::IsActive() && (AI_VALUE(std::string, "next rpg action") == "choose rpg target") ||
+        !FarFromRpgTargetTrigger::IsActive())
         return Trigger::Check();
-    }
 
     return Event();
 }
@@ -154,67 +147,66 @@ bool RpgSellTrigger::IsActive()
 
 bool RpgRepairTrigger::IsActive()
 {
-    GuidPosition guidP{this->getGuidP()};
+    GuidPosition guidP(getGuidP());
 
     if (!guidP.HasNpcFlag(UNIT_NPC_FLAG_REPAIR))
-    {
         return false;
-    }
 
-    Value<bool>* sellValue = this->context->GetValue<bool>("group or", "should sell,can sell,following party,near leader");
-
-    if (sellValue == nullptr)
-    {
-        return false;
-    }
-
-    if (sellValue->Get())
-    {
+    if (AI_VALUE2_LAZY(bool, "group or", "should sell,can sell,following party,near leader"))
         return true;
-    }
 
-    Value<bool>* repairValue = this->context->GetValue<bool>("group or", "should repair,can repair,following party,near leader");
-
-    if (repairValue == nullptr)
-    {
-        return false;
-    }
-
-    if (repairValue->Get())
-    {
+    if (AI_VALUE2_LAZY(bool, "group or", "should repair,can repair,following party,near leader"))
         return true;
-    }
 
     return false;
 }
 
+bool RpgTrainTrigger::IsTrainerOf(CreatureTemplate const* cInfo, Player* pPlayer)
+{
+    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(cInfo->Entry);
+
+    if (trainer->GetTrainerType() == Trainer::Type::Mount && trainer->GetTrainerRequirement() != pPlayer->getRace())
+    {
+        if (FactionTemplateEntry const* faction_template = sFactionTemplateStore.LookupEntry(cInfo->faction))
+            if (pPlayer->GetReputationRank(faction_template->faction) == REP_EXALTED)
+                return true;
+
+        return false;
+    }
+
+    return trainer->IsTrainerValidForPlayer(pPlayer);
+}
+
 bool RpgTrainTrigger::IsActive()
 {
-    GuidPosition guidP{this->getGuidP()};
-
-    if (guidP.IsEmpty())
-    {
-        return false;
-    }
+    GuidPosition guidP(getGuidP());
 
     if (!guidP.HasNpcFlag(UNIT_NPC_FLAG_TRAINER))
-    {
         return false;
+
+    CreatureTemplate const* cInfo = guidP.GetCreatureTemplate();
+
+    if (!IsTrainerOf(cInfo, bot))
+        return false;
+
+    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(cInfo->Entry);
+    FactionTemplateEntry const* factionTemplate = sFactionTemplateStore.LookupEntry(cInfo->faction);
+    float fDiscountMod = bot->GetReputationPriceDiscount(factionTemplate);
+
+    for (auto& spell : trainer->GetSpells())
+    {
+        if (!trainer->CanTeachSpell(bot, trainer->GetSpell(spell.SpellId)))
+            continue;
+
+        uint32 cost = uint32(floor(spell.MoneyCost * fDiscountMod));
+
+        if (cost > AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::spells))
+            continue;
+
+        return true;
     }
 
-    Value<bool>* trainValue = this->context->GetValue<bool>("can train");
-
-    if (trainValue == nullptr)
-    {
-        return false;
-    }
-
-    if (!trainValue->Get())
-    {
-        return false;
-    }
-
-    return true;
+    return false;
 }
 
 bool RpgHealTrigger::IsActive()

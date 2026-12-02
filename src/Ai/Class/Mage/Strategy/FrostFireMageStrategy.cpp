@@ -4,21 +4,46 @@
  */
 
 #include "FrostFireMageStrategy.h"
-#include "CreateNextAction.h"
-#include "MageActions.h"
+#include "Playerbots.h"
 
+// ===== Action Node Factory =====
+class FrostFireMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    FrostFireMageStrategyActionNodeFactory()
+    {
+        creators["frostfire bolt"] = &frostfire_bolt;
+        creators["fire blast"] = &fire_blast;
+        creators["pyroblast"] = &pyroblast;
+        creators["combustion"] = &combustion;
+        creators["icy veins"] = &icy_veins;
+        creators["scorch"] = &scorch;
+        creators["living bomb"] = &living_bomb;
+    }
+
+private:
+    static ActionNode* frostfire_bolt(PlayerbotAI*) { return new ActionNode("frostfire bolt", {}, {}, {}); }
+    static ActionNode* fire_blast(PlayerbotAI*) { return new ActionNode("fire blast", {}, {}, {}); }
+    static ActionNode* pyroblast(PlayerbotAI*) { return new ActionNode("pyroblast", {}, {}, {}); }
+    static ActionNode* combustion(PlayerbotAI*) { return new ActionNode("combustion", {}, {}, {}); }
+    static ActionNode* icy_veins(PlayerbotAI*) { return new ActionNode("icy veins", {}, {}, {}); }
+    static ActionNode* scorch(PlayerbotAI*) { return new ActionNode("scorch", {}, {}, {}); }
+    static ActionNode* living_bomb(PlayerbotAI*) { return new ActionNode("living bomb", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 FrostFireMageStrategy::FrostFireMageStrategy(PlayerbotAI* botAI) : GenericMageStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new FrostFireMageStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> FrostFireMageStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastFrostfireBoltAction>(5.2f),
-        CreateNextAction<CastFireBlastAction>(5.1f),  // cast during movement
-        CreateNextAction<CastShootAction>(5.0f)
+        NextAction("frostfire bolt", 5.2f),
+        NextAction("fire blast", 5.1f),  // cast during movement
+        NextAction("shoot", 5.0f)
     };
 }
 
@@ -32,7 +57,7 @@ void FrostFireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "improved scorch",
             {
-                CreateNextAction<CastScorchAction>(19.0f)
+                NextAction("scorch", 19.0f)
             }
         )
     );
@@ -40,7 +65,7 @@ void FrostFireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "living bomb",
             {
-                CreateNextAction<CastLivingBombAction>(18.5f)
+                NextAction("living bomb", 18.5f)
             }
         )
     );
@@ -50,7 +75,7 @@ void FrostFireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hot streak",
             {
-                CreateNextAction<CastPyroblastAction>(25.0f)
+                NextAction("pyroblast", 25.0f)
             }
         )
     );

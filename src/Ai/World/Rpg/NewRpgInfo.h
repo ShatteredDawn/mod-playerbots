@@ -3,7 +3,9 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "ObjectMgr.h"
 #include "QuestDef.h"
+#include "Strategy.h"
 #include "Timer.h"
 #include "TravelMgr.h"
 
@@ -11,8 +13,7 @@ using NewRpgStatusTransitionProb = std::vector<std::vector<int>>;
 
 struct NewRpgInfo
 {
-    NewRpgInfo() : data(Idle{}) {}
-    ~NewRpgInfo() = default;
+    NewRpgInfo() {}
 
     // RPG_GO_GRIND
     struct GoGrind
@@ -48,7 +49,8 @@ struct NewRpgInfo
     struct TravelFlight
     {
         ObjectGuid fromFlightMaster{};
-        std::vector<uint32> path;
+        uint32 fromNode{0};
+        uint32 toNode{0};
         bool inFlight{false};
     };
     // RPG_REST
@@ -56,14 +58,10 @@ struct NewRpgInfo
     {
         Rest() = default;
     };
-    // RPG_OUTDOOR_PVP
-    struct OutdoorPvP
-    {
-        ObjectGuid::LowType capturePointSpawnId{0};
-    };
     struct Idle
     {
     };
+    NewRpgStatus status{RPG_IDLE};
 
     uint32 startT{0};  // start timestamp of the current status
 
@@ -74,28 +72,25 @@ struct NewRpgInfo
     WorldPosition moveFarPos;
     // END MOVE_FAR
 
-    using RpgData = std::variant<
-        Idle,
-        GoGrind,
-        GoCamp,
-        WanderNpc,
-        WanderRandom,
-        DoQuest,
-        Rest,
-        TravelFlight,
-        OutdoorPvP
-    >;
-    RpgData data;
+    union
+    {
+        GoGrind go_grind;
+        GoCamp go_camp;
+        WanderNpc wander_npc;
+        WanderRandom WANDER_RANDOM;
+        DoQuest do_quest;
+        Rest rest;
+        DoQuest quest;
+        TravelFlight flight;
+    };
 
-    NewRpgStatus GetStatus();
     bool HasStatusPersisted(uint32 maxDuration) { return GetMSTimeDiffToNow(startT) > maxDuration; }
     void ChangeToGoGrind(WorldPosition pos);
     void ChangeToGoCamp(WorldPosition pos);
     void ChangeToWanderNpc();
     void ChangeToWanderRandom();
     void ChangeToDoQuest(uint32 questId, const Quest* quest);
-    void ChangeToTravelFlight(ObjectGuid fromFlightMaster, std::vector<uint32> path);
-    void ChangeToOutdoorPvp(ObjectGuid::LowType capturePointSpawnId = 0);
+    void ChangeToTravelFlight(ObjectGuid fromFlightMaster, uint32 fromNode, uint32 toNode);
     void ChangeToRest();
     void ChangeToIdle();
     bool CanChangeTo(NewRpgStatus status);
@@ -131,5 +126,8 @@ struct NewRpgStatistic
         return *this;
     }
 };
+
+// not sure is it necessary but keep it for now
+#define RPG_INFO(x, y) botAI->rpgInfo.x.y
 
 #endif

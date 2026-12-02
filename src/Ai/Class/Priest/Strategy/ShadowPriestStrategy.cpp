@@ -5,9 +5,7 @@
 
 #include "ShadowPriestStrategy.h"
 
-#include "CancelChannelAction.h"
-#include "CreateNextAction.h"
-#include "PriestActions.h"
+#include "Playerbots.h"
 #include "ShadowPriestStrategyActionNodeFactory.h"
 
 ShadowPriestStrategy::ShadowPriestStrategy(PlayerbotAI* botAI) : GenericPriestStrategy(botAI)
@@ -18,10 +16,10 @@ ShadowPriestStrategy::ShadowPriestStrategy(PlayerbotAI* botAI) : GenericPriestSt
 std::vector<NextAction> ShadowPriestStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastMindBlastAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<CastMindFlayAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastShadowWordDeathAction>(ACTION_DEFAULT + 0.1f), // cast during movement
-        CreateNextAction<CastShootAction>(ACTION_DEFAULT)
+        NextAction("mind blast", ACTION_DEFAULT + 0.3f),
+        NextAction("mind flay", ACTION_DEFAULT + 0.2f),
+        NextAction("shadow word: death", ACTION_DEFAULT + 0.1f), // cast during movement
+        NextAction("shoot", ACTION_DEFAULT)
     };
 }
 
@@ -33,7 +31,7 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shadowform",
             {
-                CreateNextAction<CastShadowformAction>(ACTION_HIGH)
+                NextAction("shadowform", ACTION_HIGH)
             }
         )
     );
@@ -41,7 +39,7 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastDispersionAction>(ACTION_HIGH + 5.0f)
+                NextAction("dispersion", ACTION_HIGH + 5)
             }
         )
     );
@@ -49,7 +47,15 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastDispersionAction>(ACTION_HIGH + 5.0f)
+                NextAction("dispersion", ACTION_HIGH + 5)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "vampiric embrace",
+            {
+                NextAction("vampiric embrace", 16.0f)
             }
         )
     );
@@ -57,7 +63,7 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "silence",
             {
-                CreateNextAction<CastSilenceAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("silence", ACTION_INTERRUPT + 1)
             }
         )
     );
@@ -65,7 +71,7 @@ void ShadowPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "silence on enemy healer",
             {
-                CreateNextAction<CastSilenceOnEnemyHealerAction>(ACTION_INTERRUPT)
+                NextAction("silence on enemy healer", ACTION_INTERRUPT)
             }
         )
     );
@@ -77,7 +83,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shadow word: pain on attacker",
             {
-                CreateNextAction<CastPowerWordPainOnAttackerAction>(ACTION_NORMAL + 5.0f)
+                NextAction("shadow word: pain on attacker", ACTION_NORMAL + 5)
             }
         )
     );
@@ -85,7 +91,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "vampiric touch on attacker",
             {
-                CreateNextAction<CastVampiricTouchOnAttackerAction>(ACTION_NORMAL + 4.0f)
+                NextAction("vampiric touch on attacker", ACTION_NORMAL + 4)
             }
         )
     );
@@ -93,7 +99,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "mind sear channel check",
             {
-                CreateNextAction<CancelChannelAction>(ACTION_HIGH + 5.0f)
+                NextAction("cancel channel", ACTION_HIGH + 5)
             }
         )
     );
@@ -101,7 +107,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastMindSearAction>(ACTION_HIGH + 4.0f)
+                NextAction("mind sear", ACTION_HIGH + 4)
             }
         )
     );
@@ -113,7 +119,7 @@ void ShadowPriestDebuffStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "vampiric touch",
             {
-                CreateNextAction<CastVampiricTouchAction>(ACTION_HIGH + 3.0f)
+                NextAction("vampiric touch", ACTION_HIGH + 3)
             }
         )
     );
@@ -121,7 +127,7 @@ void ShadowPriestDebuffStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "devouring plague",
             {
-                CreateNextAction<CastDevouringPlagueAction>(ACTION_HIGH + 2.0f)
+                NextAction("devouring plague", ACTION_HIGH + 2)
             }
         )
     );
@@ -129,7 +135,7 @@ void ShadowPriestDebuffStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "shadow word: pain",
             {
-                CreateNextAction<CastPowerWordPainAction>(ACTION_HIGH + 1.0f)
+                NextAction("shadow word: pain", ACTION_HIGH + 1)
             }
         )
     );

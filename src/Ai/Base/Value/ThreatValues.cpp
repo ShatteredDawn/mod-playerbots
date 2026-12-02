@@ -6,7 +6,7 @@
 #include "ThreatValues.h"
 
 #include "Playerbots.h"
-#include "ThreatManager.h"
+#include "ThreatMgr.h"
 
 uint8 ThreatValue::Calculate()
 {

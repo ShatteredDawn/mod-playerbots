@@ -8,6 +8,7 @@
 #include "ChatHelper.h"
 #include "Playerbots.h"
 #include "Vehicle.h"
+#include "World.h"
 
 SpellIdValue::SpellIdValue(PlayerbotAI* botAI) : CalculatedValue<uint32>(botAI, "spell id", 20 * 1000) {}
 
@@ -30,7 +31,7 @@ uint32 SpellIdValue::Calculate()
 
     wstrToLower(wnamepart);
     char firstSymbol = tolower(namepart[0]);
-    size_t spellLength = wnamepart.length();
+    int spellLength = wnamepart.length();
 
     LocaleConstant loc = LOCALE_enUS;
 
@@ -97,7 +98,7 @@ uint32 SpellIdValue::Calculate()
         return 0;
 
     int32 saveMana = (int32)round(AI_VALUE(double, "mana save level"));
-    int32 rank = 1;
+    uint32 rank = 1;
     uint32 highestRank = 0;
     uint32 highestSpellId = 0;
     uint32 lowestRank = 0;
@@ -127,23 +128,21 @@ uint32 SpellIdValue::Calculate()
             // convert the remaining text to an integer
             int id = atoi(spellName.c_str());
 
-            if (id < 1)
+            if (!id)
             {
                 highestSpellId = spellId;
                 continue;
             }
 
-            const uint32_t unsignedId = id;
-
-            if (!highestRank || unsignedId > highestRank)
+            if (!highestRank || id > highestRank)
             {
-                highestRank = unsignedId;
+                highestRank = id;
                 highestSpellId = spellId;
             }
 
-            if (!lowestRank || (lowestRank && unsignedId < lowestRank))
+            if (!lowestRank || (lowestRank && id < lowestRank))
             {
-                lowestRank = unsignedId;
+                lowestRank = id;
                 lowestSpellId = spellId;
             }
         }
@@ -155,7 +154,7 @@ uint32 SpellIdValue::Calculate()
             auto spellId = *it;
             if (!highestSpellId)
                 highestSpellId = spellId;
-            if (saveMana == (int32)rank)
+            if (saveMana == rank)
                 return spellId;
             lowestSpellId = spellId;
             rank++;
@@ -194,7 +193,7 @@ uint32 VehicleSpellIdValue::Calculate()
 
     wstrToLower(wnamepart);
     char firstSymbol = tolower(namepart[0]);
-    size_t spellLength = wnamepart.length();
+    int spellLength = wnamepart.length();
 
     const int loc = LocaleConstant::LOCALE_enUS;
 

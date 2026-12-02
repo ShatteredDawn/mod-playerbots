@@ -1,7 +1,12 @@
 #include "NewRpgAction.h"
 
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
+#include "DBCStores.h"
 #include "G3D/Vector2.h"
 #include "GossipDef.h"
 #include "IVMapMgr.h"
@@ -15,11 +20,16 @@
 #include "PathGenerator.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
+#include "Playerbots.h"
+#include "Position.h"
 #include "QuestDef.h"
 #include "Random.h"
+#include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "StatsWeightCalculator.h"
 #include "Timer.h"
 #include "TravelMgr.h"
+#include "World.h"
 
 bool TellRpgStatusAction::Execute(Event event)
 {
@@ -51,51 +61,36 @@ bool StartRpgDoQuestAction::Execute(Event event)
     return false;
 }
 
-bool NewRpgStatusUpdateAction::Execute(Event)
+bool NewRpgStatusUpdateAction::Execute(Event event)
 {
-    NewRpgInfo& info = this->botAI->rpgInfo;
-    const NewRpgStatus status = info.GetStatus();
-
-    switch (status)
+    NewRpgInfo& info = botAI->rpgInfo;
+    switch (info.status)
     {
         case RPG_IDLE:
-            return this->RandomChangeStatus(
-                {
-                    RPG_GO_CAMP,
-                    RPG_GO_GRIND,
-                    RPG_WANDER_RANDOM,
-                    RPG_WANDER_NPC,
-                    RPG_DO_QUEST,
-                    RPG_TRAVEL_FLIGHT,
-                    RPG_REST,
-                    RPG_OUTDOOR_PVP
-                }
-            );
-
+        {
+            return RandomChangeStatus({RPG_GO_CAMP, RPG_GO_GRIND, RPG_WANDER_RANDOM, RPG_WANDER_NPC, RPG_DO_QUEST,
+                                       RPG_TRAVEL_FLIGHT, RPG_REST});
+        }
         case RPG_GO_GRIND:
         {
-            const NewRpgInfo::GoGrind& data = std::get<NewRpgInfo::GoGrind>(info.data);
-            const WorldPosition& originalPos = data.pos;
-            assert(data.pos != WorldPosition());
+            WorldPosition& originalPos = info.go_grind.pos;
+            assert(info.go_grind.pos != WorldPosition());
             // GO_GRIND -> WANDER_RANDOM
-            if (this->bot->GetExactDist(originalPos) < 10.0f)
+            if (bot->GetExactDist(originalPos) < 10.0f)
             {
                 info.ChangeToWanderRandom();
-
                 return true;
             }
             break;
         }
         case RPG_GO_CAMP:
         {
-            const NewRpgInfo::GoCamp& data = std::get<NewRpgInfo::GoCamp>(info.data);
-            const WorldPosition& originalPos = data.pos;
-            assert(data.pos != WorldPosition());
+            WorldPosition& originalPos = info.go_camp.pos;
+            assert(info.go_camp.pos != WorldPosition());
             // GO_CAMP -> WANDER_NPC
-            if (this->bot->GetExactDist(originalPos) < 10.0f)
+            if (bot->GetExactDist(originalPos) < 10.0f)
             {
                 info.ChangeToWanderNpc();
-
                 return true;
             }
             break;
@@ -106,7 +101,6 @@ bool NewRpgStatusUpdateAction::Execute(Event)
             if (info.HasStatusPersisted(statusWanderRandomDuration))
             {
                 info.ChangeToIdle();
-
                 return true;
             }
             break;
@@ -116,7 +110,6 @@ bool NewRpgStatusUpdateAction::Execute(Event)
             if (info.HasStatusPersisted(statusWanderNpcDuration))
             {
                 info.ChangeToIdle();
-
                 return true;
             }
             break;
@@ -127,20 +120,16 @@ bool NewRpgStatusUpdateAction::Execute(Event)
             if (info.HasStatusPersisted(statusDoQuestDuration))
             {
                 info.ChangeToIdle();
-
                 return true;
             }
             break;
         }
         case RPG_TRAVEL_FLIGHT:
         {
-            const NewRpgInfo::TravelFlight& data = std::get<NewRpgInfo::TravelFlight>(info.data);
-
-            if (data.inFlight && !this->bot->IsInFlight())
+            if (info.flight.inFlight && !bot->IsInFlight())
             {
                 // flight arrival
                 info.ChangeToIdle();
-
                 return true;
             }
             break;
@@ -151,16 +140,6 @@ bool NewRpgStatusUpdateAction::Execute(Event)
             if (info.HasStatusPersisted(statusRestDuration))
             {
                 info.ChangeToIdle();
-
-                return true;
-            }
-            break;
-        }
-        case RPG_OUTDOOR_PVP:
-        {
-            if (info.HasStatusPersisted(statusOutDoorPvPDuration))
-            {
-                info.ChangeToIdle();
                 return true;
             }
             break;
@@ -168,32 +147,26 @@ bool NewRpgStatusUpdateAction::Execute(Event)
         default:
             break;
     }
-
     return false;
 }
 
-bool NewRpgGoGrindAction::Execute(Event)
-{
-    if (SearchQuestGiverAndAcceptOrReward())
-        return true;
-    if (auto* data = std::get_if<NewRpgInfo::GoGrind>(&botAI->rpgInfo.data))
-        return MoveFarTo(data->pos);
-
-    return false;
-}
-
-bool NewRpgGoCampAction::Execute(Event)
+bool NewRpgGoGrindAction::Execute(Event event)
 {
     if (SearchQuestGiverAndAcceptOrReward())
         return true;
 
-    if (auto* data = std::get_if<NewRpgInfo::GoCamp>(&botAI->rpgInfo.data))
-        return MoveFarTo(data->pos);
-
-    return false;
+    return MoveFarTo(botAI->rpgInfo.go_grind.pos);
 }
 
-bool NewRpgWanderRandomAction::Execute(Event)
+bool NewRpgGoCampAction::Execute(Event event)
+{
+    if (SearchQuestGiverAndAcceptOrReward())
+        return true;
+
+    return MoveFarTo(botAI->rpgInfo.go_camp.pos);
+}
+
+bool NewRpgWanderRandomAction::Execute(Event event)
 {
     if (SearchQuestGiverAndAcceptOrReward())
         return true;
@@ -201,379 +174,270 @@ bool NewRpgWanderRandomAction::Execute(Event)
     return MoveRandomNear();
 }
 
-bool NewRpgWanderNpcAction::Execute(Event)
+bool NewRpgWanderNpcAction::Execute(Event event)
 {
-    NewRpgInfo& info = this->botAI->rpgInfo;
-
-    NewRpgInfo::WanderNpc* const dataPtr = std::get_if<NewRpgInfo::WanderNpc>(&info.data);
-
-    if (dataPtr == nullptr)
-    {
-        return false;
-    }
-
-    NewRpgInfo::WanderNpc& data = *dataPtr;
-
-    if (data.npcOrGo.IsEmpty())
+    NewRpgInfo& info = botAI->rpgInfo;
+    if (!info.wander_npc.npcOrGo)
     {
         // No npc can be found, switch to IDLE
-        const ObjectGuid npcOrGo = this->ChooseNpcOrGameObjectToInteract();
-
+        ObjectGuid npcOrGo = ChooseNpcOrGameObjectToInteract();
         if (npcOrGo.IsEmpty())
         {
             info.ChangeToIdle();
+            return true;
+        }
+        info.wander_npc.npcOrGo = npcOrGo;
+        info.wander_npc.lastReach = 0;
+        return true;
+    }
 
+    WorldObject* object = ObjectAccessor::GetWorldObject(*bot, info.wander_npc.npcOrGo);
+    if (object && IsWithinInteractionDist(object))
+    {
+        if (!info.wander_npc.lastReach)
+        {
+            info.wander_npc.lastReach = getMSTime();
+            if (bot->CanInteractWithQuestGiver(object))
+                InteractWithNpcOrGameObjectForQuest(info.wander_npc.npcOrGo);
             return true;
         }
 
-        data.npcOrGo = npcOrGo;
-        data.lastReach = 0;
+        if (info.wander_npc.lastReach && GetMSTimeDiffToNow(info.wander_npc.lastReach) < npcStayTime)
+            return false;
 
-        return true;
+        // has reached the npc for more than `npcStayTime`, select the next target
+        info.wander_npc.npcOrGo = ObjectGuid();
+        info.wander_npc.lastReach = 0;
     }
-
-    WorldObject* const object = ObjectAccessor::GetWorldObject(*bot, data.npcOrGo);
-
-    if (object == nullptr || this->IsWithinInteractionDist(object) == false)
+    else
     {
-        return this->MoveWorldObjectTo(data.npcOrGo);
+        return MoveWorldObjectTo(info.wander_npc.npcOrGo);
     }
-
-    if (!data.lastReach)
-    {
-        data.lastReach = getMSTime();
-
-        if (this->bot->CanInteractWithQuestGiver(object))
-        {
-            this->InteractWithNpcOrGameObjectForQuest(data.npcOrGo);
-        }
-
-        return true;
-    }
-
-    if (data.lastReach && GetMSTimeDiffToNow(data.lastReach) < npcStayTime)
-    {
-        return false;
-    }
-
-    // has reached the npc for more than `npcStayTime`, select the next target
-    data.npcOrGo = ObjectGuid();
-    data.lastReach = 0;
-
     return true;
 }
 
-bool NewRpgDoQuestAction::Execute(Event)
+bool NewRpgDoQuestAction::Execute(Event event)
 {
     if (SearchQuestGiverAndAcceptOrReward())
         return true;
 
     NewRpgInfo& info = botAI->rpgInfo;
-    auto* dataPtr = std::get_if<NewRpgInfo::DoQuest>(&info.data);
-    if (!dataPtr)
-        return false;
-    auto& data = *dataPtr;
-    uint32 questId = data.questId;
+    uint32 questId = RPG_INFO(quest, questId);
+    const Quest* quest = RPG_INFO(quest, quest);
     uint8 questStatus = bot->GetQuestStatus(questId);
     switch (questStatus)
     {
         case QUEST_STATUS_INCOMPLETE:
-            return DoIncompleteQuest(data);
+            return DoIncompleteQuest();
         case QUEST_STATUS_COMPLETE:
-            return DoCompletedQuest(data);
+            return DoCompletedQuest();
         default:
             break;
     }
-    info.ChangeToIdle();
+    botAI->rpgInfo.ChangeToIdle();
     return true;
 }
 
-bool NewRpgDoQuestAction::DoIncompleteQuest(NewRpgInfo::DoQuest& data)
+bool NewRpgDoQuestAction::DoIncompleteQuest()
 {
-    const uint32_t questId = data.questId;
-    const ObjectMgr* const objectMgr = ObjectMgr::instance();
-
-    if (objectMgr == nullptr)
-    {
-        return false;
-    }
-
-    if (data.pos != WorldPosition())
+    uint32 questId = RPG_INFO(do_quest, questId);
+    if (botAI->rpgInfo.do_quest.pos != WorldPosition())
     {
         /// @TODO: extract to a new function
-        const int32_t currentObjective = data.objectiveIdx;
+        int32 currentObjective = botAI->rpgInfo.do_quest.objectiveIdx;
         // check if the objective has completed
-        const Quest* const quest = objectMgr->GetQuestTemplate(questId);
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         const QuestStatusData& q_status = bot->getQuestStatusMap().at(questId);
-
         bool completed = true;
-
         if (currentObjective < QUEST_OBJECTIVES_COUNT)
         {
             if (q_status.CreatureOrGOCount[currentObjective] < quest->RequiredNpcOrGoCount[currentObjective])
-            {
                 completed = false;
-            }
         }
         else if (currentObjective < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
         {
             if (q_status.ItemCount[currentObjective - QUEST_OBJECTIVES_COUNT] <
-                quest->RequiredItemCount[currentObjective - QUEST_OBJECTIVES_COUNT]
-            )
-            {
-
+                quest->RequiredItemCount[currentObjective - QUEST_OBJECTIVES_COUNT])
                 completed = false;
-            }
         }
         // the current objective is completed, clear and find a new objective later
         if (completed)
         {
-            data.lastReachPOI = 0;
-            data.pos = WorldPosition();
-            data.objectiveIdx = 0;
+            botAI->rpgInfo.do_quest.lastReachPOI = 0;
+            botAI->rpgInfo.do_quest.pos = WorldPosition();
+            botAI->rpgInfo.do_quest.objectiveIdx = 0;
         }
     }
-
-    if (data.pos == WorldPosition())
+    if (botAI->rpgInfo.do_quest.pos == WorldPosition())
     {
         std::vector<POIInfo> poiInfo;
-
-        if (!this->GetQuestPOIPosAndObjectiveIdx(questId, poiInfo))
+        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo))
         {
             // can't find a poi pos to go, stop doing quest for now
-            this->botAI->rpgInfo.ChangeToIdle();
-
+            botAI->rpgInfo.ChangeToIdle();
             return true;
         }
+        uint32 rndIdx = urand(0, poiInfo.size() - 1);
+        G3D::Vector2 nearestPoi = poiInfo[rndIdx].pos;
+        int32 objectiveIdx = poiInfo[rndIdx].objectiveIdx;
 
-        const uint32_t rndIdx = urand(0, poiInfo.size() - 1);
-        const G3D::Vector2 nearestPoi = poiInfo[rndIdx].pos;
-        const int32_t objectiveIdx = poiInfo[rndIdx].objectiveIdx;
-        const float dx = nearestPoi.x, dy = nearestPoi.y;
-
-        const Map* const map = this->bot->GetMap();
-
-        if (map == nullptr)
-        {
-            return false;
-        }
+        float dx = nearestPoi.x, dy = nearestPoi.y;
 
         // z = MAX_HEIGHT as we do not know accurate z
-        const float dz = std::max(map->GetHeight(dx, dy, MAX_HEIGHT), map->GetWaterLevel(dx, dy));
+        float dz = std::max(bot->GetMap()->GetHeight(dx, dy, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(dx, dy));
 
         // double check for GetQuestPOIPosAndObjectiveIdx
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
-        {
             return false;
-        }
 
-        WorldPosition pos{bot->GetMapId(), dx, dy, dz};
-        data.lastReachPOI = 0;
-        data.pos = pos;
-        data.objectiveIdx = objectiveIdx;
+        WorldPosition pos(bot->GetMapId(), dx, dy, dz);
+        botAI->rpgInfo.do_quest.lastReachPOI = 0;
+        botAI->rpgInfo.do_quest.pos = pos;
+        botAI->rpgInfo.do_quest.objectiveIdx = objectiveIdx;
     }
 
-    if (this->bot->GetDistance(data.pos) > 10.0f && data.lastReachPOI == 0)
+    if (bot->GetDistance(botAI->rpgInfo.do_quest.pos) > 10.0f && !botAI->rpgInfo.do_quest.lastReachPOI)
     {
-        return this->MoveFarTo(data.pos);
+        return MoveFarTo(botAI->rpgInfo.do_quest.pos);
     }
     // Now we are near the quest objective
     // kill mobs and looting quest should be done automatically by grind strategy
 
-    if (data.lastReachPOI == 0)
+    if (!botAI->rpgInfo.do_quest.lastReachPOI)
     {
-        data.lastReachPOI = getMSTime();
-
+        botAI->rpgInfo.do_quest.lastReachPOI = getMSTime();
         return true;
     }
     // stayed at this POI for more than 5 minutes
-    if (GetMSTimeDiffToNow(data.lastReachPOI) >= poiStayTime)
+    if (GetMSTimeDiffToNow(botAI->rpgInfo.do_quest.lastReachPOI) >= poiStayTime)
     {
         bool hasProgression = false;
-        const int32_t currentObjective = data.objectiveIdx;
-
+        int32 currentObjective = botAI->rpgInfo.do_quest.objectiveIdx;
         // check if the objective has progression
-        const Quest* const quest = objectMgr->GetQuestTemplate(questId);
-        const QuestStatusData& q_status = this->bot->getQuestStatusMap().at(questId);
-
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        const QuestStatusData& q_status = bot->getQuestStatusMap().at(questId);
         if (currentObjective < QUEST_OBJECTIVES_COUNT)
         {
             if (q_status.CreatureOrGOCount[currentObjective] != 0 && quest->RequiredNpcOrGoCount[currentObjective])
-            {
                 hasProgression = true;
-            }
         }
         else if (currentObjective < QUEST_OBJECTIVES_COUNT + QUEST_ITEM_OBJECTIVES_COUNT)
         {
             if (q_status.ItemCount[currentObjective - QUEST_OBJECTIVES_COUNT] != 0 &&
                 quest->RequiredItemCount[currentObjective - QUEST_OBJECTIVES_COUNT])
-                {
-                    hasProgression = true;
-                }
+                hasProgression = true;
         }
-
         if (!hasProgression)
         {
             // we has reach the poi for more than 5 mins but no progession
             // may not be able to complete this quest, marked as abandoned
             /// @TODO: It may be better to make lowPriorityQuest a global set shared by all bots (or saved in db)
-            this->botAI->lowPriorityQuest.insert(questId);
-            this->botAI->rpgStatistic.questAbandoned++;
+            botAI->lowPriorityQuest.insert(questId);
+            botAI->rpgStatistic.questAbandoned++;
             LOG_DEBUG("playerbots", "[New RPG] {} marked as abandoned quest {}", bot->GetName(), questId);
-            this->botAI->rpgInfo.ChangeToIdle();
-
+            botAI->rpgInfo.ChangeToIdle();
             return true;
         }
         // clear and select another poi later
-        data.lastReachPOI = 0;
-        data.pos = WorldPosition();
-        data.objectiveIdx = 0;
-
+        botAI->rpgInfo.do_quest.lastReachPOI = 0;
+        botAI->rpgInfo.do_quest.pos = WorldPosition();
+        botAI->rpgInfo.do_quest.objectiveIdx = 0;
         return true;
     }
 
-    return this->MoveRandomNear(20.0f);
+    return MoveRandomNear(20.0f);
 }
 
-bool NewRpgDoQuestAction::DoCompletedQuest(NewRpgInfo::DoQuest& data)
+bool NewRpgDoQuestAction::DoCompletedQuest()
 {
-    const uint32_t questId = data.questId;
-    const Quest* const quest = data.quest;
+    uint32 questId = RPG_INFO(quest, questId);
+    const Quest* quest = RPG_INFO(quest, quest);
 
-    if (data.objectiveIdx != -1)
+    if (RPG_INFO(quest, objectiveIdx) != -1)
     {
         // if quest is completed, back to poi with -1 idx to reward
-        BroadcastHelper::BroadcastQuestUpdateComplete(this->botAI, this->bot, quest);
-        this->botAI->rpgStatistic.questCompleted++;
-
-        std::vector<POIInfo> poiInfo{};
-
-        if (!this->GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
+        BroadcastHelper::BroadcastQuestUpdateComplete(botAI, bot, quest);
+        botAI->rpgStatistic.questCompleted++;
+        std::vector<POIInfo> poiInfo;
+        if (!GetQuestPOIPosAndObjectiveIdx(questId, poiInfo, true))
         {
             // can't find a poi pos to reward, stop doing quest for now
-            this->botAI->rpgInfo.ChangeToIdle();
-
+            botAI->rpgInfo.ChangeToIdle();
             return false;
         }
-
         assert(poiInfo.size() > 0);
-
-        const Map* const map = this->bot->GetMap();
-
-        if (map == nullptr)
-        {
-            return false;
-        }
-
         // now we get the place to get rewarded
-        const float dx = poiInfo[0].pos.x, dy = poiInfo[0].pos.y;
+        float dx = poiInfo[0].pos.x, dy = poiInfo[0].pos.y;
         // z = MAX_HEIGHT as we do not know accurate z
-        const float dz = std::max(map->GetHeight(dx, dy, MAX_HEIGHT), map->GetWaterLevel(dx, dy));
+        float dz = std::max(bot->GetMap()->GetHeight(dx, dy, MAX_HEIGHT), bot->GetMap()->GetWaterLevel(dx, dy));
 
         // double check for GetQuestPOIPosAndObjectiveIdx
         if (dz == INVALID_HEIGHT || dz == VMAP_INVALID_HEIGHT_VALUE)
-        {
             return false;
-        }
 
-        WorldPosition pos{this->bot->GetMapId(), dx, dy, dz};
-        data.lastReachPOI = 0;
-        data.pos = pos;
-        data.objectiveIdx = -1;
+        WorldPosition pos(bot->GetMapId(), dx, dy, dz);
+        botAI->rpgInfo.do_quest.lastReachPOI = 0;
+        botAI->rpgInfo.do_quest.pos = pos;
+        botAI->rpgInfo.do_quest.objectiveIdx = -1;
     }
 
-    if (data.pos == WorldPosition{})
-    {
+    if (botAI->rpgInfo.do_quest.pos == WorldPosition())
         return false;
-    }
 
-    if (this->bot->GetDistance(data.pos) > 10.0f && data.lastReachPOI == 0)
-    {
-        return this->MoveFarTo(data.pos);
-    }
+    if (bot->GetDistance(botAI->rpgInfo.do_quest.pos) > 10.0f && !botAI->rpgInfo.do_quest.lastReachPOI)
+        return MoveFarTo(botAI->rpgInfo.do_quest.pos);
 
     // Now we are near the qoi of reward
     // the quest should be rewarded by SearchQuestGiverAndAcceptOrReward
-    if (data.lastReachPOI == 0)
+    if (!botAI->rpgInfo.do_quest.lastReachPOI)
     {
-        data.lastReachPOI = getMSTime();
-
+        botAI->rpgInfo.do_quest.lastReachPOI = getMSTime();
         return true;
     }
-
     // stayed at this POI for more than 5 minutes
-    if (GetMSTimeDiffToNow(data.lastReachPOI) >= poiStayTime)
+    if (GetMSTimeDiffToNow(botAI->rpgInfo.do_quest.lastReachPOI) >= poiStayTime)
     {
         // e.g. Can not reward quest to gameobjects
         /// @TODO: It may be better to make lowPriorityQuest a global set shared by all bots (or saved in db)
-        this->botAI->lowPriorityQuest.insert(questId);
-        this->botAI->rpgStatistic.questAbandoned++;
-        LOG_DEBUG("playerbots", "[New RPG] {} marked as abandoned quest {}", this->bot->GetName(), questId);
-        this->botAI->rpgInfo.ChangeToIdle();
-
+        botAI->lowPriorityQuest.insert(questId);
+        botAI->rpgStatistic.questAbandoned++;
+        LOG_DEBUG("playerbots", "[New RPG] {} marked as abandoned quest {}", bot->GetName(), questId);
+        botAI->rpgInfo.ChangeToIdle();
         return true;
     }
-
     return false;
 }
 
-bool NewRpgTravelFlightAction::Execute(Event)
+bool NewRpgTravelFlightAction::Execute(Event event)
 {
-    NewRpgInfo& info = botAI->rpgInfo;
-
-    NewRpgInfo::TravelFlight* const dataPtr = std::get_if<NewRpgInfo::TravelFlight>(&info.data);
-
-    if (dataPtr == nullptr)
+    if (bot->IsInFlight())
     {
+        botAI->rpgInfo.flight.inFlight = true;
         return false;
     }
-
-    NewRpgInfo::TravelFlight& data = *dataPtr;
-
-    if (this->bot->IsInFlight())
-    {
-        data.inFlight = true;
-
-        return false;
-    }
-
-    Creature* const flightMaster = ObjectAccessor::GetCreature(*bot, data.fromFlightMaster);
-
-    if (flightMaster == nullptr || !flightMaster->IsAlive())
+    Creature* flightMaster = ObjectAccessor::GetCreature(*bot, botAI->rpgInfo.flight.fromFlightMaster);
+    if (!flightMaster || !flightMaster->IsAlive())
     {
         botAI->rpgInfo.ChangeToIdle();
-
         return true;
     }
-
+    const TaxiNodesEntry* entry = sTaxiNodesStore.LookupEntry(botAI->rpgInfo.flight.toNode);
     if (bot->GetDistance(flightMaster) > INTERACTION_DISTANCE)
     {
-        return this->MoveFarTo(flightMaster);
+        return MoveFarTo(flightMaster);
     }
+    std::vector<uint32> nodes = {botAI->rpgInfo.flight.fromNode, botAI->rpgInfo.flight.toNode};
 
-    std::vector<uint32> nodes = data.path;
-
-    this->botAI->RemoveShapeshift();
-
-    if (this->bot->IsMounted())
+    botAI->RemoveShapeshift();
+    if (bot->IsMounted())
     {
         bot->Dismount();
     }
-
-    this->bot->GetSession()->SendLearnNewTaxiNode(flightMaster);
-
-    if (!this->bot->ActivateTaxiPathTo(nodes, flightMaster, 0))
+    if (!bot->ActivateTaxiPathTo(nodes, flightMaster, 0))
     {
-        LOG_DEBUG(
-            "playerbots",
-            "[New RPG] {} active taxi path {} (from {} to {}) failed",
-            this->bot->GetName(),
-            flightMaster->GetEntry(),
-            nodes[0],
-            nodes[nodes.size() - 1]
-        );
-        this->botAI->rpgInfo.ChangeToIdle();
+        LOG_DEBUG("playerbots", "[New RPG] {} active taxi path {} (from {} to {}) failed", bot->GetName(),
+                  flightMaster->GetEntry(), nodes[0], nodes[1]);
+        botAI->rpgInfo.ChangeToIdle();
     }
-
     return true;
 }

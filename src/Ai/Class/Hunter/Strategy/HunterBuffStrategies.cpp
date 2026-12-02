@@ -3,52 +3,26 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#include "ActionNode.h"
-
 #include "HunterBuffStrategies.h"
-#include "CreateNextAction.h"
-#include "HunterActions.h"
-#include "Strategy.h"
+
+#include "Playerbots.h"
 
 class BuffHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
-    BuffHunterStrategyActionNodeFactory()
-    {
-        creators["aspect of the dragonhawk"] = &aspect_of_the_dragonhawk;
-        creators["aspect of the hawk"] = &aspect_of_the_hawk;
-        creators["aspect of the pack"] = &aspect_of_the_pack;
-    }
+    BuffHunterStrategyActionNodeFactory() { creators["aspect of the hawk"] = &aspect_of_the_hawk; }
 
 private:
-    static ActionNode* aspect_of_the_dragonhawk(PlayerbotAI*)
+    static ActionNode* aspect_of_the_hawk([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastAspectOfTheHawkAction>(1.0f) },
-            {}
-        );
-    }
-
-    static ActionNode* aspect_of_the_hawk(PlayerbotAI*)
-    {
-        return new ActionNode(
-            /*P*/ {},
-            /*A*/ { CreateNextAction<CastAspectOfTheMonkeyAction>(1.0f) },
-            /*C*/ {}
-        );
-    }
-    static ActionNode* aspect_of_the_pack(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastAspectOfTheCheetahAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("aspect of the hawk",
+                              /*P*/ {},
+                              /*A*/ { NextAction("aspect of the monkey") },
+                              /*C*/ {});
     }
 };
 
-HunterBuffDpsStrategy::HunterBuffDpsStrategy(PlayerbotAI* botAI) : Strategy(botAI)
+HunterBuffDpsStrategy::HunterBuffDpsStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)
 {
     actionNodeFactories.Add(new BuffHunterStrategyActionNodeFactory());
 }
@@ -56,35 +30,24 @@ HunterBuffDpsStrategy::HunterBuffDpsStrategy(PlayerbotAI* botAI) : Strategy(botA
 void HunterBuffDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode(
-            "aspect of the dragonhawk",
-            {
-                CreateNextAction<CastAspectOfTheDragonhawkAction>(ACTION_HIGH)
-            }
-        )
-    );
+        new TriggerNode("aspect of the hawk", { NextAction("aspect of the dragonhawk", 20.1f),
+                                                                NextAction("aspect of the hawk", 20.0f) }));
 }
 
 void HunterNatureResistanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "aspect of the wild",
-            {
-                CreateNextAction<CastAspectOfTheWildAction>(ACTION_HIGH)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("aspect of the wild",
+                                       { NextAction("aspect of the wild", 20.0f) }));
 }
 
 void HunterBuffSpeedStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "aspect of the pack",
-            {
-                CreateNextAction<CastAspectOfThePackAction>(ACTION_HIGH)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("aspect of the pack",
+                                       { NextAction("aspect of the pack", 20.0f) }));
+}
+
+void HunterBuffManaStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+{
+    triggers.push_back(new TriggerNode("aspect of the viper",
+                                       { NextAction("aspect of the viper", 20.0f) }));
 }

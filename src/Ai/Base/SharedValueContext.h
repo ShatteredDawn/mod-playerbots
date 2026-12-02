@@ -8,7 +8,7 @@
 
 #include "LootValues.h"
 #include "NamedObjectContext.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "PvpValues.h"
 #include "QuestValues.h"
 

@@ -5,12 +5,26 @@
 
 #include "ItemCountValue.h"
 
-uint32_t ItemCountValue::Calculate()
-{
-    uint32_t count = 0;
-    std::vector<Item*> items = InventoryAction::parseItems(qualifier);
+#include "Playerbots.h"
 
-    for (const Item* const item : items)
+std::vector<Item*> InventoryItemValueBase::Find(std::string const qualifier)
+{
+    std::vector<Item*> result;
+
+    Player* bot = InventoryAction::botAI->GetBot();
+
+    std::vector<Item*> items = InventoryAction::parseItems(qualifier);
+    for (Item* item : items)
+        result.push_back(item);
+
+    return result;
+}
+
+uint32 ItemCountValue::Calculate()
+{
+    uint32 count = 0;
+    std::vector<Item*> items = Find(qualifier);
+    for (Item* item : items)
     {
         count += item->GetCount();
     }
@@ -18,7 +32,4 @@ uint32_t ItemCountValue::Calculate()
     return count;
 }
 
-std::vector<Item*> InventoryItemValue::Calculate()
-{
-    return InventoryAction::parseItems(qualifier);
-}
+std::vector<Item*> InventoryItemValue::Calculate() { return Find(qualifier); }

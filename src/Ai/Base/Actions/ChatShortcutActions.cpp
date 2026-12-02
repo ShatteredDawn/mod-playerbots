@@ -7,7 +7,6 @@
 
 #include "Event.h"
 #include "Formations.h"
-#include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "PositionValue.h"
 
@@ -43,7 +42,7 @@ void PositionsResetAction::SetStayPosition(float x, float y, float z)
     posMap["stay"] = pos;
 }
 
-bool FollowChatShortcutAction::Execute(Event)
+bool FollowChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -75,24 +74,22 @@ bool FollowChatShortcutAction::Execute(Event)
         else
         {
             WorldLocation loc = formation->GetLocation();
-            if (Formation::IsNullLocation(loc) || loc.GetMapId() == MAPID_INVALID)
+            if (Formation::IsNullLocation(loc) || loc.GetMapId() == -1)
                 return false;
 
-            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT
-                                                                              : MovementPriority::MOVEMENT_NORMAL;
-            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false,
-                           false, true, priority);
+            MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
+            moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
+                        true, priority);
         }
 
-        if (bot->GetPet() != nullptr)
+        if (Pet* pet = bot->GetPet())
         {
             botAI->PetFollow();
         }
 
         if (moved)
         {
-            botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "following", "Following", {}));
+            botAI->TellMaster("Following");
             return true;
         }
     }
@@ -115,12 +112,11 @@ bool FollowChatShortcutAction::Execute(Event)
     }
     */
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "following", "Following", {}));
+    botAI->TellMaster("Following");
     return true;
 }
 
-bool StayChatShortcutAction::Execute(Event)
+bool StayChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -133,12 +129,11 @@ bool StayChatShortcutAction::Execute(Event)
     SetReturnPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     SetStayPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "staying", "Staying", {}));
+    botAI->TellMaster("Staying");
     return true;
 }
 
-bool MoveFromGroupChatShortcutAction::Execute(Event)
+bool MoveFromGroupChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -149,12 +144,11 @@ bool MoveFromGroupChatShortcutAction::Execute(Event)
     botAI->ChangeStrategy("+move from group", BOT_STATE_NON_COMBAT);
     botAI->ChangeStrategy("+move from group", BOT_STATE_COMBAT);
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "move_from_group", "Moving away from group", {}));
+    botAI->TellMaster("Moving away from group");
     return true;
 }
 
-bool FleeChatShortcutAction::Execute(Event)
+bool FleeChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -169,17 +163,15 @@ bool FleeChatShortcutAction::Execute(Event)
 
     if (bot->GetMapId() != master->GetMapId() || bot->GetDistance(master) > sPlayerbotAIConfig.sightDistance)
     {
-        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "fleeing_far", "I will not flee with you - too far away", {}));
+        botAI->TellError("I will not flee with you - too far away");
         return true;
     }
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "fleeing", "Fleeing", {}));
+    botAI->TellMaster("Fleeing");
     return true;
 }
 
-bool GoawayChatShortcutAction::Execute(Event)
+bool GoawayChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -192,12 +184,11 @@ bool GoawayChatShortcutAction::Execute(Event)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "running_away", "Running away", {}));
+    botAI->TellMaster("Running away");
     return true;
 }
 
-bool GrindChatShortcutAction::Execute(Event)
+bool GrindChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -209,12 +200,11 @@ bool GrindChatShortcutAction::Execute(Event)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "grinding", "Grinding", {}));
+    botAI->TellMaster("Grinding");
     return true;
 }
 
-bool TankAttackChatShortcutAction::Execute(Event)
+bool TankAttackChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -230,12 +220,11 @@ bool TankAttackChatShortcutAction::Execute(Event)
     ResetReturnPosition();
     ResetStayPosition();
 
-    botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "attacking", "Attacking", {}));
+    botAI->TellMaster("Attacking");
     return true;
 }
 
-bool MaxDpsChatShortcutAction::Execute(Event)
+bool MaxDpsChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -252,24 +241,7 @@ bool MaxDpsChatShortcutAction::Execute(Event)
     return true;
 }
 
-bool NaxxChatShortcutAction::Execute(Event)
-{
-    const Player* const master = this->GetMaster();
-
-    if (master == nullptr)
-    {
-        return false;
-    }
-
-    this->botAI->Reset();
-    this->botAI->ChangeStrategy("+naxx", BOT_STATE_NON_COMBAT);
-    this->botAI->ChangeStrategy("+naxx", BOT_STATE_COMBAT);
-    this->botAI->TellMasterNoFacing("Add Naxx Strategies!");
-
-    return true;
-}
-
-bool BwlChatShortcutAction::Execute(Event)
+bool BwlChatShortcutAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
@@ -279,6 +251,5 @@ bool BwlChatShortcutAction::Execute(Event)
     botAI->ChangeStrategy("+bwl", BOT_STATE_NON_COMBAT);
     botAI->ChangeStrategy("+bwl", BOT_STATE_COMBAT);
     botAI->TellMasterNoFacing("Add Bwl Strategies!");
-
     return true;
 }

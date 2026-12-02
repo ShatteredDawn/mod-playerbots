@@ -4,24 +4,58 @@
  */
 
 #include "AfflictionWarlockStrategy.h"
-#include "CreateNextAction.h"
-#include "MovementActions.h"
-#include "WarlockActions.h"
+#include "Playerbots.h"
 
+// ===== Action Node Factory =====
+class AfflictionWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    AfflictionWarlockStrategyActionNodeFactory()
+    {
+        creators["corruption"] = &corruption;
+        creators["corruption on attacker"] = &corruption;
+        creators["unstable affliction"] = &unstable_affliction;
+        creators["unstable affliction on attacker"] = &unstable_affliction;
+        creators["haunt"] = &haunt;
+        creators["shadow bolt"] = &shadow_bolt;
+        creators["drain soul"] = &drain_soul;
+        creators["life tap"] = &life_tap;
+        creators["shadowflame"] = &shadowflame;
+        creators["seed of corruption on attacker"] = &seed_of_corruption;
+        creators["seed of corruption"] = &seed_of_corruption;
+        creators["rain of fire"] = &rain_of_fire;
+    }
+
+private:
+    static ActionNode* corruption(PlayerbotAI*) { return new ActionNode("corruption", {}, {}, {}); }
+    static ActionNode* corruption_on_attacker(PlayerbotAI*) { return new ActionNode("corruption on attacker", {}, {}, {}); }
+    static ActionNode* unstable_affliction(PlayerbotAI*) { return new ActionNode("unstable affliction", {}, {}, {}); }
+    static ActionNode* unstable_affliction_on_attacker(PlayerbotAI*) { return new ActionNode("unstable affliction on attacker", {}, {}, {}); }
+    static ActionNode* haunt(PlayerbotAI*) { return new ActionNode("haunt", {}, {}, {}); }
+    static ActionNode* shadow_bolt(PlayerbotAI*) { return new ActionNode("shadow bolt", {}, {}, {}); }
+    static ActionNode* drain_soul(PlayerbotAI*) { return new ActionNode("drain soul", {}, {}, {}); }
+    static ActionNode* life_tap(PlayerbotAI*) { return new ActionNode("life tap", {}, {}, {}); }
+    static ActionNode* shadowflame(PlayerbotAI*) { return new ActionNode("shadowflame", {}, {}, {}); }
+    static ActionNode* seed_of_corruption_on_attacker(PlayerbotAI*) { return new ActionNode("seed of corruption on attacker", {}, {}, {}); }
+    static ActionNode* seed_of_corruption(PlayerbotAI*) { return new ActionNode("seed of corruption", {}, {}, {}); }
+    static ActionNode* rain_of_fire(PlayerbotAI*) { return new ActionNode("rain of fire", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 AfflictionWarlockStrategy::AfflictionWarlockStrategy(PlayerbotAI* botAI) : GenericWarlockStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new AfflictionWarlockStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> AfflictionWarlockStrategy::getDefaultActions()
 {
     return {
-       CreateNextAction<CastCorruptionAction>(5.5f),
-       CreateNextAction<CastUnstableAfflictionAction>(5.4f),
-       CreateNextAction<CastHauntAction>(5.3f),
-       CreateNextAction<CastShadowBoltAction>(5.2f),
-       CreateNextAction<CastShootAction>(5.0f)
+       NextAction("corruption", 5.5f),
+       NextAction("unstable affliction", 5.4f),
+       NextAction("haunt", 5.3f),
+       NextAction("shadow bolt", 5.2f),
+       NextAction("shoot", 5.0f)
     };
 }
 
@@ -35,7 +69,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "corruption on attacker",
             {
-                CreateNextAction<CastCorruptionOnAttackerAction>(19.5f)
+                NextAction("corruption on attacker", 19.5f)
             }
         )
     );
@@ -43,7 +77,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "unstable affliction on attacker",
             {
-                CreateNextAction<CastUnstableAfflictionOnAttackerAction>(19.0f)
+                NextAction("unstable affliction on attacker", 19.0f)
             }
         )
     );
@@ -51,7 +85,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "corruption",
             {
-                CreateNextAction<CastCorruptionAction>(18.0f)
+                NextAction("corruption", 18.0f)
             }
         )
     );
@@ -59,7 +93,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "unstable affliction",
             {
-                CreateNextAction<CastUnstableAfflictionAction>(17.5f)
+                NextAction("unstable affliction", 17.5f)
             }
         )
     );
@@ -67,7 +101,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "haunt",
             {
-                CreateNextAction<CastHauntAction>(16.5f)
+                NextAction("haunt", 16.5f)
             }
         )
     );
@@ -77,7 +111,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "shadow trance",
             {
-                CreateNextAction<CastShadowBoltAction>(16.0f)
+                NextAction("shadow bolt", 16.0f)
             }
         )
     );
@@ -85,7 +119,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "target critical health",
             {
-                CreateNextAction<CastDrainSoulAction>(15.5f)
+                NextAction("drain soul", 15.5f)
             }
         )
     );
@@ -95,7 +129,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "life tap glyph buff",
             {
-                CreateNextAction<CastLifeTapAction>(29.5f)
+                NextAction("life tap", 29.5f)
             }
         )
     );
@@ -103,7 +137,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "life tap",
             {
-                CreateNextAction<CastLifeTapAction>(5.1f)
+                NextAction("life tap", 5.1f)
             }
         )
     );
@@ -112,7 +146,7 @@ void AfflictionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "enemy too close for spell",
             {
-                CreateNextAction<FleeAction>(39.0f)
+                NextAction("flee", 39.0f)
             }
         )
     );

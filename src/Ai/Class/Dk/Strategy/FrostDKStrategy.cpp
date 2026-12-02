@@ -5,9 +5,7 @@
 
 #include "FrostDKStrategy.h"
 
-#include "CreateNextAction.h"
-#include "DKActions.h"
-#include "GenericActions.h"
+#include "Playerbots.h"
 
 class FrostDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -26,7 +24,8 @@ private:
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "icy touch",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -35,7 +34,8 @@ private:
     static ActionNode* obliterate([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "obliterate",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -44,8 +44,9 @@ private:
     static ActionNode* rune_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
-            /*A*/ { CreateNextAction<MeleeAction>(1.0f) },
+            "rune strike",
+            /*P*/ { NextAction("blood presence") },
+            /*A*/ { NextAction("melee") },
             /*C*/ {}
         );
     }
@@ -53,7 +54,8 @@ private:
     static ActionNode* frost_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "frost strike",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -62,7 +64,8 @@ private:
     static ActionNode* howling_blast([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "howling blast",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -70,7 +73,8 @@ private:
     static ActionNode* unbreakable_armor([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodTapAction>(1.0f) },
+            "unbreakable armor",
+            /*P*/ { NextAction("blood tap") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -85,10 +89,11 @@ FrostDKStrategy::FrostDKStrategy(PlayerbotAI* botAI) : GenericDKStrategy(botAI)
 std::vector<NextAction> FrostDKStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastObliterateAction>(ACTION_DEFAULT + 0.7f),
-        CreateNextAction<CastFrostStrikeAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<CastHornOfWinterAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("obliterate", ACTION_DEFAULT + 0.7f),
+        NextAction("frost strike", ACTION_DEFAULT + 0.4f),
+        NextAction("empower rune weapon", ACTION_DEFAULT + 0.3f),
+        NextAction("horn of winter", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -100,7 +105,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "unbreakable armor",
             {
-                CreateNextAction<CastUnbreakableArmorAction>(ACTION_DEFAULT + 0.6f)
+                NextAction("unbreakable armor", ACTION_DEFAULT + 0.6f)
             }
         )
     );
@@ -109,7 +114,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "freezing fog",
             {
-                CreateNextAction<CastHowlingBlastAction>(ACTION_DEFAULT + 0.5f)
+                NextAction("howling blast", ACTION_DEFAULT + 0.5f)
             }
         )
     );
@@ -118,7 +123,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high blood rune",
             {
-                CreateNextAction<CastBloodStrikeAction>(ACTION_DEFAULT + 0.2f)
+                NextAction("blood strike", ACTION_DEFAULT + 0.2f)
             }
         )
     );
@@ -127,7 +132,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "army of the dead",
             {
-                CreateNextAction<CastArmyOfTheDeadAction>(ACTION_HIGH + 6.0f)
+                NextAction("army of the dead", ACTION_HIGH + 6)
             }
         )
     );
@@ -136,7 +141,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "icy touch",
             {
-                CreateNextAction<CastIcyTouchAction>(ACTION_HIGH + 2.0f)
+                NextAction("icy touch", ACTION_HIGH + 2)
             }
         )
     );
@@ -144,7 +149,7 @@ void FrostDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "plague strike",
             {
-                CreateNextAction<CastPlagueStrikeAction>(ACTION_HIGH + 2.0f)
+                NextAction("plague strike", ACTION_HIGH + 2)
             }
         )
     );
@@ -157,7 +162,7 @@ void FrostDKAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastHowlingBlastAction>(ACTION_HIGH + 4)
+                NextAction("howling blast", ACTION_HIGH + 4)
             }
         )
     );

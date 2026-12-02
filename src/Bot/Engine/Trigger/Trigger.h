@@ -6,9 +6,7 @@
 #pragma once
 
 #include "Action.h"
-#include "Event.h"
-#include "NextAction.h"
-#include "Value.h"
+#include "Common.h"
 
 class PlayerbotAI;
 class Unit;
@@ -74,7 +72,7 @@ public:
     float getFirstRelevance()
     {
         if (this->handlers.size() > 0)
-            return this->handlers[0].weight;
+            return this->handlers[0].getRelevance();
 
         return -1;
     }

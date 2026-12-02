@@ -8,15 +8,11 @@
 
 bool WipeAction::Execute(Event event)
 {
-    const Player* const owner = event.getOwner();
-    const Player* const master = this->botAI->GetMaster();
+    Player* master = event.getOwner();
 
-    if (owner != nullptr && master != nullptr && master->GetGUID() != owner->GetGUID())
-    {
+    if (botAI->GetMaster()->GetGUID() != event.getOwner()->GetGUID())
         return false;
-    }
 
-    this->bot->Kill(this->bot, this->bot);
-
+    bot->Kill(bot, bot);
     return true;
 }

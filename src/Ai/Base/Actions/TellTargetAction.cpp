@@ -6,12 +6,10 @@
 #include "TellTargetAction.h"
 
 #include "Event.h"
-#include "CombatManager.h"
-#include "ThreatManager.h"
-#include "AiObjectContext.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
+#include "ThreatMgr.h"
 
-bool TellTargetAction::Execute(Event)
+bool TellTargetAction::Execute(Event event)
 {
     Unit* target = context->GetValue<Unit*>("current target")->Get();
     if (target)
@@ -26,7 +24,7 @@ bool TellTargetAction::Execute(Event)
     return true;
 }
 
-bool TellAttackersAction::Execute(Event)
+bool TellAttackersAction::Execute(Event event)
 {
     botAI->TellMaster("--- Attackers ---");
 
@@ -43,21 +41,21 @@ bool TellAttackersAction::Execute(Event)
 
     botAI->TellMaster("--- Threat ---");
 
-    auto const& threatenedByMe = bot->GetThreatMgr().GetThreatenedByMeList();
-    if (threatenedByMe.empty())
+    HostileReference* ref = bot->getHostileRefMgr().getFirst();
+    if (!ref)
         return true;
 
-    for (auto const& [guid, ref] : threatenedByMe)
+    while (ref)
     {
-        Unit* unit = ref->GetOwner();
-        if (!unit)
-            continue;
-
+        ThreatMgr* threatMgr = ref->GetSource();
+        Unit* unit = threatMgr->GetOwner();
         float threat = ref->GetThreat();
 
         std::ostringstream out;
         out << unit->GetName() << " (" << threat << ")";
         botAI->TellMaster(out);
+
+        ref = ref->next();
     }
 
     return true;

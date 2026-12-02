@@ -6,16 +6,15 @@
 #include "HireAction.h"
 
 #include "Event.h"
-#include "RandomPlayerbotMgr.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
-bool HireAction::Execute(Event)
+bool HireAction::Execute(Event event)
 {
     Player* master = GetMaster();
     if (!master)
         return false;
 
-    if (!RandomPlayerbotMgr::instance().IsRandomBot(bot))
+    if (!sRandomPlayerbotMgr.IsRandomBot(bot))
         return false;
 
     uint32 account = master->GetSession()->GetAccountId();
@@ -40,7 +39,7 @@ bool HireAction::Execute(Event)
         return false;
     }
 
-    uint32 discount = RandomPlayerbotMgr::instance().GetTradeDiscount(bot, master);
+    uint32 discount = sRandomPlayerbotMgr.GetTradeDiscount(bot, master);
     uint32 m = 1 + (bot->GetLevel() / 10);
     uint32 moneyReq = m * 5000 * bot->GetLevel();
     if (discount < moneyReq)
@@ -55,7 +54,7 @@ bool HireAction::Execute(Event)
     botAI->TellMaster("I will join you at your next relogin");
 
     bot->SetMoney(moneyReq);
-    RandomPlayerbotMgr::instance().Remove(bot);
+    sRandomPlayerbotMgr.Remove(bot);
     CharacterDatabase.Execute("UPDATE characters SET account = {} WHERE guid = {}", account,
                               bot->GetGUID().GetCounter());
 

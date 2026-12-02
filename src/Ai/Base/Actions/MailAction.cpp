@@ -78,7 +78,7 @@ private:
 class TakeMailProcessor : public MailProcessor
 {
 public:
-    bool Process(uint32_t, Mail* mail, PlayerbotAI* botAI) override
+    bool Process(uint32 index, Mail* mail, PlayerbotAI* botAI) override
     {
         Player* bot = botAI->GetBot();
         if (!CheckBagSpace(bot))
@@ -104,14 +104,8 @@ public:
         {
             std::vector<uint32> guids;
             for (MailItemInfoVec::iterator i = mail->items.begin(); i != mail->items.end(); ++i)
-            {
-                const ItemTemplate* const itemTemplate = ObjectMgr::instance()->GetItemTemplate(i->item_template);
-
-                if (itemTemplate != nullptr)
-                {
+                if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(i->item_template))
                     guids.push_back(i->item_guid);
-                }
-            }
 
             for (std::vector<uint32>::iterator i = guids.begin(); i != guids.end(); ++i)
             {
@@ -140,7 +134,7 @@ public:
 private:
     bool CheckBagSpace(Player* bot)
     {
-        uint32 totalused = 0;
+        uint32 totalused = 0, total = 16;
         for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; slot++)
             if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
                 ++totalused;
@@ -163,7 +157,7 @@ private:
 class DeleteMailProcessor : public MailProcessor
 {
 public:
-    bool Process(uint32_t, Mail* mail, PlayerbotAI* botAI) override
+    bool Process(uint32 index, Mail* mail, PlayerbotAI* botAI) override
     {
         std::ostringstream out;
         out << "|cffffffff" << mail->subject << "|cffff0000 deleted";
@@ -178,7 +172,7 @@ public:
 class ReadMailProcessor : public MailProcessor
 {
 public:
-    bool Process(uint32_t, Mail* mail, PlayerbotAI* botAI) override
+    bool Process(uint32 index, Mail* mail, PlayerbotAI* botAI) override
     {
         std::ostringstream out, body;
         out << "|cffffffff" << mail->subject;

@@ -5,12 +5,10 @@
 
 #include "InviteToGroupAction.h"
 
-#include "AcceptInvitationAction.h"
 #include "BroadcastHelper.h"
-#include "CreateNextAction.h"
 #include "Event.h"
 #include "GuildMgr.h"
-#include "LeaveGroupAction.h"
+#include "Log.h"
 #include "PlayerbotOperations.h"
 #include "Playerbots.h"
 #include "PlayerbotWorldThreadProcessor.h"
@@ -46,7 +44,7 @@ bool InviteToGroupAction::Invite(Player* inviter, Player* player)
     return true;
 }
 
-bool InviteNearbyToGroupAction::Execute(Event)
+bool InviteNearbyToGroupAction::Execute(Event event)
 {
     GuidVector nearGuids = botAI->GetAiObjectContext()->GetValue<GuidVector>("nearest friendly players")->Get();
     for (auto& i : nearGuids)
@@ -64,7 +62,7 @@ bool InviteNearbyToGroupAction::Execute(Event)
         if (player->GetGroup())
             continue;
 
-        if (!PlayerbotAIConfig::instance().randomBotInvitePlayer && GET_PLAYERBOT_AI(player)->IsRealPlayer())
+        if (!sPlayerbotAIConfig.randomBotInvitePlayer && GET_PLAYERBOT_AI(player)->IsRealPlayer())
             continue;
 
         Group* group = bot->GetGroup();
@@ -90,7 +88,7 @@ bool InviteNearbyToGroupAction::Execute(Event)
         if (abs(int32(player->GetLevel() - bot->GetLevel())) > 2)
             continue;
 
-        if (ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::instance().sightDistance)
+        if (ServerFacade::instance().GetDistance2d(bot, player) > sPlayerbotAIConfig.sightDistance)
             continue;
 
         // When inviting the 5th member of the group convert to raid for future invites.
@@ -101,7 +99,7 @@ bool InviteNearbyToGroupAction::Execute(Event)
             PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(convertOp));
         }
 
-        if (PlayerbotAIConfig::instance().inviteChat && RandomPlayerbotMgr::instance().IsRandomBot(bot))
+        if (sPlayerbotAIConfig.inviteChat && sRandomPlayerbotMgr.IsRandomBot(bot))
         {
             std::map<std::string, std::string> placeholders;
             placeholders["%player"] = player->GetName();
@@ -122,7 +120,7 @@ bool InviteNearbyToGroupAction::Execute(Event)
 
 bool InviteNearbyToGroupAction::isUseful()
 {
-    if (!PlayerbotAIConfig::instance().randomBotGroupNearby)
+    if (!sPlayerbotAIConfig.randomBotGroupNearby)
         return false;
 
     if (bot->InBattleground())
@@ -168,9 +166,11 @@ std::vector<Player*> InviteGuildToGroupAction::getGuildMembers()
     return worker.GetResult();
 }
 
-bool InviteGuildToGroupAction::Execute(Event)
+bool InviteGuildToGroupAction::Execute(Event event)
 {
-    for (auto& member : this->getGuildMembers())
+    Guild* guild = sGuildMgr->GetGuildById(bot->GetGuildId());
+
+    for (auto& member : getGuildMembers())
     {
         Player* player = member;
 
@@ -186,7 +186,7 @@ bool InviteGuildToGroupAction::Execute(Event)
         if (player->isDND())
             continue;
 
-        if (!PlayerbotAIConfig::instance().randomBotInvitePlayer && GET_PLAYERBOT_AI(player)->IsRealPlayer())
+        if (!sPlayerbotAIConfig.randomBotInvitePlayer && GET_PLAYERBOT_AI(player)->IsRealPlayer())
             continue;
 
         if (player->IsBeingTeleported())
@@ -221,7 +221,7 @@ bool InviteGuildToGroupAction::Execute(Event)
             player->GetLevel() + 5)  // Do not invite members that too low level or risk dragging them to deadly places.
             continue;
 
-        if (!playerAi && ServerFacade::instance().GetDistance2d(bot, player) > PlayerbotAIConfig::instance().sightDistance)
+        if (!playerAi && ServerFacade::instance().GetDistance2d(bot, player) > sPlayerbotAIConfig.sightDistance)
             continue;
 
         Group* group = bot->GetGroup();
@@ -233,13 +233,13 @@ bool InviteGuildToGroupAction::Execute(Event)
             PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(convertOp));
         }
 
-        if (PlayerbotAIConfig::instance().inviteChat &&
-            (RandomPlayerbotMgr::instance().IsRandomBot(bot) || !botAI->HasActivePlayerMaster()))
+        if (sPlayerbotAIConfig.inviteChat &&
+            (sRandomPlayerbotMgr.IsRandomBot(bot) || !botAI->HasActivePlayerMaster()))
         {
             BroadcastHelper::BroadcastGuildGroupOrRaidInvite(botAI, bot, player, group);
         }
 
-        return this->Invite(bot, player);
+        return Invite(bot, player);
     }
 
     return false;
@@ -271,7 +271,7 @@ bool JoinGroupAction::Execute(Event event)
         if (botAI->HasRealPlayerMaster())
             return false;
 
-        if (!botAI->DoSpecificAction(CreateNextAction<LeaveGroupAction>(1.0f).factory, event, true))
+        if (!botAI->DoSpecificAction("leave", event, true))
             return false;
     }
 
@@ -311,8 +311,9 @@ bool LfgAction::Execute(Event event)
     allowedRoles[BOT_ROLE_HEALER] = 1;
     allowedRoles[BOT_ROLE_DPS] = 3;
 
-    BotRoles role = botAI->IsTank(requester, true) ? BOT_ROLE_TANK
-                                                   : (botAI->IsHeal(requester, true) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
+    BotRoles role = botAI->IsTank(requester, false)
+                        ? BOT_ROLE_TANK
+                        : (botAI->IsHeal(requester, false) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
     Classes cls = (Classes)requester->getClass();
 
     if (group)
@@ -385,8 +386,8 @@ bool LfgAction::Execute(Event event)
             if (!botAI->IsSafe(player))
                 return false;
 
-            role = botAI->IsTank(player, true) ? BOT_ROLE_TANK
-                                               : (botAI->IsHeal(player, true) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
+            role = botAI->IsTank(player, false) ? BOT_ROLE_TANK
+                                                : (botAI->IsHeal(player, false) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
             cls = (Classes)player->getClass();
 
             if (allowedRoles[role] > 0)
@@ -405,7 +406,7 @@ bool LfgAction::Execute(Event event)
             allowedClassNr[cls][role]--;
     }
 
-    role = botAI->IsTank(bot, true) ? BOT_ROLE_TANK : (botAI->IsHeal(bot, true) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
+    role = botAI->IsTank(bot, false) ? BOT_ROLE_TANK : (botAI->IsHeal(bot, false) ? BOT_ROLE_HEALER : BOT_ROLE_DPS);
     cls = (Classes)bot->getClass();
 
     if (allowedRoles[role] == 0)
@@ -419,7 +420,7 @@ bool LfgAction::Execute(Event event)
         if (botAI->HasRealPlayerMaster())
             return false;
 
-        if (!botAI->DoSpecificAction(CreateNextAction<LeaveGroupAction>(1.0f).factory, event, true))
+        if (!botAI->DoSpecificAction("leave", event, true))
             return false;
     }
 
@@ -428,7 +429,7 @@ bool LfgAction::Execute(Event event)
     if (invite)
     {
         Event acceptEvent("accept invitation", requester ? requester->GetGUID() : ObjectGuid::Empty);
-        if (!botAI->DoSpecificAction(CreateNextAction<AcceptInvitationAction>(1.0f).factory, acceptEvent, true))
+        if (!botAI->DoSpecificAction("accept invitation", acceptEvent, true))
             return false;
 
         std::map<std::string, std::string> placeholders;
@@ -441,11 +442,17 @@ bool LfgAction::Execute(Event event)
             out << "Joining as " << placeholders["%role"] << ", " << placeholders["%spotsleft"] << " "
                 << placeholders["%role"] << " spots left.";
             botAI->TellMasterNoFacing(out.str());
+
+            //botAI->DoSpecificAction("autogear");
+            //botAI->DoSpecificAction("maintenance");
         }
         else
         {
             out << "Joining as " << placeholders["%role"] << ".";
             botAI->TellMasterNoFacing(out.str());
+
+            //botAI->DoSpecificAction("autogear");
+            //botAI->DoSpecificAction("maintenance");
         }
 
         return true;

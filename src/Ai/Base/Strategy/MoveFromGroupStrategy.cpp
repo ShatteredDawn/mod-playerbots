@@ -5,13 +5,12 @@
 
 #include "MoveFromGroupStrategy.h"
 #include "PassiveMultiplier.h"
-#include "CreateNextAction.h"
-#include "MovementActions.h"
+#include "Playerbots.h"
 
 std::vector<NextAction> MoveFromGroupStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<MoveFromGroupAction>(1.0f)
+        NextAction("move from group", 1.0f)
     };
 }
 

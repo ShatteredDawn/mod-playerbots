@@ -5,10 +5,9 @@
 
 #include "CustomStrategyEditAction.h"
 
-#include "AiObjectContext.h"
 #include "CustomStrategy.h"
 #include "Event.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
 bool CustomStrategyEditAction::Execute(Event event)
 {

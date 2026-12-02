@@ -19,11 +19,8 @@ bool CastBearFormAction::isUseful()
 
 std::vector<NextAction> CastDireBearFormAction::getAlternatives()
 {
-    std::vector<NextAction> alternatives = CastBuffSpellAction::getAlternatives();
-
-    alternatives.emplace_back(CreateNextAction<CastBearFormAction>(1.0f));
-
-    return alternatives;
+    return NextAction::merge({ NextAction("bear form") },
+                             CastSpellAction::getAlternatives());
 }
 
 bool CastTravelFormAction::isUseful()
@@ -37,31 +34,29 @@ bool CastTravelFormAction::isUseful()
 
 bool CastCasterFormAction::isUseful()
 {
-    return this->botAI->HasAnyAuraOf(GetTarget(), "dire bear form", "bear form", "cat form", "travel form", "aquatic form",
+    return botAI->HasAnyAuraOf(GetTarget(), "dire bear form", "bear form", "cat form", "travel form", "aquatic form",
                                "flight form", "swift flight form", "moonkin form", nullptr) &&
            AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.mediumHealth;
 }
-bool CastCasterFormAction::Execute(Event)
-{
-    this->botAI->RemoveShapeshift();
 
+bool CastCasterFormAction::Execute(Event event)
+{
+    botAI->RemoveShapeshift();
     return true;
 }
 
-bool CastCancelDruidAction::Execute(Event)
+bool CastCancelTreeFormAction::isUseful()
 {
-    this->botAI->RemoveAura(this->auraName);
-
-    return true;
+    return botAI->HasAura(33891, bot);
 }
 
-bool CastCancelDruidAction::isUseful()
+bool CastCancelTreeFormAction::Execute(Event event)
 {
-    return this->bot->HasAura(this->auraId);
+    botAI->RemoveAura("tree of life");
+    return true;
 }
 
 bool CastTreeFormAction::isUseful()
 {
-    constexpr uint32 SPELL_TREE_OF_LIFE = 33891;
-    return GetTarget() && CastSpellAction::isUseful() && !bot->HasAura(SPELL_TREE_OF_LIFE);
+    return GetTarget() && CastSpellAction::isUseful() && !botAI->HasAura(33891, bot);
 }

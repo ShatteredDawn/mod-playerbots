@@ -7,47 +7,38 @@
 
 #include "Event.h"
 #include "PlayerbotOperations.h"
+#include "Playerbots.h"
 #include "PlayerbotWorldThreadProcessor.h"
 
-bool PassLeadershipToMasterAction::Execute(Event)
+bool PassLeadershipToMasterAction::Execute(Event event)
 {
-    const Player* const master = this->GetMaster();
+    if (Player* master = GetMaster())
+        if (master && master != bot && bot->GetGroup() && bot->GetGroup()->IsMember(master->GetGUID()))
+        {
+            auto setLeaderOp = std::make_unique<GroupSetLeaderOperation>(bot->GetGUID(), master->GetGUID());
+            PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(setLeaderOp));
 
-    if (master == nullptr || master == this->bot)
-    {
-        return false;
-    }
+            if (!message.empty())
+                botAI->TellMasterNoFacing(message);
 
-    const Group* const group = this->bot->GetGroup();
+            if (sRandomPlayerbotMgr.IsRandomBot(bot))
+            {
+                botAI->ResetStrategies();
+                botAI->Reset();
+            }
 
-    if (group == nullptr || !this->bot->GetGroup()->IsMember(master->GetGUID()))
-    {
-        return false;
-    }
+            return true;
+        }
 
-    std::unique_ptr<GroupSetLeaderOperation> setLeaderOp = std::make_unique<GroupSetLeaderOperation>(this->bot->GetGUID(), master->GetGUID());
-    PlayerbotWorldThreadProcessor::instance().QueueOperation(std::move(setLeaderOp));
-
-    if (!message.empty())
-    {
-        this->botAI->TellMasterNoFacing(message);
-    }
-
-    if (RandomPlayerbotMgr::instance().IsRandomBot(this->bot))
-    {
-        this->botAI->ResetStrategies();
-        this->botAI->Reset();
-    }
-
-    return true;
+    return false;
 }
 
 bool PassLeadershipToMasterAction::isUseful()
 {
-    return this->botAI->IsAltBot() && this->bot->GetGroup() && this->bot->GetGroup()->IsLeader(this->bot->GetGUID());
+    return botAI->IsAlt() && bot->GetGroup() && bot->GetGroup()->IsLeader(bot->GetGUID());
 }
 
 bool GiveLeaderAction::isUseful()
 {
-    return this->botAI->HasActivePlayerMaster() && this->bot->GetGroup() && this->bot->GetGroup()->IsLeader(this->bot->GetGUID());
+    return botAI->HasActivePlayerMaster() && bot->GetGroup() && bot->GetGroup()->IsLeader(bot->GetGUID());
 }

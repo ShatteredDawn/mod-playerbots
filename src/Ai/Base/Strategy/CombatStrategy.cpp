@@ -5,12 +5,8 @@
 
 #include "CombatStrategy.h"
 
+#include "Playerbots.h"
 #include "Strategy.h"
-#include "CreateNextAction.h"
-#include "ReachTargetActions.h"
-#include "ChooseTargetActions.h"
-#include "CheckMountStateAction.h"
-#include "MovementActions.h"
 
 void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
@@ -18,15 +14,16 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of spell",
             {
-                CreateNextAction<ReachSpellAction>(ACTION_HIGH)
+                NextAction("reach spell", ACTION_HIGH)
             }
         )
     );
+    // drop target relevance 99 (lower than Worldpacket triggers)
     triggers.push_back(
         new TriggerNode(
             "invalid target",
             {
-                CreateNextAction<DropTargetAction>(99.0f)
+                NextAction("drop target", 99)
             }
         )
     );
@@ -34,24 +31,23 @@ void CombatStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "mounted",
             {
-                CreateNextAction<CheckMountStateAction>(54.0f)
+                NextAction("check mount state", 54)
             }
         )
     );
-    // "reset" is seemingly not linked to any creator
-    // triggers.push_back(
-    //     new TriggerNode(
-    //         "combat stuck",
-    //         {
-    //             CreateNextAction("reset", 1.0f)
-    //         }
-    //     )
-    // );
+    triggers.push_back(
+        new TriggerNode(
+            "combat stuck",
+            {
+                NextAction("reset", 1.0f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "not facing target",
             {
-                CreateNextAction<SetFacingTargetAction>(ACTION_MOVE + 7.0f)
+                NextAction("set facing", ACTION_MOVE + 7)
             }
         )
     );
@@ -65,15 +61,15 @@ AvoidAoeStrategy::AvoidAoeStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 std::vector<NextAction> AvoidAoeStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<AvoidAoeAction>(ACTION_EMERGENCY)
+        NextAction("avoid aoe", ACTION_EMERGENCY)
     };
 }
 
-void AvoidAoeStrategy::InitTriggers(std::vector<TriggerNode*>&)
+void AvoidAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
 }
 
-void AvoidAoeStrategy::InitMultipliers(std::vector<Multiplier*>&)
+void AvoidAoeStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
 }
 
@@ -82,17 +78,17 @@ TankFaceStrategy::TankFaceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
 std::vector<NextAction> TankFaceStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<TankFaceAction>(ACTION_MOVE)
+        NextAction("tank face", ACTION_MOVE)
     };
 }
 
-void TankFaceStrategy::InitTriggers(std::vector<TriggerNode*>&)
+void TankFaceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
 }
 
 std::vector<NextAction> CombatFormationStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CombatFormationMoveAction>(ACTION_NORMAL)
+        NextAction("combat formation move", ACTION_NORMAL)
     };
 }

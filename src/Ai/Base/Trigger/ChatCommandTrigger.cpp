@@ -4,7 +4,8 @@
  */
 
 #include "ChatCommandTrigger.h"
-#include "Player.h"
+
+#include "Playerbots.h"
 
 ChatCommandTrigger::ChatCommandTrigger(PlayerbotAI* botAI, std::string const command)
     : Trigger(botAI, command), triggered(false), owner(nullptr)

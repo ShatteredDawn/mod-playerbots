@@ -5,17 +5,10 @@
 
 #include "MarkRtiStrategy.h"
 
-#include "CreateNextAction.h"
-#include "RtiAction.h"
+#include "Playerbots.h"
 
 void MarkRtiStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
-        new TriggerNode(
-            "no rti target",
-            {
-                CreateNextAction<MarkRtiAction>(ACTION_NORMAL)
-            }
-        )
-    );
+        new TriggerNode("no rti target", { NextAction("mark rti", ACTION_NORMAL) }));
 }

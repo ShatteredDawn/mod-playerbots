@@ -8,7 +8,6 @@
 #include "ChatHelper.h"
 #include "Event.h"
 #include "ItemUsageValue.h"
-#include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "ItemPackets.h"
 
@@ -36,8 +35,7 @@ bool UseItemAction::Execute(Event event)
             return UseItemOnGameObject(*items.begin(), *gos.begin());
     }
 
-    botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "use_item_none_available", "No items (or game objects) available", {}));
+    botAI->TellError("No items (or game objects) available");
     return false;
 }
 
@@ -50,10 +48,8 @@ bool UseItemAction::UseGameObject(ObjectGuid guid)
     go->Use(bot);
 
     std::ostringstream out;
-    botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "use_gameobject",
-        "Using %gameobject",
-        {{"%gameobject", chat->FormatGameobject(go)}}));
+    out << "Using " << chat->FormatGameobject(go);
+    botAI->TellMasterNoFacing(out.str());
     return true;
 }
 
@@ -73,6 +69,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
 
     uint8 bagIndex = item->GetBagSlot();
     uint8 slot = item->GetSlot();
+    uint8 spell_index = 0;
     uint8 cast_count = 1;
     ObjectGuid item_guid = item->GetGUID();
     uint32 glyphIndex = 0;
@@ -96,16 +93,16 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
 
     bool targetSelected = false;
 
-    std::string itemText = chat->FormatItem(item->GetTemplate());
-    std::string targetText;
+    std::ostringstream out;
+    out << "Using " << chat->FormatItem(item->GetTemplate());
 
     if (item->GetTemplate()->Stackable > 1)
     {
         uint32 count = item->GetCount();
         if (count > 1)
-            itemText += " (" + std::to_string(count) + " available)";
+            out << " (" << count << " available) ";
         else
-            itemText += " (the last one!)";
+            out << " (the last one!)";
     }
 
     if (goGuid)
@@ -118,7 +115,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
 
         packet << targetFlag;
         packet << goGuid.WriteAsPacked();
-        targetText = chat->FormatGameobject(go);
+        out << " on " << chat->FormatGameobject(go);
         targetSelected = true;
     }
 
@@ -128,8 +125,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         {
             bool fit = SocketItem(itemTarget, item) || SocketItem(itemTarget, item, true);
             if (!fit)
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "socket_does_not_fit", "Socket does not fit", {}));
+                botAI->TellMaster("Socket does not fit");
 
             return fit;
         }
@@ -138,7 +134,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             targetFlag = TARGET_FLAG_ITEM;
             packet << targetFlag;
             packet << itemTarget->GetGUID().WriteAsPacked();
-            targetText = chat->FormatItem(itemTarget->GetTemplate());
+            out << " on " << chat->FormatItem(itemTarget->GetTemplate());
             targetSelected = true;
         }
     }
@@ -154,7 +150,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             {
                 targetFlag = TARGET_FLAG_UNIT;
                 packet << targetFlag << masterSelection.WriteAsPacked();
-                targetText = unit->GetName();
+                out << " on " << unit->GetName();
                 targetSelected = true;
             }
         }
@@ -164,7 +160,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
     {
         targetFlag = TARGET_FLAG_UNIT;
         packet << targetFlag << unitTarget->GetGUID().WriteAsPacked();
-        targetText = unitTarget->GetName();
+        out << " on " << unitTarget->GetName();
         targetSelected = true;
     }
 
@@ -178,7 +174,9 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             packet << uint32(0);
             bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(packet);
 
-            botAI->TellMasterNoFacing("Got quest " + chat->FormatQuest(qInfo));
+            std::ostringstream out;
+            out << "Got quest " << chat->FormatQuest(qInfo);
+            botAI->TellMasterNoFacing(out.str());
             return true;
         }
     }
@@ -220,7 +218,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
                 targetFlag = TARGET_FLAG_TRADE_ITEM;
                 packet << targetFlag << (uint8)1 << ObjectGuid((uint64)TRADE_SLOT_NONTRADED).WriteAsPacked();
                 targetSelected = true;
-                targetText = "traded item";
+                out << " on traded item";
             }
             else
             {
@@ -228,7 +226,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
                 packet << targetFlag;
                 packet << itemForSpell->GetGUID().WriteAsPacked();
                 targetSelected = true;
-                targetText = chat->FormatItem(itemForSpell->GetTemplate());
+                out << " on " << chat->FormatItem(itemForSpell->GetTemplate());
             }
             uint32 castTime = spellInfo->CalcCastTime();
             botAI->SetNextCheckDelay(castTime + sPlayerbotAIConfig.reactDelay);
@@ -249,17 +247,17 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
             targetSelected = true;
 
             if (unitTarget == bot || !unitTarget->IsInWorld() || unitTarget->IsDuringRemoveFromWorld())
-                targetText = "self";
+                out << " on self";
             else if (unitTarget->IsHostileTo(bot))
-                targetText = "self";
+                out << " on self";
             else
-                targetText = unitTarget->GetName();
+                out << " on " << unitTarget->GetName();
         }
         else
         {
             packet << bot->GetPackGUID();
             targetSelected = true;
-            targetText = "self";
+            out << " on self";
         }
     }
 
@@ -310,12 +308,7 @@ bool UseItemAction::UseItem(Item* item, ObjectGuid goGuid, Item* itemTarget, Uni
         return false;
 
     // botAI->SetNextCheckDelay(sPlayerbotAIConfig.globalCoolDown);
-    std::string useText = targetSelected
-        ? PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "use_item_on_target", "Using %item on %target", {{"%item", itemText}, {"%target", targetText}})
-        : PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "use_item", "Using %item", {{"%item", itemText}});
-    botAI->TellMasterNoFacing(useText);
+    botAI->TellMasterNoFacing(out.str());
     bot->GetSession()->HandleUseItemOpcode(packet);
     return true;
 }
@@ -380,10 +373,10 @@ bool UseItemAction::SocketItem(Item* item, Item* gem, bool replace)
 
     if (fits)
     {
-        botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "socketing_item_with_gem",
-            "Socketing %item with %gem",
-            {{"%item", chat->FormatItem(item->GetTemplate())}, {"%gem", chat->FormatItem(gem->GetTemplate())}}));
+        std::ostringstream out;
+        out << "Socketing " << chat->FormatItem(item->GetTemplate());
+        out << " with " << chat->FormatItem(gem->GetTemplate());
+        botAI->TellMaster(out);
 
         WorldPackets::Item::SocketGems nicePacket(std::move(packet));
         nicePacket.Read();
@@ -398,8 +391,6 @@ bool UseItemAction::isPossible() { return getName() == "use" || AI_VALUE2(uint32
 bool UseSpellItemAction::isUseful() { return AI_VALUE2(bool, "spell cast useful", getName()); }
 
 bool UseHealingPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
-
-bool UseHealthstone::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
 
 bool UseManaPotion::isUseful() { return AI_VALUE2(bool, "combat", "self target"); }
 
@@ -432,7 +423,7 @@ bool UseRandomRecipe::isUseful()
 
 bool UseRandomRecipe::isPossible() { return AI_VALUE2(uint32, "item count", "recipe") > 0; }
 
-bool UseRandomRecipe::Execute(Event)
+bool UseRandomRecipe::Execute(Event event)
 {
     std::vector<Item*> recipes = AI_VALUE2(std::vector<Item*>, "inventory items", "recipe");
 
@@ -461,7 +452,7 @@ bool UseRandomQuestItem::isUseful()
 
 bool UseRandomQuestItem::isPossible() { return AI_VALUE2(uint32, "item count", "quest") > 0; }
 
-bool UseRandomQuestItem::Execute(Event)
+bool UseRandomQuestItem::Execute(Event event)
 {
     Unit* unitTarget = nullptr;
     ObjectGuid goTarget;

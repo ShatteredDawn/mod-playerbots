@@ -5,15 +5,12 @@
 
 #include "TravelAction.h"
 
-#include "AreaTriggerAction.h"
-#include "CreateNextAction.h"
-#include "GridNotifiers.h"
-#include "Playerbots.h"
-// Required due to a poor implementation by AC
 #include "CellImpl.h"
+#include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "Playerbots.h"
 
-bool TravelAction::Execute(Event)
+bool TravelAction::Execute(Event event)
 {
     TravelTarget* target = AI_VALUE(TravelTarget*, "travel target");
 
@@ -40,9 +37,7 @@ bool TravelAction::Execute(Event)
         if (!newTarget->IsAlive())
             continue;
 
-        const int64_t newTargetEntry = newTarget->GetEntry();
-
-        if (newTargetEntry == target->getDestination()->getEntry())
+        if (newTarget->GetEntry() == target->getDestination()->getEntry())
             continue;
 
         if (newTarget->IsInCombat())
@@ -65,7 +60,7 @@ bool TravelAction::isUseful()
            (!AI_VALUE(GuidPosition, "rpg target") || !AI_VALUE(ObjectGuid, "pull target"));
 }
 
-bool MoveToDarkPortalAction::Execute(Event)
+bool MoveToDarkPortalAction::Execute(Event event)
 {
     if (bot->GetGroup())
         if (bot->GetGroup()->GetLeaderGUID() != bot->GetGUID() &&
@@ -116,14 +111,14 @@ bool MoveToDarkPortalAction::Execute(Event)
 
 bool MoveToDarkPortalAction::isUseful() { return bot->GetLevel() > 54; }
 
-bool DarkPortalAzerothAction::Execute(Event)
+bool DarkPortalAzerothAction::Execute(Event event)
 {
     if (bot->GetLevel() > 57)
     {
         WorldPacket packet(CMSG_AREATRIGGER);
         packet << 4354;
 
-        return this->botAI->DoSpecificAction(CreateNextAction<ReachAreaTriggerAction>(1.0f).factory, Event("travel action", packet));
+        return GET_PLAYERBOT_AI(bot)->DoSpecificAction("reach area trigger", Event("travel action", packet));
     }
 
     return false;
@@ -131,14 +126,14 @@ bool DarkPortalAzerothAction::Execute(Event)
 
 bool DarkPortalAzerothAction::isUseful() { return bot->GetLevel() > 57; }
 
-bool MoveFromDarkPortalAction::Execute(Event)
+bool MoveFromDarkPortalAction::Execute(Event event)
 {
     RESET_AI_VALUE(GuidPosition, "rpg target");
 
     if (bot->GetTeamId() == TEAM_ALLIANCE)
-    {
         return MoveTo(530, -319.261f, 1027.213, 54.172638f, false, true);
-    }
+    else
+        return MoveTo(530, -180.444f, 1027.947, 54.181538f, false, true);
 
-    return MoveTo(530, -180.444f, 1027.947, 54.181538f, false, true);
+    return false;
 }

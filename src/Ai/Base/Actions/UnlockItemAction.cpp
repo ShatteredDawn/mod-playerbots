@@ -1,39 +1,38 @@
 #include "UnlockItemAction.h"
 #include "PlayerbotAI.h"
 #include "ItemTemplate.h"
+#include "WorldPacket.h"
 #include "Player.h"
 #include "ObjectMgr.h"
 #include "SpellInfo.h"
 
-inline constexpr uint32_t PICK_LOCK_SPELL_ID = 1804;
+#define PICK_LOCK_SPELL_ID 1804
 
-bool UnlockItemAction::Execute(Event)
+bool UnlockItemAction::Execute(Event event)
 {
-    Item* const item = botAI->FindLockedItem();
+    bool foundLockedItem = false;
 
-    if (item == nullptr)
+    Item* item = botAI->FindLockedItem();
+    if (item)
     {
-        return false;
+        UnlockItem(item);
+        foundLockedItem = true;
     }
 
-    this->UnlockItem(item);
-
-    return true;
+    return foundLockedItem;
 }
 
 void UnlockItemAction::UnlockItem(Item* item)
 {
     // Use CastSpell to unlock the item
-    const bool unlocked = this->botAI->CastSpell(PICK_LOCK_SPELL_ID, bot, item);
-
-    if (unlocked)
+    if (botAI->CastSpell(PICK_LOCK_SPELL_ID, bot, item))
     {
         std::ostringstream out;
         out << "Used Pick Lock on: " << item->GetTemplate()->Name1;
-        this->botAI->TellMaster(out.str());
-
-        return;
+        botAI->TellMaster(out.str());
     }
-
-    this->botAI->TellError("Failed to cast Pick Lock.");
+    else
+    {
+        botAI->TellError("Failed to cast Pick Lock.");
+    }
 }

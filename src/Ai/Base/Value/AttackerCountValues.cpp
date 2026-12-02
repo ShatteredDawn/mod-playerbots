@@ -22,7 +22,7 @@ bool HasAggroValue::Calculate()
     {
         return true;
     }
-    bool isMT = botAI->IsExplicitMainTank(bot);
+    bool isMT = botAI->IsMainTank(bot);
     if (victim &&
         (victim->GetGUID() == bot->GetGUID() || (!isMT && victim->ToPlayer() && botAI->IsTank(victim->ToPlayer()))))
     {

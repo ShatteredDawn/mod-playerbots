@@ -7,10 +7,7 @@
 #define _PLAYERBOT_GENERICPRIESTSTRATEGYACTIONNODEFACTORY_H
 
 #include "Action.h"
-#include "ActionNode.h"
-#include "CreateNextAction.h"
 #include "NamedObjectContext.h"
-#include "PriestActions.h"
 
 class GenericPriestStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -24,6 +21,7 @@ public:
         creators["divine spirit"] = &divine_spirit;
         creators["divine spirit on party"] = &divine_spirit_on_party;
         creators["power word: shield"] = &power_word_shield;
+        // creators["power word: shield on party"] = &power_word_shield_on_party;
         creators["renew"] = &renew;
         creators["renew on party"] = &renew_on_party;
         creators["greater heal"] = &greater_heal;
@@ -35,13 +33,16 @@ public:
         creators["flash heal"] = &flash_heal;
         creators["flash heal on party"] = &flash_heal_on_party;
         creators["psychic scream"] = &psychic_scream;
+        // creators["fade"] = &fade;
+        creators["shadowfiend"] = &shadowfiend;
     }
 
 private:
     static ActionNode* inner_fire([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "inner fire",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -49,7 +50,8 @@ private:
     static ActionNode* holy_nova([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "holy nova",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -57,7 +59,8 @@ private:
     static ActionNode* power_word_fortitude([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "power word: fortitude",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -65,7 +68,8 @@ private:
     static ActionNode* power_word_fortitude_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "power word: fortitude on party",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -73,7 +77,8 @@ private:
     static ActionNode* divine_spirit([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "divine spirit",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -81,7 +86,8 @@ private:
     static ActionNode* divine_spirit_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "divine spirit on party",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -89,8 +95,9 @@ private:
     static ActionNode* power_word_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            // /*A*/ { CreateNextAction("renew", 50.0f) },
+            "power word: shield",
+            /*P*/ { NextAction("remove shadowform") },
+            // /*A*/ { NextAction("renew", 50.0f) },
             /*A*/ {},
             /*C*/ {}
         );
@@ -98,7 +105,8 @@ private:
     static ActionNode* power_word_shield_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "power word: shield on party",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -106,7 +114,8 @@ private:
     static ActionNode* renew([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "renew",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -114,7 +123,8 @@ private:
     static ActionNode* renew_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "renew on party",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -122,39 +132,44 @@ private:
     static ActionNode* greater_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastHealAction>(1.0f) },
+            "greater heal",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("heal") },
             /*C*/ {}
         );
     }
     static ActionNode* greater_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastHealOnPartyAction>(1.0f) },
+            "greater heal on party",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("heal on party") },
             /*C*/ {}
         );
     }
     static ActionNode* heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastLesserHealAction>(1.0f) },
+            "heal",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("lesser heal") },
             /*C*/ {}
         );
     }
     static ActionNode* heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastLesserHealOnPartyAction>(1.0f) },
+            "heal on party",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("lesser heal on party") },
             /*C*/ {}
         );
     }
     static ActionNode* lesser_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "lesser heal",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -162,7 +177,8 @@ private:
     static ActionNode* lesser_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
+            "lesser heal on party",
+            /*P*/ { NextAction("remove shadowform") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -170,24 +186,37 @@ private:
     static ActionNode* flash_heal([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastGreaterHealAction>(1.0f) },
+            "flash heal",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("greater heal") },
             /*C*/ {}
         );
     }
     static ActionNode* flash_heal_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastRemoveShadowformAction>(1.0f) },
-            /*A*/ { CreateNextAction<CastGreaterHealOnPartyAction>(1.0f) },
+            "flash heal on party",
+            /*P*/ { NextAction("remove shadowform") },
+            /*A*/ { NextAction("greater heal on party") },
             /*C*/ {}
         );
     }
     static ActionNode* psychic_scream([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "psychic scream",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastFadeAction>(1.0f) },
+            /*A*/ { NextAction("fade") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* shadowfiend([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "shadowfiend",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -207,8 +236,9 @@ private:
     static ActionNode* abolish_disease([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "abolish disease",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastCureDiseaseAction>(1.0f) },
+            /*A*/ { NextAction("cure disease") },
             /*C*/ {}
         );
     }
@@ -216,8 +246,9 @@ private:
     static ActionNode* abolish_disease_on_party([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "abolish disease on party",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastCureDiseaseOnPartyAction>(1.0f) },
+            /*A*/ { NextAction("cure disease on party") },
             /*C*/ {}
         );
     }

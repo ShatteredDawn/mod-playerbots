@@ -7,217 +7,124 @@
 
 #include "Event.h"
 #include "LastMovementValue.h"
-#include "PlayerbotTextMgr.h"
+#include "Playerbots.h"
 #include "PlayerbotAIConfig.h"
-#include "PlayerbotAI.h"
-#include "AiObjectContext.h"
+#include "Config.h"
 
-// @TODO: Refactor this to a more maintainable structure
 bool TaxiAction::Execute(Event event)
 {
-    this->botAI->RemoveShapeshift();
+    botAI->RemoveShapeshift();
 
-    Value<LastMovementValue>* lastMovementValue = this->context->GetValue<LastMovementValue>("last taxi");
+    LastMovement& movement = context->GetValue<LastMovement&>("last taxi")->Get();
 
-    if (lastMovementValue == nullptr)
-    {
-        this->botAI->TellError("I don't know where to fly");
-
-        return false;
-    }
-
-    LastMovement& movement = lastMovementValue->Get();
-
-    WorldPacket& packet = event.getPacket();
-    const std::string& param = event.getParam();
-
-    if ((!packet.empty() && (packet.GetOpcode() == CMSG_TAXICLEARALLNODES || packet.GetOpcode() == CMSG_TAXICLEARNODE)) || param == "clear")
+    WorldPacket& p = event.getPacket();
+    std::string const param = event.getParam();
+    if ((!p.empty() && (p.GetOpcode() == CMSG_TAXICLEARALLNODES || p.GetOpcode() == CMSG_TAXICLEARNODE)) ||
+        param == "clear")
     {
         movement.taxiNodes.clear();
         movement.Set(nullptr);
-
-        this->botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-            "taxi_ready_next_flight", "I am ready for the next flight", {}));
-
+        botAI->TellMaster("I am ready for the next flight");
         return true;
     }
 
-    Value<GuidVector>* nearestNpcsValue = this->context->GetValue<GuidVector>("nearest npcs");
-
-    if (nearestNpcsValue == nullptr)
+    GuidVector units = *context->GetValue<GuidVector>("nearest npcs");
+    for (ObjectGuid const guid : units)
     {
-        this->botAI->TellError("I don't see any NPCs around");
-
-        return false;
-    }
-
-    GuidVector units = nearestNpcsValue->Get();
-
-    const PlayerbotAIConfig& configuration = PlayerbotAIConfig::instance();
-
-    for (const ObjectGuid guid : units)
-    {
-        Creature* const npc = ObjectAccessor::GetCreature(*this->bot, guid);
-
-        if (npc == nullptr || !npc->IsAlive())
-        {
+        Creature* npc = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_FLIGHTMASTER);
+        if (!npc)
             continue;
-        }
 
-        if (!(npc->GetNpcFlags() & UNIT_NPC_FLAG_FLIGHTMASTER))
+        uint32 curloc = sObjectMgr->GetNearestTaxiNode(npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ(),
+                                                       npc->GetMapId(), bot->GetTeamId());
+
+        std::vector<uint32> nodes;
+        for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
         {
-            continue;
+            if (TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(i))
+                if (entry->from == curloc)
+                {
+                    uint8 field = uint8((i - 1) / 32);
+                    if (field < TaxiMaskSize)
+                        nodes.push_back(i);
+                }
         }
 
-        if (this->bot->GetDistance(npc) > configuration.farDistance)
-        {
-            continue;
-        }
-
-        this->bot->GetSession()->SendLearnNewTaxiNode(npc);
-        ObjectMgr* const objectMgr = ObjectMgr::instance();
-
-        if (objectMgr == nullptr)
-        {
-            this->botAI->TellError("Cannot access ObjectMgr");
-
-            return false;
-        }
-
-        const uint32_t curloc = objectMgr->GetNearestTaxiNode(
-            npc->GetPositionX(),
-            npc->GetPositionY(),
-            npc->GetPositionZ(),
-        npc->GetMapId(),
-        this->bot->GetTeamId()
-    );
-
-        std::vector<uint32_t> nodes{};
-
-        for (uint32_t i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
-        {
-            const TaxiPathEntry* entry = sTaxiPathStore.LookupEntry(i);
-
-            if (entry == nullptr)
-            {
-                continue;
-            }
-
-            if (entry->from != curloc)
-            {
-                continue;
-            }
-
-            const uint8_t field = uint8_t((i - 1) / 32);
-
-            if (field >= TaxiMaskSize)
-            {
-                continue;
-            }
-
-            nodes.push_back(i);
-        }
+        // stagger bot takeoff
+        uint32 delayMin = sConfigMgr->GetOption<uint32>("AiPlayerbot.BotTaxiDelayMinMs", 350u, false);
+        uint32 delayMax = sConfigMgr->GetOption<uint32>("AiPlayerbot.BotTaxiDelayMaxMs", 5000u, false);
+        uint32 gapMs = sConfigMgr->GetOption<uint32>("AiPlayerbot.BotTaxiGapMs", 200u, false);
+        uint32 gapJitterMs = sConfigMgr->GetOption<uint32>("AiPlayerbot.BotTaxiGapJitterMs", 100u, false);
 
         // Only for follower bots
-        if (this->botAI->HasRealPlayerMaster())
+        if (botAI->HasRealPlayerMaster())
         {
-            const uint32_t index = this->botAI->GetGroupSlotIndex(this->bot);
-            uint32_t delay = configuration.botTaxiDelayMin + index * configuration.botTaxiGapMs + urand(0, configuration.botTaxiGapJitterMs);
+            uint32 index = botAI->GetGroupSlotIndex(bot);
+            uint32 delay = delayMin + index * gapMs + urand(0, gapJitterMs);
 
-            delay = std::min(delay, configuration.botTaxiDelayMax);
+            delay = std::min(delay, delayMax);
 
-            // Store the NPC's GUID so we can re-acquire the pointer later
-            const ObjectGuid npcGuid = npc->GetGUID();
+            // Store the npc’s GUID so we can re-acquire the pointer later
+            ObjectGuid npcGuid = npc->GetGUID();
 
             // schedule the take-off
-            this->botAI->AddTimedEvent(
+            botAI->AddTimedEvent(
                 [bot = bot, &movement, npcGuid]() -> void
                 {
-                    Creature* const npcPtr = ObjectAccessor::GetCreature(*bot, npcGuid);
-
-                    if (npcPtr == nullptr)
-                    {
-                        return;
-                    }
-
-                    if (movement.taxiNodes.empty())
-                    {
-                        return;
-                    }
-
-                    bot->ActivateTaxiPathTo(movement.taxiNodes, npcPtr, 0);
+                    if (Creature* npcPtr = ObjectAccessor::GetCreature(*bot, npcGuid))
+                        if (!movement.taxiNodes.empty())
+                            bot->ActivateTaxiPathTo(movement.taxiNodes, npcPtr, 0);
                 },
-                delay
-            );
-
-            this->botAI->SetNextCheckDelay(delay + 50);
-
+                delay);
+            botAI->SetNextCheckDelay(delay + 50);
             return true;
         }
 
         if (param == "?")
         {
-            this->botAI->TellMasterNoFacing("=== Taxi ===");
+            botAI->TellMasterNoFacing("=== Taxi ===");
 
-            uint32_t index = 1;
-
-            for (uint32_t node : nodes)
+            uint32 index = 1;
+            for (uint32 node : nodes)
             {
-                const TaxiPathEntry* const entry = sTaxiPathStore.LookupEntry(node);
-
-                if (entry == nullptr)
-                {
+                TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(node);
+                if (!entry)
                     continue;
-                }
 
-                const TaxiNodesEntry* const dest = sTaxiNodesStore.LookupEntry(entry->to);
-
-                if (dest == nullptr)
-                {
+                TaxiNodesEntry const* dest = sTaxiNodesStore.LookupEntry(entry->to);
+                if (!dest)
                     continue;
-                }
 
-                std::ostringstream out{};
-                out << index << ": " << dest->name[0];
-
-                this->botAI->TellMasterNoFacing(out.str());
-
-                ++index;
+                std::ostringstream out;
+                out << index++ << ": " << dest->name[0];
+                botAI->TellMasterNoFacing(out.str());
             }
 
             return true;
         }
 
-        const uint32_t selected = atoi(param.c_str());
-
-        if (selected != 0)
+        uint32 selected = atoi(param.c_str());
+        if (selected)
         {
-            const uint32_t path = nodes[selected - 1];
-            const TaxiPathEntry* const entry = sTaxiPathStore.LookupEntry(path);
-
-            if (entry == nullptr)
-            {
+            uint32 path = nodes[selected - 1];
+            TaxiPathEntry const* entry = sTaxiPathStore.LookupEntry(path);
+            if (!entry)
                 return false;
-            }
 
-            return this->bot->ActivateTaxiPathTo({entry->from, entry->to}, npc, 0);
+            return bot->ActivateTaxiPathTo({entry->from, entry->to}, npc, 0);
         }
 
-        if (!movement.taxiNodes.empty() && !this->bot->ActivateTaxiPathTo(movement.taxiNodes, npc, 0))
+        if (!movement.taxiNodes.empty() && !bot->ActivateTaxiPathTo(movement.taxiNodes, npc, 0))
         {
             movement.taxiNodes.clear();
             movement.Set(nullptr);
-            this->botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "taxi_cant_fly_with_you", "I can't fly with you", {}));
-
+            botAI->TellError("I can't fly with you");
             return false;
         }
 
         return true;
     }
 
-    this->botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-        "taxi_no_flightmaster_nearby", "Cannot find any flightmaster to talk", {}));
-
+    botAI->TellError("Cannot find any flightmaster to talk");
     return false;
 }

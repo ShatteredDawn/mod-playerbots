@@ -17,26 +17,17 @@ NextAction toNextAction(std::string const action)
     std::vector<std::string> tokens = split(action, '!');
 
     if (tokens[0].empty())
-    {
         throw std::invalid_argument("Invalid action");
-    }
 
-    const float weight = (tokens.size() == 2) ? atof(tokens[1].c_str()) : ACTION_NORMAL;
-    const std::string name = tokens[0];
+    if (tokens.size() == 2)
+        return NextAction(tokens[0], atof(tokens[1].c_str()));
 
-    const NextAction::Factory factory = ActionFactoryRegistry::GetFactoryByName(name);
+    if (tokens.size() == 1)
+        return NextAction(tokens[0], ACTION_NORMAL);
 
-    if (factory == nullptr)
-    {
-        LOG_ERROR("playerbots", "Invalid action {}", action.c_str());
+    LOG_ERROR("playerbots", "Invalid action {}", action.c_str());
 
-        throw std::invalid_argument("Invalid action");
-    }
-
-    return NextAction{
-        .weight = weight,
-        .factory = factory,
-    };
+    throw std::invalid_argument("Invalid action");
 }
 
 std::vector<NextAction> toNextActionArray(const std::string actions)
@@ -44,7 +35,7 @@ std::vector<NextAction> toNextActionArray(const std::string actions)
     const std::vector<std::string> tokens = split(actions, ',');
     std::vector<NextAction> res = {};
 
-    for (const std::string& token : tokens)
+    for (const std::string token : tokens)
     {
         res.push_back(toNextAction(token));
     }

@@ -6,8 +6,7 @@
 #include "GuildBankAction.h"
 
 #include "GuildMgr.h"
-#include "PlayerbotAI.h"
-#include "AiObjectContext.h"
+#include "Playerbots.h"
 
 bool GuildBankAction::Execute(Event event)
 {
@@ -53,7 +52,7 @@ bool GuildBankAction::Execute(std::string const text, GameObject* bank)
     return result;
 }
 
-bool GuildBankAction::MoveFromCharToBank(Item* item, GameObject*)
+bool GuildBankAction::MoveFromCharToBank(Item* item, GameObject* bank)
 {
     uint32 playerSlot = item->GetSlot();
     uint32 playerBag = item->GetBagSlot();

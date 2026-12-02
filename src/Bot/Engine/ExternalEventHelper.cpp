@@ -30,14 +30,11 @@ bool ExternalEventHelper::ParseChatCommand(std::string const command, Player* ow
             return true;
     }
 
-    if (!ChatHelper::parseableItem(command))
+    if (!ChatHelper::parseable(command))
         return false;
 
-    if (sPlayerbotAIConfig.enableAutoTradeOnItemMention)
-    {
-        HandleCommand("c", command, owner);
-        HandleCommand("t", command, owner);
-    }
+    HandleCommand("c", command, owner);
+    HandleCommand("t", command, owner);
 
     return true;
 }
@@ -61,11 +58,8 @@ void ExternalEventHelper::HandlePacket(std::map<uint16, std::string>& handlers, 
 bool ExternalEventHelper::HandleCommand(std::string const name, std::string const param, Player* owner)
 {
     Trigger* trigger = aiObjectContext->GetTrigger(name);
-
     if (!trigger)
-    {
         return false;
-    }
 
     trigger->ExternalEvent(param, owner);
 

@@ -5,30 +5,28 @@
 
 #include "NearestCorpsesValue.h"
 
-#include "GridNotifiers.h"
-// Required due to a poor implementation by Azerothcore
 #include "CellImpl.h"
+#include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "Playerbots.h"
 
 class AnyDeadUnitInObjectRangeCheck
 {
 public:
-    AnyDeadUnitInObjectRangeCheck(WorldObject const* obj) : i_obj(obj) {}
+    AnyDeadUnitInObjectRangeCheck(WorldObject const* obj, float range) : i_obj(obj), i_range(range) {}
     WorldObject const& GetFocusObject() const { return *i_obj; }
     bool operator()(Unit* u) { return !u->IsAlive(); }
 
 private:
     WorldObject const* i_obj;
+    float i_range;
 };
 
 void NearestCorpsesValue::FindUnits(std::list<Unit*>& targets)
 {
-    AnyDeadUnitInObjectRangeCheck u_check(bot);
+    AnyDeadUnitInObjectRangeCheck u_check(bot, range);
     Acore::UnitListSearcher<AnyDeadUnitInObjectRangeCheck> searcher(bot, targets, u_check);
     Cell::VisitObjects(bot, searcher, range);
 }
 
-bool NearestCorpsesValue::AcceptUnit(Unit*)
-{
-    return true;
-}
+bool NearestCorpsesValue::AcceptUnit(Unit* unit) { return true; }

@@ -4,10 +4,9 @@
  */
 
 #include "DpsPaladinStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "PaladinActions.h"
-#include "ReachTargetActions.h"
+
+#include "Playerbots.h"
+#include "Strategy.h"
 
 class DpsPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -20,6 +19,7 @@ public:
         creators["seal of vengeance"] = &seal_of_vengeance;
         creators["seal of command"] = &seal_of_command;
         creators["blessing of might"] = &blessing_of_might;
+        creators["crusader strike"] = &crusader_strike;
         creators["repentance"] = &repentance;
         creators["repentance on enemy healer"] = &repentance_on_enemy_healer;
         creators["repentance on snare target"] = &repentance_on_snare_target;
@@ -30,8 +30,9 @@ private:
     static ActionNode* seal_of_corruption([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of corruption",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfVengeanceAction>(1.0f) },
+            /*A*/ { NextAction("seal of vengeance") },
             /*C*/ {}
         );
     }
@@ -39,8 +40,9 @@ private:
     static ActionNode* seal_of_vengeance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of vengeance",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfCommandAction>(1.0f) },
+            /*A*/ { NextAction("seal of command") },
             /*C*/ {}
         );
     }
@@ -48,8 +50,9 @@ private:
     static ActionNode* seal_of_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of command",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfRighteousnessAction>(1.0f) },
+            /*A*/ { NextAction("seal of righteousness") },
             /*C*/ {}
         );
     }
@@ -57,8 +60,19 @@ private:
     static ActionNode* blessing_of_might([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "blessing of might",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastBlessingOfKingsAction>(1.0f) },
+            /*A*/ { NextAction("blessing of kings") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* crusader_strike([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "crusader strike",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -66,8 +80,9 @@ private:
     static ActionNode* repentance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "repentance",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastHammerOfJusticeAction>(1.0f) },
+            /*A*/ { NextAction("hammer of justice") },
             /*C*/ {}
         );
     }
@@ -75,8 +90,9 @@ private:
     static ActionNode* repentance_on_enemy_healer([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "repentance on enemy healer",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastHammerOfJusticeOnEnemyHealerAction>(1.0f) },
+            /*A*/ { NextAction("hammer of justice on enemy healer") },
             /*C*/ {}
         );
     }
@@ -84,8 +100,9 @@ private:
     static ActionNode* repentance_on_snare_target([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "repentance on snare target",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastHammerOfJusticeSnareAction>(1.0f) },
+            /*A*/ { NextAction("hammer of justice on snare target") },
             /*C*/ {}
         );
     }
@@ -93,8 +110,9 @@ private:
     static ActionNode* sanctity_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "sanctity aura",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastRetributionAuraAction>(1.0f) },
+            /*A*/ { NextAction("retribution aura") },
             /*C*/ {}
         );
     }
@@ -102,8 +120,9 @@ private:
     static ActionNode* retribution_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "retribution aura",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastDevotionAuraAction>(1.0f) },
+            /*A*/ { NextAction("devotion aura") },
             /*C*/ {}
         );
     }
@@ -111,8 +130,9 @@ private:
     static ActionNode* repentance_or_shield([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "repentance",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastDivineShieldAction>(1.0f) },
+            /*A*/ { NextAction("divine shield") },
             /*C*/ {}
         );
     }
@@ -126,12 +146,12 @@ DpsPaladinStrategy::DpsPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStrat
 std::vector<NextAction> DpsPaladinStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastHammerOfWrathAction>(ACTION_DEFAULT + 0.6f),
-        CreateNextAction<CastJudgementOfWisdomAction>(ACTION_DEFAULT + 0.5f),
-        CreateNextAction<CastCrusaderStrikeAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<CastDivineStormAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<CastConsecrationAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("hammer of wrath", ACTION_DEFAULT + 0.6f),
+        NextAction("judgement of wisdom", ACTION_DEFAULT + 0.5f),
+        NextAction("crusader strike", ACTION_DEFAULT + 0.4f),
+        NextAction("divine storm", ACTION_DEFAULT + 0.3f),
+        NextAction("consecration", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -143,7 +163,7 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "art of war",
             {
-                CreateNextAction<CastExorcismAction>(ACTION_DEFAULT + 0.2f)
+                NextAction("exorcism", ACTION_DEFAULT + 0.2f)
             }
         )
     );
@@ -151,7 +171,7 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "seal",
             {
-                CreateNextAction<CastSealOfCorruptionAction>(ACTION_HIGH)
+                NextAction("seal of corruption", ACTION_HIGH)
             }
         )
     );
@@ -159,7 +179,7 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastSealOfWisdomAction>(ACTION_HIGH + 5.0f)
+                NextAction("seal of wisdom", ACTION_HIGH + 5)
             }
         )
     );
@@ -168,7 +188,7 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "avenging wrath",
             {
-                CreateNextAction<CastAvengingWrathAction>(ACTION_HIGH + 2.0f)
+                NextAction("avenging wrath", ACTION_HIGH + 2)
             }
         )
     );
@@ -176,8 +196,8 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastDivineStormAction>(ACTION_HIGH + 4.0f),
-                CreateNextAction<CastConsecrationAction>(ACTION_HIGH + 3.0f)
+                NextAction("divine storm", ACTION_HIGH + 4),
+                NextAction("consecration", ACTION_HIGH + 3)
             }
         )
     );
@@ -185,7 +205,7 @@ void DpsPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<ReachMeleeAction>(ACTION_HIGH + 1.0f)
+                NextAction("reach melee", ACTION_HIGH + 1)
             }
         )
     );

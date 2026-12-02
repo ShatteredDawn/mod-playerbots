@@ -11,11 +11,8 @@
 #include "Value.h"
 
 class PlayerbotAI;
-class ThreatManager;
+class ThreatMgr;
 class Unit;
-enum class TargetValueExclusionType : uint8;
-
-GuidSet GatherStrategyTargetExclusions(PlayerbotAI* botAI, TargetValueExclusionType type);
 
 class FindTargetStrategy
 {
@@ -23,8 +20,7 @@ public:
     FindTargetStrategy(PlayerbotAI* botAI) : result(nullptr), botAI(botAI) {}
 
     Unit* GetResult();
-    virtual TargetValueExclusionType GetExclusionType();
-    virtual void CheckAttacker(Unit* attacker, ThreatManager* threatMgr) = 0;
+    virtual void CheckAttacker(Unit* attacker, ThreatMgr* threatMgr) = 0;
     void GetPlayerCount(Unit* creature, uint32* tankCount, uint32* dpsCount);
     bool IsHighPriority(Unit* attacker);
 
@@ -120,19 +116,10 @@ public:
     }
 };
 
-class PullStrategyTargetValue : public ManualSetValue<ObjectGuid>
-{
-public:
-    PullStrategyTargetValue(PlayerbotAI* botAI, std::string const name = "pull strategy target")
-        : ManualSetValue<ObjectGuid>(botAI, ObjectGuid::Empty, name)
-    {
-    }
-};
-
 class FindTargetValue : public UnitCalculatedValue, public Qualified
 {
 public:
-    FindTargetValue(PlayerbotAI* botAI) : UnitCalculatedValue(botAI, "find target", /*2 * 1000*/ 1) {}
+    FindTargetValue(PlayerbotAI* ai) : UnitCalculatedValue(ai, "find target", /*2 * 1000*/ 1) {}
 
 public:
     Unit* Calculate();
@@ -141,23 +128,16 @@ public:
 class FindBossTargetStrategy : public FindTargetStrategy
 {
 public:
-    FindBossTargetStrategy(PlayerbotAI* botAI) : FindTargetStrategy(botAI) {}
-    virtual void CheckAttacker(Unit* attacker, ThreatManager* threatManager);
+    FindBossTargetStrategy(PlayerbotAI* ai) : FindTargetStrategy(ai) {}
+    virtual void CheckAttacker(Unit* attacker, ThreatMgr* threatManager);
 };
 
 class BossTargetValue : public TargetValue, public Qualified
 {
 public:
-    BossTargetValue(PlayerbotAI* botAI) : TargetValue(botAI, "boss target", 2 * 1000) {}
+    BossTargetValue(PlayerbotAI* ai) : TargetValue(ai, "boss target", 2 * 1000) {}
 
 public:
     Unit* Calculate();
 };
-
-class FocusHealTargetValue : public ManualSetValue<std::list<ObjectGuid>>
-{
-public:
-    FocusHealTargetValue(PlayerbotAI* botAI) : ManualSetValue<std::list<ObjectGuid>>(botAI, {}, "focus heal targets") {}
-};
-
 #endif

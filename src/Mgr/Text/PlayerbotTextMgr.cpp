@@ -38,7 +38,7 @@ void PlayerbotTextMgr::LoadBotTexts()
             text[0] = fields[1].Get<std::string>();
             uint8 sayType = fields[2].Get<uint8>();
             uint8 replyType = fields[3].Get<uint8>();
-            for (uint8 i = 1; i < TOTAL_LOCALES; ++i)
+            for (uint8 i = 1; i < MAX_LOCALES; ++i)
             {
                 text[i] = fields[i + 3].Get<std::string>();
             }
@@ -103,7 +103,6 @@ std::string PlayerbotTextMgr::GetBotText(std::string name, std::map<std::string,
     return botText;
 }
 
-// @TODO: Refactor this to use structs instead of maps and improve the overall code.
 std::string PlayerbotTextMgr::GetBotTextOrDefault(std::string name, std::string defaultText,
     std::map<std::string, std::string> placeholders)
 {
@@ -193,9 +192,9 @@ bool PlayerbotTextMgr::GetBotText(std::string name, std::string& text, std::map<
 
 void PlayerbotTextMgr::AddLocalePriority(uint32 locale)
 {
-    if (locale >= TOTAL_LOCALES)
+    if (locale >= MAX_LOCALES)
     {
-        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds TOTAL_LOCALES ({})", locale, TOTAL_LOCALES - 1);
+        LOG_WARN("playerbots", "Ignoring locale {} for bot texts because it exceeds MAX_LOCALES ({})", locale, MAX_LOCALES - 1);
         return;
     }
 
@@ -213,7 +212,7 @@ uint32 PlayerbotTextMgr::GetLocalePriority()
     }
 
     uint32 topLocale = 0;
-    for (uint8 i = 0; i < TOTAL_LOCALES; ++i)
+    for (uint8 i = 0; i < MAX_LOCALES; ++i)
     {
         if (botTextLocalePriority[i] > botTextLocalePriority[topLocale])
             topLocale = i;
@@ -224,7 +223,7 @@ uint32 PlayerbotTextMgr::GetLocalePriority()
 
 void PlayerbotTextMgr::ResetLocalePriority()
 {
-    for (uint8 i = 0; i < TOTAL_LOCALES; ++i)
+    for (uint8 i = 0; i < MAX_LOCALES; ++i)
     {
         botTextLocalePriority[i] = 0;
     }

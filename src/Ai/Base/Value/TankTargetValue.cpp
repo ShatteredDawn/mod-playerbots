@@ -5,23 +5,21 @@
 
 #include "TankTargetValue.h"
 
-#include "AiObjectContext.h"
 #include "AttackersValue.h"
-#include "Group.h"
-#include "PlayerbotAI.h"
+#include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
-#include "Strategy.h"
 
 class FindTargetForTankStrategy : public FindNonCcTargetStrategy
 {
 public:
     FindTargetForTankStrategy(PlayerbotAI* botAI) : FindNonCcTargetStrategy(botAI), minThreat(0) {}
 
-    void CheckAttacker(Unit* creature, ThreatManager* threatMgr) override
+    void CheckAttacker(Unit* creature, ThreatMgr* threatMgr) override
     {
         if (!creature || !creature->IsAlive())
+        {
             return;
-
+        }
         Player* bot = botAI->GetBot();
         float threat = threatMgr->GetThreat(bot);
         if (!result)
@@ -30,10 +28,14 @@ public:
             result = creature;
         }
         // neglect if victim is main tank, or no victim (for untauntable target)
-        if (Unit* victim = threatMgr->GetCurrentVictim())
+        if (threatMgr->getCurrentVictim())
         {
-            if (victim->ToPlayer() && botAI->IsMainTank(victim->ToPlayer()))
+            // float max_threat = threatMgr->GetThreat(threatMgr->getCurrentVictim()->getTarget());
+            Unit* victim = threatMgr->getCurrentVictim()->getTarget();
+            if (victim && victim->ToPlayer() && botAI->IsMainTank(victim->ToPlayer()))
+            {
                 return;
+            }
         }
         if (minThreat >= threat)
         {
@@ -51,12 +53,7 @@ class FindTankTargetSmartStrategy : public FindTargetStrategy
 public:
     FindTankTargetSmartStrategy(PlayerbotAI* botAI) : FindTargetStrategy(botAI) {}
 
-    TargetValueExclusionType GetExclusionType() override
-    {
-        return TargetValueExclusionType::Tank;
-    }
-
-    void CheckAttacker(Unit* attacker, ThreatManager*) override
+    void CheckAttacker(Unit* attacker, ThreatMgr* threatMgr) override
     {
         if (Group* group = botAI->GetBot()->GetGroup())
         {
@@ -64,23 +61,24 @@ public:
             if (guid && attacker->GetGUID() == guid)
                 return;
         }
-
         if (!attacker->IsAlive())
+        {
             return;
-
+        }
         if (!result || IsBetter(attacker, result))
+        {
             result = attacker;
+        }
     }
     bool IsBetter(Unit* new_unit, Unit* old_unit)
     {
         Player* bot = botAI->GetBot();
-        // if group has multiple tanks, explicit main tank just focus on the current target
+        // if group has multiple tanks, main tank just focus on the current target
         Unit* currentTarget = botAI->GetAiObjectContext()->GetValue<Unit*>("current target")->Get();
-        if (currentTarget && botAI->IsExplicitMainTank(bot) && botAI->GetGroupTankNum(bot) > 1)
+        if (currentTarget && botAI->IsMainTank(bot) && botAI->GetGroupTankNum(bot) > 1)
         {
             if (old_unit == currentTarget)
                 return false;
-
             if (new_unit == currentTarget)
                 return true;
         }
@@ -90,49 +88,32 @@ public:
         float old_dis = bot->GetDistance(old_unit);
         // hasAggro? -> withinMelee? -> threat
         if (GetIntervalLevel(new_unit) != GetIntervalLevel(old_unit))
+        {
             return GetIntervalLevel(new_unit) > GetIntervalLevel(old_unit);
-
+        }
         int32_t interval = GetIntervalLevel(new_unit);
         if (interval == 2)
+        {
             return new_dis < old_dis;
-
+        }
         return new_threat < old_threat;
     }
     int32_t GetIntervalLevel(Unit* unit)
     {
         if (!botAI->HasAggro(unit))
+        {
             return 2;
-
+        }
         if (botAI->GetBot()->IsWithinMeleeRange(unit))
+        {
             return 1;
-
+        }
         return 0;
     }
 };
 
 Unit* TankTargetValue::Calculate()
 {
-    std::string const rti = botAI->GetAiObjectContext()->GetValue<std::string>("rti")->Get();
-    Unit* rtiTarget = RtiTargetValue::Calculate();
-    if (rtiTarget)
-    {
-        Unit* victim = rtiTarget->GetVictim();
-
-        if (victim && victim != bot)
-        {
-            if (Player* victimPlayer = victim->ToPlayer())
-            {
-                // rti target is attacking a non-tank player
-                if (!PlayerbotAI::IsTank(victimPlayer))
-                    return rtiTarget;
-                // rti target is attacking a tank player, check if the tank is a bot and has the same rti setting
-                PlayerbotAI* victimBotAI = GET_PLAYERBOT_AI(victimPlayer);
-                if (!victimBotAI || victimBotAI->GetAiObjectContext()->GetValue<std::string>("rti")->Get() != rti)
-                    return rtiTarget;
-            }
-        }
-    }
-
     // FindTargetForTankStrategy strategy(botAI);
     FindTankTargetSmartStrategy strategy(botAI);
     return FindTarget(&strategy);

@@ -8,6 +8,8 @@
 
 #include "Group.h"
 #include "GroupMgr.h"
+#include "GuildMgr.h"
+#include "Playerbots.h"
 #include "ObjectAccessor.h"
 #include "PlayerbotOperation.h"
 #include "Player.h"
@@ -74,28 +76,22 @@ public:
         if (group->AddMember(target))
         {
             LOG_DEBUG("playerbots", "GroupInviteOperation: Successfully added {} to group", target->GetName());
-
-            if (!PlayerbotAIConfig::instance().summonWhenGroup || target->GetDistance(bot) <= PlayerbotAIConfig::instance().sightDistance)
+            if (sPlayerbotAIConfig.summonWhenGroup && target->GetDistance(bot) > sPlayerbotAIConfig.sightDistance)
             {
-                return true;
+                PlayerbotAI* targetAI = sPlayerbotsMgr.GetPlayerbotAI(target);
+                if (targetAI)
+                {
+                    SummonAction summonAction(targetAI, "group summon");
+                    summonAction.Teleport(bot, target, true);
+                }
             }
-
-            PlayerbotAI* targetAI = PlayerbotsMgr::instance().GetPlayerbotAI(target);
-
-            if (targetAI == nullptr)
-            {
-                return true;
-            }
-
-            SummonAction summonAction(targetAI, "group summon");
-            summonAction.Teleport(bot, target, true);
-
             return true;
         }
-
-        LOG_ERROR("playerbots", "GroupInviteOperation: Failed to add {} to group", target->GetName());
-
-        return false;
+        else
+        {
+            LOG_ERROR("playerbots", "GroupInviteOperation: Failed to add {} to group", target->GetName());
+            return false;
+        }
     }
 
     ObjectGuid GetBotGuid() const override { return m_botGuid; }
@@ -246,7 +242,6 @@ public:
         }
 
         group->ChangeLeader(newLeader->GetGUID());
-        group->SendUpdate();
         LOG_DEBUG("playerbots", "GroupSetLeaderOperation: Changed leader to {}", newLeader->GetName());
         return true;
     }
@@ -495,35 +490,23 @@ public:
     bool Execute() override
     {
         // find and verify bot still exists
-        Player* bot = ObjectAccessor::FindConnectedPlayer(this->m_botGuid);
-
+        Player* bot = ObjectAccessor::FindConnectedPlayer(m_botGuid);
         if (!bot)
-        {
             return false;
-        }
 
-        if (this->m_masterAccountId)
+        PlayerbotHolder* holder = &RandomPlayerbotMgr::instance();
+        if (m_masterAccountId)
         {
-            WorldSession* masterSession = sWorldSessionMgr->FindSession(this->m_masterAccountId);
+            WorldSession* masterSession = sWorldSessionMgr->FindSession(m_masterAccountId);
             Player* masterPlayer = masterSession ? masterSession->GetPlayer() : nullptr;
-
-            if (masterPlayer != nullptr)
-            {
-                PlayerbotMgr* manager = PlayerbotsMgr::instance().GetPlayerbotMgr(masterPlayer);
-
-                if (manager == nullptr)
-                {
-                    return false;
-                }
-
-                manager->OnBotLogin(bot);
-
-                return true;
-            }
+            if (masterPlayer)
+                holder = PlayerbotsMgr::instance().GetPlayerbotMgr(masterPlayer);
         }
 
-        sRandomPlayerbotMgr.OnBotLogin(bot);
+        if (!holder)
+            return false;
 
+        holder->OnBotLogin(bot);
         return true;
     }
 

@@ -5,21 +5,15 @@
 
 #include "ResetInstancesAction.h"
 
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
-#include "InstancePackets.h"
-
-bool ResetInstancesAction::Execute(Event)
+bool ResetInstancesAction::Execute(Event event)
 {
-    WorldPacket packet{CMSG_RESET_INSTANCES, 0};
-    WorldPackets::Instance::ResetInstances resetInstance{std::move(packet)};
+    WorldPacket packet(CMSG_RESET_INSTANCES, 0);
+    bot->GetSession()->HandleResetInstancesOpcode(packet);
 
-    this->bot->GetSession()->HandleResetInstancesOpcode(resetInstance);
-
+    botAI->TellMaster("Resetting all instances");
     return true;
 }
 
-bool ResetInstancesAction::isUseful()
-{
-    return this->botAI->GetGroupLeader() == this->bot;
-};
+bool ResetInstancesAction::isUseful() { return botAI->GetGroupLeader() == bot; };

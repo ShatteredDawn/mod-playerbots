@@ -6,8 +6,6 @@
 #ifndef _PLAYERBOT_QUESTSTRATEGIES_H
 #define _PLAYERBOT_QUESTSTRATEGIES_H
 
-#include "AcceptQuestAction.h"
-#include "CreateAction.h"
 #include "PassTroughStrategy.h"
 
 class PlayerbotAI;
@@ -15,15 +13,7 @@ class PlayerbotAI;
 class QuestStrategy : public PassTroughStrategy
 {
 public:
-    QuestStrategy(PlayerbotAI* botAI) : PassTroughStrategy(botAI)
-    {
-        this->supported.push_back(
-            {
-                .name = "accept quest",
-                .factory = &CreateAction<AcceptQuestAction>
-            }
-        );
-    };
+    QuestStrategy(PlayerbotAI* botAI);
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };

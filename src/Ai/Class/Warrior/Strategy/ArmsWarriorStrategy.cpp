@@ -4,10 +4,8 @@
  */
 
 #include "ArmsWarriorStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "ReachTargetActions.h"
-#include "WarriorActions.h"
+
+#include "Playerbots.h"
 
 class ArmsWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -19,50 +17,88 @@ public:
         creators["piercing howl"] = &piercing_howl;
         creators["mocking blow"] = &mocking_blow;
         creators["heroic strike"] = &heroic_strike;
+        creators["enraged regeneration"] = &enraged_regeneration;
+        creators["retaliation"] = &retaliation;
+        creators["shattering throw"] = &shattering_throw;
     }
 
 private:
-    static ActionNode* charge(PlayerbotAI*)
+    static ActionNode* charge(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "charge",
             /*P*/ {},
-            /*A*/ { CreateNextAction<ReachMeleeAction>(1.0f) },
+            /*A*/ { NextAction("reach melee") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* death_wish(PlayerbotAI*)
+    static ActionNode* death_wish(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "death wish",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastBloodrageAction>(1.0f) },
+            /*A*/ { NextAction("bloodrage") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* piercing_howl(PlayerbotAI*)
+    static ActionNode* piercing_howl(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "piercing howl",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastMockingBlowAction>(1.0f) },
+            /*A*/ { NextAction("mocking blow") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* mocking_blow(PlayerbotAI*)
+    static ActionNode* mocking_blow(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "mocking blow",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastHamstringAction>(1.0f) },
+            /*A*/ { NextAction("hamstring") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* heroic_strike(PlayerbotAI*)
+    static ActionNode* heroic_strike(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "heroic strike",
             /*P*/ {},
-            /*A*/ { CreateNextAction<MeleeAction>(1.0f) },
+            /*A*/ { NextAction("melee") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* enraged_regeneration(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "enraged regeneration",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* retaliation(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "retaliation",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* shattering_throw(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "shattering throw",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -76,10 +112,9 @@ ArmsWarriorStrategy::ArmsWarriorStrategy(PlayerbotAI* botAI) : GenericWarriorStr
 std::vector<NextAction> ArmsWarriorStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastBladestormAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastMortalStrikeAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<CastSunderArmorAction>(ACTION_DEFAULT + 0.05f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("bladestorm", ACTION_DEFAULT + 0.2f),
+        NextAction("mortal strike", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -90,7 +125,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<CastChargeAction>(ACTION_MOVE + 10.0f)
+                NextAction("charge", ACTION_MOVE + 10)
             }
         )
     );
@@ -99,7 +134,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "battle stance",
             {
-                CreateNextAction<CastBattleStanceAction>(ACTION_HIGH + 10)
+                NextAction("battle stance", ACTION_HIGH + 10)
             }
         )
     );
@@ -108,7 +143,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "battle shout",
             {
-                CreateNextAction<CastBattleShoutAction>(ACTION_HIGH + 9.0f)
+                NextAction("battle shout", ACTION_HIGH + 9)
             }
         )
     );
@@ -117,7 +152,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "rend",
             {
-                CreateNextAction<CastRendAction>(ACTION_HIGH + 8.0f)
+                NextAction("rend", ACTION_HIGH + 8)
             }
         )
     );
@@ -126,7 +161,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "rend on attacker",
             {
-                CreateNextAction<CastRendOnAttackerAction>(ACTION_HIGH + 8.0f)
+                NextAction("rend on attacker", ACTION_HIGH + 8)
             }
         )
     );
@@ -135,7 +170,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "mortal strike",
             {
-                CreateNextAction<CastMortalStrikeAction>(ACTION_HIGH + 3.0f)
+                NextAction("mortal strike", ACTION_HIGH + 3)
             }
         )
     );
@@ -144,7 +179,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "target critical health",
             {
-                CreateNextAction<CastExecuteAction>(ACTION_HIGH + 5.0f)
+                NextAction("execute", ACTION_HIGH + 5)
             }
         )
     );
@@ -153,7 +188,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sudden death",
             {
-                CreateNextAction<CastExecuteAction>(ACTION_HIGH + 5.0f)
+                NextAction("execute", ACTION_HIGH + 5)
             }
         )
     );
@@ -162,7 +197,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hamstring",
             {
-                CreateNextAction<CastPiercingHowlAction>(ACTION_HIGH)
+                NextAction("piercing howl", ACTION_HIGH)
             }
         )
     );
@@ -171,7 +206,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "overpower",
             {
-                CreateNextAction<CastOverpowerAction>(ACTION_HIGH + 4.0f)
+                NextAction("overpower", ACTION_HIGH + 4)
             }
         )
     );
@@ -180,7 +215,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "taste for blood",
             {
-                CreateNextAction<CastOverpowerAction>(ACTION_HIGH + 4.0f)
+                NextAction("overpower", ACTION_HIGH + 4)
             }
         )
     );
@@ -189,7 +224,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "victory rush",
             {
-                CreateNextAction<CastVictoryRushAction>(ACTION_INTERRUPT)
+                NextAction("victory rush", ACTION_INTERRUPT)
             }
         )
     );
@@ -198,8 +233,8 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high rage available",
             {
-                CreateNextAction<CastHeroicStrikeAction>(ACTION_HIGH),
-                CreateNextAction<CastSlamAction>(ACTION_HIGH + 1.0f)
+                NextAction("heroic strike", ACTION_HIGH),
+                NextAction("slam", ACTION_HIGH + 1)
             }
         )
     );
@@ -207,7 +242,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "bloodrage",
             {
-                CreateNextAction<CastBloodrageAction>(ACTION_HIGH + 2.0f)
+                NextAction("bloodrage", ACTION_HIGH + 2)
             }
         )
     );
@@ -216,7 +251,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "death wish",
             {
-                CreateNextAction<CastDeathWishAction>(ACTION_HIGH + 2.0f)
+                NextAction("death wish", ACTION_HIGH + 2)
             }
         )
     );
@@ -225,7 +260,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastIntimidatingShoutAction>(ACTION_EMERGENCY)
+                NextAction("intimidating shout", ACTION_EMERGENCY)
             }
         )
     );
@@ -234,7 +269,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium health",
             {
-                CreateNextAction<CastEnragedRegenerationAction>(ACTION_EMERGENCY)
+                NextAction("enraged regeneration", ACTION_EMERGENCY)
             }
         )
     );
@@ -243,7 +278,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "almost full health",
             {
-                CreateNextAction<CastRetaliationAction>(ACTION_EMERGENCY + 1.0f)
+                NextAction("retaliation", ACTION_EMERGENCY + 1)
             }
         )
     );
@@ -252,7 +287,7 @@ void ArmsWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shattering throw trigger",
             {
-                CreateNextAction<CastShatteringThrowAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("shattering throw", ACTION_INTERRUPT + 1)
             }
         )
     );

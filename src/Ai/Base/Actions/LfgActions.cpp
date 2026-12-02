@@ -8,22 +8,19 @@
 #include "AiFactory.h"
 #include "ItemVisitors.h"
 #include "LFGMgr.h"
+#include "LFGPackets.h"
 #include "Opcodes.h"
 #include "Playerbots.h"
 #include "World.h"
 #include "WorldPacket.h"
-#include "RandomPlayerbotMgr.h"
 
 using namespace lfg;
 
-bool LfgJoinAction::Execute(Event)
-{
-    return JoinLFG();
-}
+bool LfgJoinAction::Execute(Event event) { return JoinLFG(); }
 
-uint8_t LfgJoinAction::GetRoles() const
+uint32 LfgJoinAction::GetRoles()
 {
-    if (!RandomPlayerbotMgr::instance().IsRandomBot(bot))
+    if (!sRandomPlayerbotMgr.IsRandomBot(bot))
     {
         if (botAI->IsTank(bot))
             return PLAYER_ROLE_TANK;
@@ -33,7 +30,7 @@ uint8_t LfgJoinAction::GetRoles() const
             return PLAYER_ROLE_DAMAGE;
     }
 
-    const uint8_t spec = AiFactory::GetPlayerSpecTab(bot);
+    uint8 spec = AiFactory::GetPlayerSpecTab(bot);
     switch (bot->getClass())
     {
         case CLASS_DRUID:
@@ -104,7 +101,7 @@ bool LfgJoinAction::JoinLFG()
     LfgDungeonSet list;
     std::vector<uint32> selected;
 
-    std::vector<uint32> dungeons = RandomPlayerbotMgr::instance().LfgDungeons[bot->GetTeamId()];
+    std::vector<uint32> dungeons = sRandomPlayerbotMgr.LfgDungeons[bot->GetTeamId()];
     if (!dungeons.size())
         return false;
 
@@ -118,16 +115,9 @@ bool LfgJoinAction::JoinLFG()
         auto const& botLevel = bot->GetLevel();
 
         /*LFG_TYPE_RANDOM on classic is 15-58 so bot over level 25 will never queue*/
-        if (
-            (
-                dungeon->MinLevel != 0
-                && (botLevel < dungeon->MinLevel || botLevel > dungeon->MaxLevel)
-            )
-            || (botLevel > dungeon->MinLevel + 10 && dungeon->TypeID == LFG_TYPE_DUNGEON)
-        )
-        {
+        if (dungeon->MinLevel && (botLevel < dungeon->MinLevel || botLevel > dungeon->MaxLevel) ||
+            (botLevel > dungeon->MinLevel + 10 && dungeon->TypeID == LFG_TYPE_DUNGEON))
             continue;
-        }
 
         selected.push_back(dungeon->ID);
         list.insert(dungeon->ID);
@@ -180,31 +170,28 @@ bool LfgJoinAction::JoinLFG()
     return true;
 }
 
-bool LfgRoleCheckAction::Execute(Event)
+bool LfgRoleCheckAction::Execute(Event event)
 {
-    const Group* const group = bot->GetGroup();
-
-    if (group == nullptr)
+    if (Group* group = bot->GetGroup())
     {
-        return false;
+        uint32 currentRoles = sLFGMgr->GetRoles(bot->GetGUID());
+        uint32 newRoles = GetRoles();
+        // if (currentRoles == newRoles)
+        //     return false;
+
+        WorldPacket* packet = new WorldPacket(CMSG_LFG_SET_ROLES);
+        *packet << (uint8)newRoles;
+        bot->GetSession()->QueuePacket(packet);
+        // sLFGMgr->SetRoles(bot->GetGUID(), newRoles);
+        // sLFGMgr->UpdateRoleCheck(group->GetGUID(), bot->GetGUID(), newRoles);
+
+        LOG_INFO("playerbots", "Bot {} {}:{} <{}>: LFG roles checked", bot->GetGUID().ToString().c_str(),
+                 bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(), bot->GetName().c_str());
+
+        return true;
     }
 
-    const uint8_t newRoles = this->GetRoles();
-
-    WorldPacket* const packet = new WorldPacket(CMSG_LFG_SET_ROLES);
-    *packet << newRoles;
-    bot->GetSession()->QueuePacket(packet);
-
-    LOG_INFO(
-        "playerbots",
-        "Bot {} {}:{} <{}>: LFG roles checked",
-        bot->GetGUID().ToString().c_str(),
-        bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H",
-        bot->GetLevel(),
-        bot->GetName().c_str()
-    );
-
-    return true;
+    return false;
 }
 
 bool LfgAcceptAction::Execute(Event event)
@@ -229,9 +216,9 @@ bool LfgAcceptAction::Execute(Event event)
         *packet << id << true;
         bot->GetSession()->QueuePacket(packet);
 
-        if (RandomPlayerbotMgr::instance().IsRandomBot(bot) && !bot->GetGroup())
+        if (sRandomPlayerbotMgr.IsRandomBot(bot) && !bot->GetGroup())
         {
-            RandomPlayerbotMgr::instance().Refresh(bot);
+            sRandomPlayerbotMgr.Refresh(bot);
             botAI->ResetStrategies();
         }
 
@@ -264,9 +251,9 @@ bool LfgAcceptAction::Execute(Event event)
             *packet << id << true;
             bot->GetSession()->QueuePacket(packet);
 
-            if (RandomPlayerbotMgr::instance().IsRandomBot(bot) && !bot->GetGroup())
+            if (sRandomPlayerbotMgr.IsRandomBot(bot) && !bot->GetGroup())
             {
-                RandomPlayerbotMgr::instance().Refresh(bot);
+                sRandomPlayerbotMgr.Refresh(bot);
                 botAI->ResetStrategies();
             }
 
@@ -278,7 +265,7 @@ bool LfgAcceptAction::Execute(Event event)
     return false;
 }
 
-bool LfgLeaveAction::Execute(Event)
+bool LfgLeaveAction::Execute(Event event)
 {
     // Don't leave if lfg strategy enabled
     // if (botAI->HasStrategy("lfg", BOT_STATE_NON_COMBAT))
@@ -350,7 +337,7 @@ bool LfgJoinAction::isUseful()
     if (bot->isDead())
         return false;
 
-    if (!RandomPlayerbotMgr::instance().IsRandomBot(bot))
+    if (!sRandomPlayerbotMgr.IsRandomBot(bot))
         return false;
 
     Map* map = bot->GetMap();

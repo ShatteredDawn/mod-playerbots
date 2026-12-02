@@ -6,9 +6,6 @@
 #include "StayStrategy.h"
 
 #include "Playerbots.h"
-#include "CreateNextAction.h"
-#include "PositionAction.h"
-#include "StayActions.h"
 
 void StayStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
@@ -16,7 +13,7 @@ void StayStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "return to stay position",
             {
-                CreateNextAction<ReturnToStayPositionAction>(ACTION_MOVE)
+                NextAction("return to stay position", ACTION_MOVE)
             }
         )
     );
@@ -25,7 +22,7 @@ void StayStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 std::vector<NextAction> StayStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<StayAction>(1.0f)
+        NextAction("stay", 1.0f)
     };
 }
 
@@ -35,7 +32,7 @@ void SitStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sit",
             {
-                CreateNextAction<SitAction>(1.5f)
+                NextAction("sit", 1.5f)
             }
         )
     );

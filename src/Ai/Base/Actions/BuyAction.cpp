@@ -6,8 +6,6 @@
 #include "BuyAction.h"
 
 #include "BudgetValues.h"
-#include "CreateNextAction.h"
-#include "EquipAction.h"
 #include "Event.h"
 #include "ItemCountValue.h"
 #include "ItemUsageValue.h"
@@ -177,7 +175,7 @@ bool BuyAction::Execute(Event event)
 
                     if (needMoneyFor == NeedMoneyFor::gear)
                     {
-                        botAI->DoSpecificAction(CreateNextAction<EquipUpgradesPacketAction>(1.0f).factory);
+                        botAI->DoSpecificAction("equip upgrades");
                     }
                 }
             }
@@ -208,14 +206,20 @@ bool BuyAction::Execute(Event event)
                 if (usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_EQUIP ||
                     usage == ITEM_USAGE_BAD_EQUIP || usage == ITEM_USAGE_BROKEN_EQUIP)
                 {
-                    botAI->DoSpecificAction(CreateNextAction<EquipUpgradesPacketAction>(1.0f).factory);
+                    botAI->DoSpecificAction("equip upgrades");
                     break;
                 }
             }
         }
     }
 
-    return vendored;
+    if (!vendored)
+    {
+        botAI->TellError("There are no vendors nearby");
+        return false;
+    }
+
+    return true;
 }
 
 bool BuyAction::BuyItem(VendorItemData const* tItems, ObjectGuid vendorguid, ItemTemplate const* proto)

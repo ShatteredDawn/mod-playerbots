@@ -4,20 +4,50 @@
  */
 
 #include "ElementalShamanStrategy.h"
-#include "CreateNextAction.h"
-#include "ShamanActions.h"
 
+#include "Playerbots.h"
+
+// ===== Action Node Factory =====
+class ElementalShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    ElementalShamanStrategyActionNodeFactory()
+    {
+        creators["flame shock"] = &flame_shock;
+        creators["earth shock"] = &earth_shock;
+        creators["lava burst"] = &lava_burst;
+        creators["lightning bolt"] = &lightning_bolt;
+        creators["call of the elements"] = &call_of_the_elements;
+        creators["elemental mastery"] = &elemental_mastery;
+        creators["stoneclaw totem"] = &stoneclaw_totem;
+        creators["water shield"] = &water_shield;
+        creators["thunderstorm"] = &thunderstorm;
+    }
+
+private:
+    static ActionNode* flame_shock(PlayerbotAI*) { return new ActionNode("flame shock", {}, {}, {}); }
+    static ActionNode* earth_shock(PlayerbotAI*) { return new ActionNode("earth shock", {}, {}, {}); }
+    static ActionNode* lava_burst(PlayerbotAI*) { return new ActionNode("lava burst", {}, {}, {}); }
+    static ActionNode* lightning_bolt(PlayerbotAI*) { return new ActionNode("lightning bolt", {}, {}, {}); }
+    static ActionNode* call_of_the_elements(PlayerbotAI*) { return new ActionNode("call of the elements", {}, {}, {}); }
+    static ActionNode* elemental_mastery(PlayerbotAI*) { return new ActionNode("elemental mastery", {}, {}, {}); }
+    static ActionNode* stoneclaw_totem(PlayerbotAI*) { return new ActionNode("stoneclaw totem", {}, {}, {}); }
+    static ActionNode* water_shield(PlayerbotAI*) { return new ActionNode("water shield", {}, {}, {}); }
+    static ActionNode* thunderstorm(PlayerbotAI*) { return new ActionNode("thunderstorm", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 ElementalShamanStrategy::ElementalShamanStrategy(PlayerbotAI* botAI) : GenericShamanStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new ElementalShamanStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> ElementalShamanStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastLavaBurstAction>(5.2f),
-        CreateNextAction<CastLightningBoltAction>(5.0f)
+        NextAction("lava burst", 5.2f),
+        NextAction("lightning bolt", 5.0f)
     };
 }
 
@@ -31,7 +61,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "call of the elements",
             {
-                CreateNextAction<CastCallOfTheElementsAction>(60.0f)
+                NextAction("call of the elements", 60.0f)
             }
         )
     );
@@ -39,7 +69,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low health",
             {
-                CreateNextAction<CastStoneclawTotemAction>(40.0f)
+                NextAction("stoneclaw totem", 40.0f)
             }
         )
     );
@@ -49,7 +79,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "elemental mastery",
             {
-                CreateNextAction<CastElementalMasteryAction>(29.0f)
+                NextAction("elemental mastery", 29.0f)
             }
         )
     );
@@ -59,7 +89,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "earth shock execute",
             {
-                CreateNextAction<CastEarthShockAction>(5.5f)
+                NextAction("earth shock", 5.5f)
             }
         )
     );
@@ -67,7 +97,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "flame shock",
             {
-                CreateNextAction<CastFlameShockAction>(5.3f)
+                NextAction("flame shock", 5.3f)
             }
         )
     );
@@ -77,7 +107,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "water shield",
             {
-                CreateNextAction<CastWaterShieldAction>(19.5f)
+                NextAction("water shield", 19.5f)
             }
         )
     );
@@ -85,7 +115,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high mana",
             {
-                CreateNextAction<CastThunderstormAction>(19.0f)
+                NextAction("thunderstorm", 19.0f)
             }
         )
     );
@@ -95,7 +125,7 @@ void ElementalShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy is close",
             {
-                CreateNextAction<CastThunderstormAction>(19.0f)
+                NextAction("thunderstorm", 19.0f)
             }
         )
     );

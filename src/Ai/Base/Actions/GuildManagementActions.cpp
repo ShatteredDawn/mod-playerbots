@@ -5,7 +5,6 @@
 
 #include "GuildManagementActions.h"
 
-#include "CreateNextAction.h"
 #include "GuildMgr.h"
 #include "GuildPackets.h"
 #include "Playerbots.h"
@@ -129,7 +128,7 @@ bool GuildRemoveAction::PlayerIsValid(Player* member)
     return member->GetGuildId() == bot->GetGuildId() && GetRankId(bot) < GetRankId(member);
 };
 
-bool GuildManageNearbyAction::Execute(Event)
+bool GuildManageNearbyAction::Execute(Event event)
 {
     uint32 found = 0;
 
@@ -150,13 +149,14 @@ bool GuildManageNearbyAction::Execute(Event)
         // Promote or demote nearby members based on chance.
         if (player->GetGuildId() && player->GetGuildId() == bot->GetGuildId())
         {
+            Guild::Member* member = guild->GetMember(player->GetGUID());
             uint32 dCount = AI_VALUE(uint32, "death count");
 
             if (!urand(0, 30) && dCount < 2 && guild->GetRankRights(botMember->GetRankId()) & GR_RIGHT_PROMOTE)
             {
                 BroadcastHelper::BroadcastGuildMemberPromotion(botAI, bot, player);
 
-                botAI->DoSpecificAction(CreateNextAction<GuildPromoteAction>(1.0f).factory, Event("guild management", guid), true);
+                botAI->DoSpecificAction("guild promote", Event("guild management", guid), true);
                 continue;
             }
 
@@ -164,7 +164,7 @@ bool GuildManageNearbyAction::Execute(Event)
             {
                 BroadcastHelper::BroadcastGuildMemberDemotion(botAI, bot, player);
 
-                botAI->DoSpecificAction(CreateNextAction<GuildDemoteAction>(1.0f).factory, Event("guild management", guid), true);
+                botAI->DoSpecificAction("guild demote", Event("guild management", guid), true);
                 continue;
             }
 
@@ -272,7 +272,7 @@ bool GuildManageNearbyAction::Execute(Event)
                     bot->Say(line, (bot->GetTeamId() == TEAM_ALLIANCE ? LANG_COMMON : LANG_ORCISH));*/
         }
 
-        if (botAI->DoSpecificAction(CreateNextAction<GuildInviteAction>(1.0f).factory, Event("guild management", guid), true))
+        if (botAI->DoSpecificAction("guild invite", Event("guild management", guid), true))
         {
             if (sPlayerbotAIConfig.inviteChat)
                 return true;

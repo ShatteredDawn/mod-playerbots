@@ -6,7 +6,7 @@
 #include "RemoveAuraAction.h"
 
 #include "Event.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
 RemoveAuraAction::RemoveAuraAction(PlayerbotAI* botAI) : Action(botAI, "ra") {}
 

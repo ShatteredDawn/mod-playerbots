@@ -6,35 +6,44 @@
 #ifndef _PLAYERBOT_HUNTERBUFFSTRATEGIES_H
 #define _PLAYERBOT_HUNTERBUFFSTRATEGIES_H
 
-#include "Strategy.h"
+#include "NonCombatStrategy.h"
 
 class PlayerbotAI;
 
-class HunterBuffSpeedStrategy : public Strategy
+class HunterBuffSpeedStrategy : public NonCombatStrategy
 {
 public:
-    HunterBuffSpeedStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+    HunterBuffSpeedStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
-    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "bspeed"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-class HunterBuffDpsStrategy : public Strategy
+class HunterBuffManaStrategy : public NonCombatStrategy
+{
+public:
+    HunterBuffManaStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
+
+    std::string const getName() override { return "bmana"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+};
+
+class HunterBuffDpsStrategy : public NonCombatStrategy
 {
 public:
     HunterBuffDpsStrategy(PlayerbotAI* botAI);
 
-    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "bdps"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
-class HunterNatureResistanceStrategy : public Strategy
+class HunterNatureResistanceStrategy : public NonCombatStrategy
 {
 public:
-    HunterNatureResistanceStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+    HunterNatureResistanceStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI) {}
 
-    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "rnature"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
 };
 
 #endif

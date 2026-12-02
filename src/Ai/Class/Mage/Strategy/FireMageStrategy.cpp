@@ -4,23 +4,48 @@
  */
 
 #include "FireMageStrategy.h"
-#include "CreateNextAction.h"
-#include "MageActions.h"
-#include "ReachTargetActions.h"
+#include "Playerbots.h"
+#include "Strategy.h"
 
+// ===== Action Node Factory =====
+class FireMageStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    FireMageStrategyActionNodeFactory()
+    {
+        creators["fireball"] = &fireball;
+        creators["frostbolt"] = &frostbolt;
+        creators["fire blast"] = &fire_blast;
+        creators["pyroblast"] = &pyroblast;
+        creators["scorch"] = &scorch;
+        creators["living bomb"] = &living_bomb;
+        creators["combustion"] = &combustion;
+    }
+
+private:
+    static ActionNode* fireball(PlayerbotAI*) { return new ActionNode("fireball", {}, {}, {}); }
+    static ActionNode* frostbolt(PlayerbotAI*) { return new ActionNode("frostbolt", {}, {}, {}); }
+    static ActionNode* fire_blast(PlayerbotAI*) { return new ActionNode("fire blast", {}, {}, {}); }
+    static ActionNode* pyroblast(PlayerbotAI*) { return new ActionNode("pyroblast", {}, {}, {}); }
+    static ActionNode* scorch(PlayerbotAI*) { return new ActionNode("scorch", {}, {}, {}); }
+    static ActionNode* living_bomb(PlayerbotAI*) { return new ActionNode("living bomb", {}, {}, {}); }
+    static ActionNode* combustion(PlayerbotAI*) { return new ActionNode("combustion", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 FireMageStrategy::FireMageStrategy(PlayerbotAI* botAI) : GenericMageStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new FireMageStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> FireMageStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastFireballAction>(5.3f),
-        CreateNextAction<CastFrostboltAction>(5.2f),   // fire immune target
-        CreateNextAction<CastFireBlastAction>(5.1f),  // cast during movement
-        CreateNextAction<CastShootAction>(5.0f)
+        NextAction("fireball", 5.3f),
+        NextAction("frostbolt", 5.2f),   // fire immune target
+        NextAction("fire blast", 5.1f),  // cast during movement
+        NextAction("shoot", 5.0f)
     };
 }
 
@@ -34,7 +59,7 @@ void FireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "improved scorch",
             {
-                CreateNextAction<CastScorchAction>(19.0f)
+                NextAction("scorch", 19.0f)
             }
         )
     );
@@ -42,7 +67,7 @@ void FireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "living bomb",
             {
-                CreateNextAction<CastLivingBombAction>(18.5f)
+                NextAction("living bomb", 18.5f)
             }
         )
     );
@@ -52,7 +77,7 @@ void FireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hot streak",
             {
-                CreateNextAction<CastPyroblastAction>(25.0f)
+                NextAction("pyroblast", 25.0f)
             }
         )
     );
@@ -70,7 +95,7 @@ void FirestarterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "blast wave off cd and medium aoe",
             {
-                CreateNextAction<ReachMeleeAction>(25.5f)
+                NextAction("reach melee", 25.5f)
             }
         )
     );

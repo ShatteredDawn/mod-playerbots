@@ -5,9 +5,8 @@
 
 #include "Action.h"
 
-#include "AiObjectContext.h"
+#include "Playerbots.h"
 #include "Timer.h"
-#include "ActionBasket.h"
 
 Value<Unit*>* Action::GetTargetValue() { return context->GetValue<Unit*>(GetTargetName()); }
 

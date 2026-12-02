@@ -4,9 +4,8 @@
  */
 
 #include "FuryWarriorStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "WarriorActions.h"
+
+#include "Playerbots.h"
 
 class FuryWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -17,41 +16,56 @@ public:
         creators["intercept"] = &intercept;
         creators["piercing howl"] = &piercing_howl;
         creators["pummel"] = &pummel;
+        creators["enraged regeneration"] = &enraged_regeneration;
     }
 
 private:
-    static ActionNode* charge(PlayerbotAI*)
+    static ActionNode* charge(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "charge",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastInterceptAction>(1.0f) },
+            /*A*/ { NextAction("intercept" )},
             /*C*/ {}
         );
     }
 
-    static ActionNode* intercept(PlayerbotAI*)
+    static ActionNode* intercept(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "intercept",
             /*P*/ {},
-            /*A*/ { CreateNextAction<ReachMeleeAction>(1.0f) },
+            /*A*/ { NextAction("reach melee" )},
             /*C*/ {}
         );
     }
 
-    static ActionNode* piercing_howl(PlayerbotAI*)
+    static ActionNode* piercing_howl(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "piercing howl",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastHamstringAction>(1.0f) },
+            /*A*/ { NextAction("hamstring" )},
             /*C*/ {}
         );
     }
 
-    static ActionNode* pummel(PlayerbotAI*)
+    static ActionNode* pummel(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "pummel",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastInterceptAction>(1.0f) },
+            /*A*/ { NextAction("intercept" )},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* enraged_regeneration(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "enraged regeneration",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -65,11 +79,11 @@ FuryWarriorStrategy::FuryWarriorStrategy(PlayerbotAI* botAI) : GenericWarriorStr
 std::vector<NextAction> FuryWarriorStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastBloodthirstAction>(ACTION_DEFAULT + 0.5f),
-        CreateNextAction<CastWhirlwindAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<CastSunderArmorAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<CastExecuteAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("bloodthirst", ACTION_DEFAULT + 0.5f),
+        NextAction("whirlwind", ACTION_DEFAULT + 0.4f),
+        NextAction("sunder armor", ACTION_DEFAULT + 0.3f),
+        NextAction("execute", ACTION_DEFAULT + 0.2f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -81,14 +95,14 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<CastChargeAction>(ACTION_MOVE + 9.0f)
+                NextAction("charge", ACTION_MOVE + 9)
             }
         )
     );
     triggers.push_back(
         new TriggerNode(
             "berserker stance", {
-                CreateNextAction<CastBerserkerStanceAction>(ACTION_HIGH + 9)
+                NextAction("berserker stance", ACTION_HIGH + 9)
             }
         )
     );
@@ -96,7 +110,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "battle shout",
             {
-                CreateNextAction<CastBattleShoutAction>(ACTION_HIGH + 8.0f)
+                NextAction("battle shout", ACTION_HIGH + 8)
             }
         )
     );
@@ -104,7 +118,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "pummel on enemy healer",
             {
-                CreateNextAction<CastPummelOnEnemyHealerAction>(ACTION_INTERRUPT)
+                NextAction("pummel on enemy healer", ACTION_INTERRUPT)
             }
         )
     );
@@ -112,7 +126,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "pummel",
             {
-                CreateNextAction<CastPummelAction>(ACTION_INTERRUPT)
+                NextAction("pummel", ACTION_INTERRUPT)
             }
         )
     );
@@ -120,7 +134,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "victory rush",
             {
-                CreateNextAction<CastVictoryRushAction>(ACTION_INTERRUPT)
+                NextAction("victory rush", ACTION_INTERRUPT)
             }
         )
     );
@@ -128,7 +142,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "bloodthirst",
             {
-                CreateNextAction<CastBloodthirstAction>(ACTION_HIGH + 7.0f)
+                NextAction("bloodthirst", ACTION_HIGH + 7)
             }
         )
     );
@@ -136,7 +150,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "whirlwind",
             {
-                CreateNextAction<CastWhirlwindAction>(ACTION_HIGH + 6.0f)
+                NextAction("whirlwind", ACTION_HIGH + 6)
             }
         )
     );
@@ -144,7 +158,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "instant slam",
             {
-                CreateNextAction<CastSlamAction>(ACTION_HIGH + 5.0f)
+                NextAction("slam", ACTION_HIGH + 5)
             }
         )
     );
@@ -152,7 +166,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "bloodrage",
             {
-                CreateNextAction<CastBloodrageAction>(ACTION_HIGH + 2.0f)
+                NextAction("bloodrage", ACTION_HIGH + 2)
             }
         )
     );
@@ -160,7 +174,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium rage available",
             {
-                CreateNextAction<CastHeroicStrikeAction>(ACTION_DEFAULT + 0.1f)
+                NextAction("heroic strike", ACTION_DEFAULT + 0.1f)
             }
         )
     );
@@ -169,7 +183,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "death wish",
             {
-                CreateNextAction<CastDeathWishAction>(ACTION_HIGH)
+                NextAction("death wish", ACTION_HIGH)
             }
         )
     );
@@ -177,7 +191,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "recklessness",
             {
-                CreateNextAction<CastRecklessnessAction>(ACTION_HIGH)
+                NextAction("recklessness", ACTION_HIGH)
             }
         )
     );
@@ -185,7 +199,7 @@ void FuryWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastEnragedRegenerationAction>(ACTION_EMERGENCY)
+                NextAction("enraged regeneration", ACTION_EMERGENCY)
             }
         )
     );

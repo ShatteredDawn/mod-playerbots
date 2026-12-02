@@ -6,7 +6,8 @@
 #ifndef PLAYERBOT_QUEUE_H
 #define PLAYERBOT_QUEUE_H
 
-#include "ActionBasket.h"
+#include "Action.h"
+#include "Common.h"
 
 /**
  * @class Queue

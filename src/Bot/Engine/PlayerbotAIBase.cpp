@@ -4,7 +4,8 @@
  */
 
 #include "PlayerbotAIBase.h"
-#include "PerfMonitor.h"
+
+#include "Playerbots.h"
 
 PlayerbotAIBase::PlayerbotAIBase(bool isBotAI) : nextAICheckDelay(0), _isBotAI(isBotAI) {}
 
@@ -24,7 +25,7 @@ void PlayerbotAIBase::UpdateAI(uint32 elapsed, bool minimal)
         return;
 
     UpdateAIInternal(elapsed, minimal);
-    YieldThread(nullptr);
+    YieldThread();
 }
 
 void PlayerbotAIBase::SetNextCheckDelay(uint32 const delay)
@@ -48,14 +49,10 @@ void PlayerbotAIBase::IncreaseNextCheckDelay(uint32 delay)
 
 bool PlayerbotAIBase::CanUpdateAI() { return nextAICheckDelay == 0; }
 
-void PlayerbotAIBase::YieldThread(Player* bot, uint32 delay)
+void PlayerbotAIBase::YieldThread(uint32 delay)
 {
     if (nextAICheckDelay < delay)
-    {
-        // Adding a deterministic per-bot slight offset (0–200 ms) to stagger updates and prevent cpu spikes.
-        uint32 offset = bot ? (bot->GetGUID().GetCounter() % 201) : 0;
-        nextAICheckDelay = delay + offset;
-    }
+        nextAICheckDelay = delay;
 }
 
 bool PlayerbotAIBase::IsActive() { return nextAICheckDelay < sPlayerbotAIConfig.maxWaitForMove; }

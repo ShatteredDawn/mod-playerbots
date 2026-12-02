@@ -6,14 +6,14 @@
 #ifndef _PLAYERBOT_TANKTARGETVALUE_H
 #define _PLAYERBOT_TANKTARGETVALUE_H
 
-#include "RtiTargetValue.h"
+#include "TargetValue.h"
 
 class PlayerbotAI;
 
-class TankTargetValue : public RtiTargetValue
+class TankTargetValue : public TargetValue
 {
 public:
-    TankTargetValue(PlayerbotAI* botAI, std::string const name = "tank target") : RtiTargetValue(botAI, "rti", name) {}
+    TankTargetValue(PlayerbotAI* botAI, std::string const name = "tank target") : TargetValue(botAI, name) {}
 
     Unit* Calculate() override;
 };

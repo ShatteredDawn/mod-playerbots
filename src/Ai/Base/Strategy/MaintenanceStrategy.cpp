@@ -5,12 +5,7 @@
 
 #include "MaintenanceStrategy.h"
 
-#include "CreateNextAction.h"
-#include "DropQuestAction.h"
-#include "UseItemAction.h"
-#include "CastCustomSpellAction.h"
-#include "DestroyItemAction.h"
-#include "ShareQuestAction.h"
+#include "Playerbots.h"
 
 std::vector<NextAction> MaintenanceStrategy::getDefaultActions() { return {}; }
 
@@ -18,9 +13,9 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
         new TriggerNode(
-            "seldom",
+            "random",
             {
-                CreateNextAction<CleanQuestLogAction>(6.0f)
+                NextAction("clean quest log", 6.0f)
             }
         )
     );
@@ -28,7 +23,7 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                CreateNextAction<UseRandomRecipe>(1.0f)
+                NextAction("use random recipe", 1.0f)
             }
         )
     );
@@ -36,7 +31,7 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                CreateNextAction<DisEnchantRandomItemAction>(1.0f)
+                NextAction("disenchant random item", 1.0f)
             }
         )
     );
@@ -44,7 +39,7 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                CreateNextAction<EnchantRandomItemAction>(1.0f)
+                NextAction("enchant random item", 1.0f)
             }
         )
     );
@@ -52,24 +47,15 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                CreateNextAction<SmartDestroyItemAction>(1.0f)
+                NextAction("smart destroy item", 1.0f)
             }
         )
     );
-    // It seems "reset" has no attached creator
-    // triggers.push_back(
-    //     new TriggerNode(
-    //         "move stuck",
-    //         {
-    //             CreateNextAction("reset", 1.0f)
-    //         }
-    //     )
-    // );
     triggers.push_back(
         new TriggerNode(
-            "random",
+            "move stuck",
             {
-                CreateNextAction<UseRandomQuestItem>(0.9f)
+                NextAction("reset", 1.0f)
             }
         )
     );
@@ -77,7 +63,15 @@ void MaintenanceStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "random",
             {
-                CreateNextAction<AutoShareQuestAction>(0.9f)
+                NextAction("use random quest item", 0.9f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "random",
+            {
+                NextAction("auto share quest", 0.9f)
             }
         )
     );

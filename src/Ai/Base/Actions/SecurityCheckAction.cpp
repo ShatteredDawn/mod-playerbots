@@ -10,47 +10,28 @@
 
 bool SecurityCheckAction::isUseful()
 {
-    if (!RandomPlayerbotMgr::instance().IsRandomBot(this->bot))
-    {
-        return false;
-    }
-
-    Player* const master = this->botAI->GetMaster();
-
-    return master != nullptr
-        && !master->CanBeGameMaster()
-        && !GET_PLAYERBOT_AI(master);
+    return sRandomPlayerbotMgr.IsRandomBot(bot) && botAI->GetMaster() &&
+           botAI->GetMaster()->GetSession()->GetSecurity() < SEC_GAMEMASTER && !GET_PLAYERBOT_AI(botAI->GetMaster());
 }
-bool SecurityCheckAction::Execute(Event)
+
+bool SecurityCheckAction::Execute(Event event)
 {
-    const Group* const group = bot->GetGroup();
-
-    if (group == nullptr)
+    if (Group* group = bot->GetGroup())
     {
-        return false;
+        LootMethod method = group->GetLootMethod();
+        ItemQualities threshold = group->GetLootThreshold();
+        if (method == MASTER_LOOT || method == FREE_FOR_ALL || threshold > ITEM_QUALITY_UNCOMMON)
+        {
+            if ((botAI->GetGroupLeader()->GetSession()->GetSecurity() == SEC_PLAYER) &&
+                (!bot->GetGuildId() || bot->GetGuildId() != botAI->GetGroupLeader()->GetGuildId()))
+            {
+                botAI->TellError("I will play with this loot type only if I'm in your guild :/");
+                botAI->ChangeStrategy("+passive,+stay", BOT_STATE_NON_COMBAT);
+                botAI->ChangeStrategy("+passive,+stay", BOT_STATE_COMBAT);
+            }
+            return true;
+        }
     }
 
-    const LootMethod method = group->GetLootMethod();
-    const ItemQualities threshold = group->GetLootThreshold();
-
-    if (method != MASTER_LOOT && method != FREE_FOR_ALL && threshold <= ITEM_QUALITY_UNCOMMON)
-    {
-        return false;
-    }
-
-    if (botAI->GetGroupLeader()->GetSession()->GetSecurity() != SEC_PLAYER)
-    {
-        return true;
-    }
-
-    uint32_t guildId = this->bot->GetGuildId();
-
-    if (!guildId || guildId != botAI->GetGroupLeader()->GetGuildId())
-    {
-        this->botAI->TellError("I will play with this loot type only if I'm in your guild :/");
-        this->botAI->ChangeStrategy("+passive,+stay", BOT_STATE_NON_COMBAT);
-        this->botAI->ChangeStrategy("+passive,+stay", BOT_STATE_COMBAT);
-    }
-
-    return true;
+    return false;
 }

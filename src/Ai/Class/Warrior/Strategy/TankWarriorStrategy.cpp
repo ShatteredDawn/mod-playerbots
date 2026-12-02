@@ -4,7 +4,8 @@
  */
 
 #include "TankWarriorStrategy.h"
-#include "GenericActions.h"
+
+#include "Playerbots.h"
 
 class TankWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -20,80 +21,107 @@ public:
         creators["heroic throw taunt"] = &heroic_throw_taunt;
         creators["taunt"] = &taunt;
         creators["taunt spell"] = &taunt;
+        creators["vigilance"] = &vigilance;
+        creators["enraged regeneration"] = &enraged_regeneration;
     }
 
 private:
-    static ActionNode* heroic_throw_taunt(PlayerbotAI*)
+    static ActionNode* heroic_throw_taunt(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "heroic throw",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastShieldSlamAction>(1.0f) },
+            /*A*/ { NextAction("shield slam") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* heroic_throw_on_snare_target(PlayerbotAI*)
+    static ActionNode* heroic_throw_on_snare_target(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "heroic throw on snare target",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastTauntOnSnareTargetAction>(1.0f) },
+            /*A*/ { NextAction("taunt on snare target") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* last_stand(PlayerbotAI*)
+    static ActionNode* last_stand(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "last stand",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastIntimidatingShoutAction>(1.0f) },
+            /*A*/ { NextAction("intimidating shout") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* devastate(PlayerbotAI*)
+    static ActionNode* devastate(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "devastate",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSunderArmorAction>(1.0f) },
+            /*A*/ { NextAction("sunder armor") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* commanding_shout(PlayerbotAI*)
+    static ActionNode* commanding_shout(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "commanding shout",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastBattleShoutAction>(1.0f) },
+            /*A*/ { NextAction("battle shout") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* sunder_armor(PlayerbotAI*)
+    static ActionNode* sunder_armor(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "sunder armor",
             /*P*/ {},
-            /*A*/ { CreateNextAction<MeleeAction>(1.0f) },
+            /*A*/ { NextAction("melee") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* charge(PlayerbotAI*)
+    static ActionNode* charge(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "charge",
             /*P*/ {},
-            /*A*/ { CreateNextAction<ReachMeleeAction>(1.0f) },
+            /*A*/ { NextAction("reach melee") },
             /*C*/ {}
         );
     }
 
-    static ActionNode* taunt(PlayerbotAI*)
+    static ActionNode* taunt(PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "taunt",
             /*P*/ {},
-            /*A*/ {
-                CreateNextAction<CastHeroicThrowAction>(1.0f),
-                CreateNextAction<CastShieldSlamAction>(1.0f),
-            },
+            /*A*/ { NextAction("heroic throw taunt") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* vigilance(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "vigilance",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* enraged_regeneration(PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "enraged regeneration",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -107,10 +135,10 @@ TankWarriorStrategy::TankWarriorStrategy(PlayerbotAI* botAI) : GenericWarriorStr
 std::vector<NextAction> TankWarriorStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastDevastateAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<CastRevengeAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastDemoralizingShoutAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("devastate", ACTION_DEFAULT + 0.3f),
+        NextAction("revenge", ACTION_DEFAULT + 0.2f),
+        NextAction("demoralizing shout", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -122,7 +150,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "vigilance",
             {
-                CreateNextAction<CastVigilanceAction>(ACTION_HIGH + 7.0f)
+                NextAction("vigilance", ACTION_HIGH + 7)
             }
         )
     );
@@ -130,8 +158,8 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<CastHeroicThrowAction>(ACTION_MOVE + 11.0f),
-                CreateNextAction<CastChargeAction>(ACTION_MOVE + 10.0f)
+                NextAction("heroic throw", ACTION_MOVE + 11),
+                NextAction("charge", ACTION_MOVE + 10)
             }
         )
     );
@@ -140,7 +168,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "thunder clap and rage",
             {
-                CreateNextAction<CastThunderClapAction>(ACTION_MOVE + 11.0f)
+                NextAction("thunder clap", ACTION_MOVE + 11)
             }
         )
     );
@@ -148,7 +176,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "defensive stance",
             {
-                CreateNextAction<CastDefensiveStanceAction>(ACTION_HIGH + 9.0f)
+                NextAction("defensive stance", ACTION_HIGH + 9)
             }
         )
     );
@@ -156,7 +184,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "commanding shout",
             {
-                CreateNextAction<CastCommandingShoutAction>(ACTION_HIGH + 8.0f)
+                NextAction("commanding shout", ACTION_HIGH + 8)
             }
         )
     );
@@ -164,7 +192,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "bloodrage",
             {
-                CreateNextAction<CastBloodrageAction>(ACTION_HIGH + 2.0f)
+                NextAction("bloodrage", ACTION_HIGH + 2)
             }
         )
     );
@@ -172,7 +200,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sunder armor",
             {
-                CreateNextAction<CastDevastateAction>(ACTION_HIGH + 2.0f)
+                NextAction("devastate", ACTION_HIGH + 2)
             }
         )
     );
@@ -180,8 +208,8 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium rage available",
             {
-                CreateNextAction<CastShieldSlamAction>(ACTION_HIGH + 2.0f),
-                CreateNextAction<CastDevastateAction>(ACTION_HIGH + 1.0f)
+                NextAction("shield slam", ACTION_HIGH + 2),
+                NextAction("devastate", ACTION_HIGH + 1)
             }
         )
     );
@@ -189,7 +217,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shield block",
             {
-                CreateNextAction<CastShieldBlockAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("shield block", ACTION_INTERRUPT + 1)
             }
         )
     );
@@ -197,7 +225,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "revenge",
             {
-                CreateNextAction<CastRevengeAction>(ACTION_HIGH + 2.0f)
+                NextAction("revenge", ACTION_HIGH + 2)
             }
         )
     );
@@ -205,7 +233,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "disarm",
             {
-                CreateNextAction<CastDisarmAction>(ACTION_HIGH + 1.0f)
+                NextAction("disarm", ACTION_HIGH + 1)
             }
         )
     );
@@ -213,7 +241,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                CreateNextAction<CastTauntAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("taunt", ACTION_INTERRUPT + 1)
             }
         )
     );
@@ -221,7 +249,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "taunt on snare target",
             {
-                CreateNextAction<CastHeroicThrowSnareAction>(ACTION_INTERRUPT)
+                NextAction("heroic throw on snare target", ACTION_INTERRUPT)
             }
         )
     );
@@ -229,7 +257,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low health",
             {
-                CreateNextAction<CastShieldWallAction>(ACTION_MEDIUM_HEAL)
+                NextAction("shield wall", ACTION_MEDIUM_HEAL)
             }
         )
     );
@@ -237,8 +265,8 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastLastStandAction>(ACTION_EMERGENCY + 3.0f),
-                CreateNextAction<CastEnragedRegenerationAction>(ACTION_EMERGENCY + 2.0f)
+                NextAction("last stand", ACTION_EMERGENCY + 3),
+                NextAction("enraged regeneration", ACTION_EMERGENCY + 2)
             }
         )
     );
@@ -246,7 +274,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high aoe",
             {
-                CreateNextAction<CastChallengingShoutAction>(ACTION_HIGH + 3.0f)
+                NextAction("challenging shout", ACTION_HIGH + 3)
             }
         )
     );
@@ -254,7 +282,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "concussion blow",
             {
-                CreateNextAction<CastConcussionBlowAction>(ACTION_INTERRUPT)
+                NextAction("concussion blow", ACTION_INTERRUPT)
             }
         )
     );
@@ -262,7 +290,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shield bash",
             {
-                CreateNextAction<CastShieldBashAction>(ACTION_INTERRUPT)
+                NextAction("shield bash", ACTION_INTERRUPT)
             }
         )
     );
@@ -270,7 +298,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shield bash on enemy healer",
             {
-                CreateNextAction<CastShieldBashOnEnemyHealerAction>(ACTION_INTERRUPT)
+                NextAction("shield bash on enemy healer", ACTION_INTERRUPT)
             }
         )
     );
@@ -278,7 +306,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "spell reflection",
             {
-                CreateNextAction<CastSpellReflectionAction>(ACTION_INTERRUPT + 1.0f)
+                NextAction("spell reflection", ACTION_INTERRUPT + 1)
             }
         )
     );
@@ -286,7 +314,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "victory rush",
             {
-                CreateNextAction<CastVictoryRushAction>(ACTION_INTERRUPT)
+                NextAction("victory rush", ACTION_INTERRUPT)
             }
         )
     );
@@ -294,7 +322,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "sword and board",
             {
-                CreateNextAction<CastShieldSlamAction>(ACTION_INTERRUPT)
+                NextAction("shield slam", ACTION_INTERRUPT)
             }
         )
     );
@@ -302,7 +330,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "rend",
             {
-                CreateNextAction<CastRendAction>(ACTION_NORMAL + 1.0f)
+                NextAction("rend", ACTION_NORMAL + 1)
             }
         )
     );
@@ -310,7 +338,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
         "rend on attacker",
             {
-                CreateNextAction<CastRendOnAttackerAction>(ACTION_NORMAL + 1.0f)
+                NextAction("rend on attacker", ACTION_NORMAL + 1)
             }
         )
     );
@@ -318,7 +346,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "protect party member",
             {
-                CreateNextAction<CastInterveneAction>(ACTION_EMERGENCY)
+                NextAction("intervene", ACTION_EMERGENCY)
             }
         )
     );
@@ -326,7 +354,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high rage available",
             {
-                CreateNextAction<CastHeroicStrikeAction>(ACTION_HIGH)
+                NextAction("heroic strike", ACTION_HIGH)
             }
         )
     );
@@ -334,7 +362,7 @@ void TankWarriorStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium rage available",
             {
-                CreateNextAction<CastThunderClapAction>(ACTION_HIGH + 1.0f)
+                NextAction("thunder clap", ACTION_HIGH + 1)
             }
         )
     );

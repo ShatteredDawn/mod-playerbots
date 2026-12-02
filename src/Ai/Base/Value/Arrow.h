@@ -16,6 +16,11 @@ class UnitPosition
 {
 public:
     UnitPosition(float x, float y) : x(x), y(y) {}
+    UnitPosition(UnitPosition const& other)
+    {
+        x = other.x;
+        y = other.y;
+    }
 
     float x, y;
 };
@@ -97,7 +102,7 @@ class ArrowFormation : public MoveAheadFormation
 {
 public:
     ArrowFormation(PlayerbotAI* botAI)
-        : MoveAheadFormation(botAI, "arrow"), masterUnit(nullptr), botUnit(nullptr), built(false)
+        : MoveAheadFormation(botAI, "arrow"), built(false), masterUnit(nullptr), botUnit(nullptr)
     {
     }
 

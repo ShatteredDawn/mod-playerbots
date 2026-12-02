@@ -5,27 +5,24 @@
 
 #include "GrindingStrategy.h"
 
-#include "CreateNextAction.h"
-#include "DrinkAction.h"
-#include "NonCombatActions.h"
-#include "ChooseTargetActions.h"
-#include "MovementActions.h"
+#include "Playerbots.h"
 
 std::vector<NextAction> GrindingStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<DrinkAction>(4.2f),
-        CreateNextAction<EatAction>(4.1f),
+        NextAction("drink", 4.2f),
+        NextAction("food", 4.1f),
     };
 }
 
 void GrindingStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // reduce lower than loot
     triggers.push_back(
         new TriggerNode(
             "no target",
             {
-                CreateNextAction<AttackAnythingAction>(4.0f)
+                NextAction("attack anything", 4.0f)
             }
         )
     );
@@ -37,7 +34,7 @@ void MoveRandomStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "often",
             {
-                CreateNextAction<MoveRandomAction>(1.5f)
+                NextAction("move random", 1.5f)
             }
         )
     );

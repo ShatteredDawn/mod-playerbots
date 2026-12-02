@@ -14,8 +14,6 @@
 #include "Strategy.h"
 #include "Trigger.h"
 
-#include "NextAction.h"
-
 class Action;
 class ActionNode;
 class AiObjectContext;
@@ -37,10 +35,10 @@ class ActionExecutionListener
 public:
     virtual ~ActionExecutionListener(){};
 
-    virtual bool before(Action& action, Event event) = 0;
-    virtual bool allowExecution(Action& action, Event event) = 0;
-    virtual void after(Action& action, bool executed, Event event) = 0;
-    virtual bool overrideResult(Action& action, bool executed, Event event) = 0;
+    virtual bool Before(Action* action, Event event) = 0;
+    virtual bool AllowExecution(Action* action, Event event) = 0;
+    virtual void After(Action* action, bool executed, Event event) = 0;
+    virtual bool OverrideResult(Action* action, bool executed, Event event) = 0;
 };
 
 class ActionExecutionListeners : public ActionExecutionListener
@@ -48,10 +46,10 @@ class ActionExecutionListeners : public ActionExecutionListener
 public:
     virtual ~ActionExecutionListeners();
 
-    bool before(Action& action, Event event) override;
-    bool allowExecution(Action& action, Event event) override;
-    void after(Action& action, bool executed, Event event) override;
-    bool overrideResult(Action& action, bool executed, Event event) override;
+    bool Before(Action* action, Event event) override;
+    bool AllowExecution(Action* action, Event event) override;
+    void After(Action* action, bool executed, Event event) override;
+    bool OverrideResult(Action* action, bool executed, Event event) override;
 
     void Add(ActionExecutionListener* listener) { listeners.push_back(listener); }
 
@@ -72,7 +70,6 @@ public:
     void addStrategiesNoInit(std::string first, ...);
     bool removeStrategy(std::string const name, bool init = true);
     bool HasStrategy(std::string const name);
-    Strategy* GetStrategy(std::string const name);
     void removeAllStrategies();
     void toggleStrategy(std::string const name);
     std::string const ListStrategies();
@@ -81,26 +78,27 @@ public:
     void ChangeStrategy(std::string const names);
     std::string const GetLastAction() { return lastAction; }
 
-    virtual bool doNextAction(Unit*, uint32 depth = 0, bool minimal = false);
-    ActionResult ExecuteAction(NextAction::Factory actionFactory, Event event = Event());
+    virtual bool DoNextAction(Unit*, uint32 depth = 0, bool minimal = false);
+    ActionResult ExecuteAction(std::string const name, Event event = Event(), std::string const qualifier = "");
 
     void AddActionExecutionListener(ActionExecutionListener* listener) { actionExecutionListeners.Add(listener); }
 
     void removeActionExecutionListener(ActionExecutionListener* listener) { actionExecutionListeners.Remove(listener); }
     bool HasStrategyType(StrategyType type) { return strategyTypeMask & type; }
-    bool HasTargetExclusions() const { return hasTargetExclusions; }
     virtual ~Engine(void);
 
     bool testMode;
 
 private:
-    ActionNode* CreateActionNode(std::string const name);
-    bool multiplyAndPush(std::vector<NextAction> actions, float forceRelevance, bool skipPrerequisites, Event event);
+    bool MultiplyAndPush(std::vector<NextAction> actions, float forceRelevance, bool skipPrerequisites, Event event,
+                         const char* pushType);
     void Reset();
     void ProcessTriggers(bool minimal);
     void PushDefaultActions();
     void PushAgain(ActionNode* actionNode, float relevance, Event event);
-    bool listenAndExecute(Action& action, Event event);
+    ActionNode* CreateActionNode(std::string const name);
+    Action* InitializeAction(ActionNode* actionNode);
+    bool ListenAndExecute(Action* action, Event event);
 
     void LogAction(char const* format, ...);
     void LogValues();
@@ -116,7 +114,6 @@ protected:
     float lastRelevance;
     std::string lastAction;
     uint32 strategyTypeMask;
-    bool hasTargetExclusions = false;
     NamedObjectFactoryList<ActionNode> actionNodeFactories;
 };
 

@@ -5,10 +5,7 @@
 
 #include "BloodDKStrategy.h"
 
-#include "CreateNextAction.h"
-#include "DKActions.h"
-#include "ActionNode.h"
-#include "GenericActions.h"
+#include "Playerbots.h"
 
 class BloodDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -27,8 +24,9 @@ private:
     static ActionNode* rune_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "rune strike",
             {
-                CreateNextAction<CastFrostPresenceAction>(1.0f)
+                NextAction("frost presence")
             },
             /*A*/ {},
             /*C*/ {}
@@ -37,8 +35,9 @@ private:
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "icy touch",
             {
-                CreateNextAction<CastFrostPresenceAction>(1.0f)
+                NextAction("frost presence")
             },
             /*A*/ {},
             /*C*/ {}
@@ -47,12 +46,11 @@ private:
     static ActionNode* heart_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "heart strike",
             {
-                CreateNextAction<CastFrostPresenceAction>(1.0f)
+                NextAction("frost presence")
             },
-            /*A*/ {
-                CreateNextAction<CastBloodStrikeAction>(1.0f)
-            },
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -60,8 +58,9 @@ private:
     static ActionNode* death_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "death strike",
             {
-                CreateNextAction<CastFrostPresenceAction>(1.0f)
+                NextAction("frost presence")
             },
             /*A*/ {},
             /*C*/ {}
@@ -70,11 +69,12 @@ private:
     static ActionNode* dark_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "dark command",
             {
-                CreateNextAction<CastFrostPresenceAction>(1.0f)
+                NextAction("frost presence")
             },
             /*A*/ {
-                CreateNextAction<CastDeathGripAction>(1.0f)
+                NextAction("death grip")
             },
             /*C*/ {}
         );
@@ -89,13 +89,15 @@ BloodDKStrategy::BloodDKStrategy(PlayerbotAI* botAI) : GenericDKStrategy(botAI)
 std::vector<NextAction> BloodDKStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastRuneStrikeAction>(ACTION_DEFAULT + 0.7f),
-        CreateNextAction<CastIcyTouchAction>(ACTION_DEFAULT + 0.6f),
-        CreateNextAction<CastHeartStrikeAction>(ACTION_DEFAULT + 0.5f),
-        CreateNextAction<CastDancingRuneWeaponAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<CastDeathCoilAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastHornOfWinterAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("rune strike", ACTION_DEFAULT + 0.8f),
+        NextAction("icy touch", ACTION_DEFAULT + 0.7f),
+        NextAction("heart strike", ACTION_DEFAULT + 0.6f),
+        NextAction("blood strike", ACTION_DEFAULT + 0.5f),
+        NextAction("dancing rune weapon", ACTION_DEFAULT + 0.4f),
+        NextAction("death coil", ACTION_DEFAULT + 0.3f),
+        NextAction("plague strike", ACTION_DEFAULT + 0.2f),
+        NextAction("horn of winter", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -105,17 +107,9 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "hysteria no cd",
-            {
-                CreateNextAction<CastHysteriaAction>(ACTION_NORMAL + 4.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
             "rune strike",
             {
-                CreateNextAction<CastRuneStrikeAction>(ACTION_NORMAL + 3.0f)
+                NextAction("rune strike", ACTION_NORMAL + 3)
             }
         )
     );
@@ -123,7 +117,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "blood tap",
             {
-                CreateNextAction<CastBloodTapAction>(ACTION_HIGH + 5.0f)
+                NextAction("blood tap", ACTION_HIGH + 5)
             }
         )
     );
@@ -131,7 +125,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "lose aggro",
             {
-                CreateNextAction<CastDarkCommandAction>(ACTION_HIGH + 3.0f)
+                NextAction("dark command", ACTION_HIGH + 3)
             }
         )
     );
@@ -139,8 +133,8 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low health",
             {
-                CreateNextAction<CastArmyOfTheDeadAction>(ACTION_HIGH + 4.0f),
-                CreateNextAction<CastDeathStrikeAction>(ACTION_HIGH + 3.0f)
+                NextAction("army of the dead", ACTION_HIGH + 4),
+                NextAction("death strike", ACTION_HIGH + 3)
             }
         )
     );
@@ -148,7 +142,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "critical health",
             {
-                CreateNextAction<CastVampiricBloodAction>(ACTION_HIGH + 5.0f)
+                NextAction("vampiric blood", ACTION_HIGH + 5)
             }
         )
     );
@@ -156,7 +150,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "icy touch",
             {
-                CreateNextAction<CastIcyTouchAction>(ACTION_HIGH + 2.0f)
+                NextAction("icy touch", ACTION_HIGH + 2)
             }
         )
     );
@@ -164,15 +158,7 @@ void BloodDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "plague strike",
             {
-                CreateNextAction<CastPlagueStrikeAction>(ACTION_HIGH + 2.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "high unholy rune",
-            {
-                CreateNextAction<CastDeathStrikeAction>(ACTION_HIGH + 1.0f)
+                NextAction("plague strike", ACTION_HIGH + 2)
             }
         )
     );

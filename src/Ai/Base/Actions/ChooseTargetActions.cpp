@@ -30,11 +30,6 @@ bool AttackEnemyFlagCarrierAction::isUseful()
            PlayerHasFlag::IsCapturingFlag(bot);
 }
 
-bool AggressiveTargetAction::isUseful()
-{
-    return !this->bot->IsInCombat();
-}
-
 bool AttackAnythingAction::isUseful()
 {
     if (!bot || !botAI)  // Prevents invalid accesses
@@ -66,7 +61,7 @@ bool AttackAnythingAction::isUseful()
     return true;
 }
 
-bool DropTargetAction::Execute(Event)
+bool DropTargetAction::Execute(Event event)
 {
     Unit* target = context->GetValue<Unit*>("current target")->Get();
     if (target && target->isDead())
@@ -116,30 +111,20 @@ bool DropTargetAction::Execute(Event)
 bool AttackAnythingAction::Execute(Event event)
 {
     bool result = AttackAction::Execute(event);
-
-    if (!result)
+    if (result)
     {
-        return false;
+        if (Unit* grindTarget = GetTarget())
+        {
+            if (char const* grindName = grindTarget->GetName().c_str())
+            {
+                context->GetValue<ObjectGuid>("pull target")->Set(grindTarget->GetGUID());
+                bot->GetMotionMaster()->Clear();
+                // bot->StopMoving();
+            }
+        }
     }
 
-    const Unit* const grindTarget = this->GetTarget();
-
-    if (grindTarget == nullptr)
-    {
-        return true;
-    }
-
-    const std::string& grindTargetName = grindTarget->GetName();
-
-    if (grindTargetName.empty())
-    {
-        return true;
-    }
-
-    this->context->GetValue<ObjectGuid>("pull target")->Set(grindTarget->GetGUID());
-    this->bot->GetMotionMaster()->Clear();
-
-    return true;
+    return result;
 }
 
 bool AttackAnythingAction::isPossible() { return AttackAction::isPossible() && GetTarget(); }
@@ -152,7 +137,7 @@ bool DpsAssistAction::isUseful()
     return true;
 }
 
-bool AttackRtiTargetAction::Execute(Event)
+bool AttackRtiTargetAction::Execute(Event event)
 {
     Unit* rtiTarget = AI_VALUE(Unit*, "rti target");
 

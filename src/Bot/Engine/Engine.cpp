@@ -13,54 +13,48 @@
 #include "Strategy.h"
 #include "Timer.h"
 
-#include "ActionNode.h"
-#include "ActionBasket.h"
-#include "NextAction.h"
-
 Engine::Engine(PlayerbotAI* botAI, AiObjectContext* factory) : PlayerbotAIAware(botAI), aiObjectContext(factory)
 {
     lastRelevance = 0.0f;
     testMode = false;
 }
 
-bool ActionExecutionListeners::before(Action& action, Event event)
+bool ActionExecutionListeners::Before(Action* action, Event event)
 {
     bool result = true;
-
-    for (std::list<ActionExecutionListener*>::iterator i = this->listeners.begin(); i != this->listeners.end(); i++)
+    for (std::list<ActionExecutionListener*>::iterator i = listeners.begin(); i != listeners.end(); i++)
     {
-        result &= (*i)->before(action, event);
+        result &= (*i)->Before(action, event);
     }
 
     return result;
 }
 
-void ActionExecutionListeners::after(Action& action, bool executed, Event event)
+void ActionExecutionListeners::After(Action* action, bool executed, Event event)
 {
     for (std::list<ActionExecutionListener*>::iterator i = listeners.begin(); i != listeners.end(); i++)
     {
-        (*i)->after(action, executed, event);
+        (*i)->After(action, executed, event);
     }
 }
 
-bool ActionExecutionListeners::overrideResult(Action& action, bool executed, Event event)
+bool ActionExecutionListeners::OverrideResult(Action* action, bool executed, Event event)
 {
     bool result = executed;
     for (std::list<ActionExecutionListener*>::iterator i = listeners.begin(); i != listeners.end(); i++)
     {
-        result = (*i)->overrideResult(action, result, event);
+        result = (*i)->OverrideResult(action, result, event);
     }
 
     return result;
 }
 
-bool ActionExecutionListeners::allowExecution(Action& action, Event event)
+bool ActionExecutionListeners::AllowExecution(Action* action, Event event)
 {
     bool result = true;
-
     for (std::list<ActionExecutionListener*>::iterator i = listeners.begin(); i != listeners.end(); i++)
     {
-        result &= (*i)->allowExecution(action, event);
+        result &= (*i)->AllowExecution(action, event);
     }
 
     return result;
@@ -124,12 +118,10 @@ void Engine::Init()
 {
     Reset();
 
-    hasTargetExclusions = false;
     for (std::map<std::string, Strategy*>::iterator i = strategies.begin(); i != strategies.end(); i++)
     {
         Strategy* strategy = i->second;
         strategyTypeMask |= strategy->GetType();
-        hasTargetExclusions |= strategy->HasTargetExclusions();
         strategy->InitMultipliers(multipliers);
         strategy->InitTriggers(triggers);
         for (auto &iter : strategy->actionNodeFactories.creators)
@@ -146,7 +138,7 @@ void Engine::Init()
     }
 }
 
-bool Engine::doNextAction(Unit*, uint32, bool minimal)
+bool Engine::DoNextAction(Unit* unit, uint32 depth, bool minimal)
 {
     LogAction("--- AI Tick ---");
 
@@ -162,12 +154,11 @@ bool Engine::doNextAction(Unit*, uint32, bool minimal)
     PushDefaultActions();
 
     uint32 iterations = 0;
-    uint32 iterationsPerTick = this->queue.Size() * (minimal ? 2 : sPlayerbotAIConfig.iterationsPerTick);
+    uint32 iterationsPerTick = queue.Size() * (minimal ? 2 : sPlayerbotAIConfig.iterationsPerTick);
 
     while (++iterations <= iterationsPerTick)
     {
-        basket = this->queue.Peek();
-
+        basket = queue.Peek();
         if (!basket)
             break;
 
@@ -178,73 +169,71 @@ bool Engine::doNextAction(Unit*, uint32, bool minimal)
             continue;
 
         Event event = basket->getEvent();
-        ActionNode* actionNode = this->queue.Pop();  // NOTE: Pop() deletes basket
-        Action& action = actionNode->getAction();
+        ActionNode* actionNode = queue.Pop();  // NOTE: Pop() deletes basket
+        Action* action = InitializeAction(actionNode);
 
-        if (!action.isUseful())
+        if (!action)
         {
-            LogAction("A:%s - USELESS", action.getName().c_str());
-            lastRelevance = relevance;
-            delete actionNode;  // Always delete after processing the action node
-
-            continue;
+            LogAction("A:%s - UNKNOWN", actionNode->getName().c_str());
         }
-
-        // Apply multipliers early to avoid unnecessary iterations
-        for (Multiplier* multiplier : multipliers)
+        else if (action->isUseful())
         {
-            relevance *= multiplier->GetValue(action);
-            action.setRelevance(relevance);
-
-            if (relevance <= 0)
+            // Apply multipliers early to avoid unnecessary iterations
+            for (Multiplier* multiplier : multipliers)
             {
-                LogAction("Multiplier %s made action %s useless", multiplier->getName().c_str(), action.getName().c_str());
-                break;
+                relevance *= multiplier->GetValue(action);
+                action->setRelevance(relevance);
+
+                if (relevance <= 0)
+                {
+                    LogAction("Multiplier %s made action %s useless", multiplier->getName().c_str(), action->getName().c_str());
+                    break;
+                }
+            }
+
+            if (action->isPossible() && relevance > 0)
+            {
+                if (!skipPrerequisites)
+                {
+                    LogAction("A:%s - PREREQ", action->getName().c_str());
+
+                    if (MultiplyAndPush(actionNode->getPrerequisites(), relevance + 0.002f, false, event, "prereq"))
+                    {
+                        PushAgain(actionNode, relevance + 0.001f, event);
+                        continue;
+                    }
+                }
+
+                PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_ACTION, action->getName(), &aiObjectContext->performanceStack);
+                actionExecuted = ListenAndExecute(action, event);
+                if (pmo)
+                    pmo->finish();
+
+                if (actionExecuted)
+                {
+                    LogAction("A:%s - OK", action->getName().c_str());
+                    MultiplyAndPush(actionNode->getContinuers(), relevance, false, event, "cont");
+                    lastRelevance = relevance;
+                    delete actionNode;  // Safe memory management
+                    break;
+                }
+                else
+                {
+                    LogAction("A:%s - FAILED", action->getName().c_str());
+                    MultiplyAndPush(actionNode->getAlternatives(), relevance + 0.003f, false, event, "alt");
+                }
+            }
+            else
+            {
+                LogAction("A:%s - IMPOSSIBLE", action->getName().c_str());
+                MultiplyAndPush(actionNode->getAlternatives(), relevance + 0.003f, false, event, "alt");
             }
         }
-
-        if (relevance <= 0.0f || !action.isPossible())
+        else
         {
-            this->multiplyAndPush(actionNode->getAlternatives(), relevance + 0.003f, false, event);
-
-            delete actionNode;
-
-            continue;
-        }
-
-        if (!skipPrerequisites)
-        {
-            LogAction("A:%s - PREREQ", action.getName().c_str());
-
-            if (multiplyAndPush(actionNode->getPrerequisites(), relevance + 0.002f, false, event))
-            {
-                PushAgain(actionNode, relevance + 0.001f, event);
-                continue;
-            }
-        }
-
-        PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_ACTION, action.getName(), &aiObjectContext->performanceStack);
-
-        actionExecuted = this->listenAndExecute(action, event);
-
-        if (pmo)
-            pmo->finish();
-
-        if (actionExecuted)
-        {
-            LogAction("A:%s - OK", action.getName().c_str());
-
-            this->multiplyAndPush(actionNode->getContinuers(), relevance, false, event);
-
+            LogAction("A:%s - USELESS", action->getName().c_str());
             lastRelevance = relevance;
-
-            delete actionNode;  // Safe memory management
-
-            break;
         }
-
-        // LogAction("A:%s - FAILED", action->getName().c_str());
-        this->multiplyAndPush(actionNode->getAlternatives(), relevance + 0.003f, false, event);
 
         delete actionNode;  // Always delete after processing the action node
     }
@@ -257,7 +246,7 @@ bool Engine::doNextAction(Unit*, uint32, bool minimal)
     if (!actionExecuted)
         LogAction("no actions executed");
 
-    this->queue.RemoveExpired();
+    queue.RemoveExpired();
 
     return actionExecuted;
 }
@@ -265,83 +254,91 @@ bool Engine::doNextAction(Unit*, uint32, bool minimal)
 ActionNode* Engine::CreateActionNode(std::string const name)
 {
     ActionNode* node = actionNodeFactories.GetContextObject(name, botAI);
-
-    if (node != nullptr)
-    {
+    if (node)
         return node;
-    }
 
-    return new ActionNode(
-        /*P*/ {},
-        /*A*/ {},
-        /*C*/ {}
-    );
+    return new ActionNode(name,
+                          /*P*/ {},
+                          /*A*/ {},
+                          /*C*/ {});
 }
 
-bool Engine::multiplyAndPush(
+bool Engine::MultiplyAndPush(
     std::vector<NextAction> actions,
     float forceRelevance,
     bool skipPrerequisites,
-    Event event
+    Event event,
+    char const* pushType
 )
 {
     bool pushed = false;
 
-    for (const NextAction& nextAction : actions)
+    for (NextAction nextAction : actions)
     {
-        float k = nextAction.weight;
+        ActionNode* action = this->CreateActionNode(nextAction.getName());
+
+        this->InitializeAction(action);
+
+        float k = nextAction.getRelevance();
 
         if (forceRelevance > 0.0f)
         {
             k = forceRelevance;
         }
 
-        if (k <= 0.0f)
+        if (k > 0)
         {
+            this->LogAction("PUSH:%s - %f (%s)", action->getName().c_str(), k, pushType);
+            queue.Push(new ActionBasket(action, k, skipPrerequisites, event));
+            pushed = true;
+
             continue;
         }
 
-        std::unique_ptr<Action> action = nextAction.factory(this->botAI);
-        ActionNode* actionNode = this->CreateActionNode(action->getName());
+        delete action;
 
-        actionNode->setAction(std::move(action));
-        this->queue.Push(new ActionBasket(actionNode, k, skipPrerequisites, event));
-
-        pushed = true;
     }
 
     return pushed;
 }
 
-ActionResult Engine::ExecuteAction(NextAction::Factory actionFactory, Event event)
+ActionResult Engine::ExecuteAction(std::string const name, Event event, std::string const qualifier)
 {
     bool result = false;
 
-    std::unique_ptr<Action> actionToExecute = actionFactory(this->botAI);
-    ActionNode* actionNode = this->CreateActionNode(actionToExecute->getName());
+    ActionNode* actionNode = CreateActionNode(name);
+    if (!actionNode)
+        return ACTION_RESULT_UNKNOWN;
 
-    actionNode->setAction(std::move(actionToExecute));
-
-    Action& action = actionNode->getAction();
-
-    if (!action.isPossible())
+    Action* action = InitializeAction(actionNode);
+    if (!action)
     {
         delete actionNode;
+        return ACTION_RESULT_UNKNOWN;
+    }
 
+    if (!qualifier.empty())
+    {
+        if (Qualified* q = dynamic_cast<Qualified*>(action))
+            q->Qualify(qualifier);
+    }
+
+    if (!action->isPossible())
+    {
+        delete actionNode;
         return ACTION_RESULT_IMPOSSIBLE;
     }
 
-    if (!action.isUseful())
+    if (!action->isUseful())
     {
         delete actionNode;
-
         return ACTION_RESULT_USELESS;
     }
 
-    action.MakeVerbose();
+    action->MakeVerbose();
 
-    result = this->listenAndExecute(action, event);
-    this->multiplyAndPush(action.getContinuers(), 0.0f, false, event);
+    result = ListenAndExecute(action, event);
+    MultiplyAndPush(action->getContinuers(), 0.0f, false, event, "default");
 
     delete actionNode;
 
@@ -431,12 +428,6 @@ void Engine::toggleStrategy(std::string const name)
 
 bool Engine::HasStrategy(std::string const name) { return strategies.find(name) != strategies.end(); }
 
-Strategy* Engine::GetStrategy(std::string const name)
-{
-    std::map<std::string, Strategy*>::iterator i = strategies.find(name);
-    return i != strategies.end() ? i->second : nullptr;
-}
-
 void Engine::ProcessTriggers(bool minimal)
 {
     std::unordered_map<Trigger*, Event> fires;
@@ -487,8 +478,7 @@ void Engine::ProcessTriggers(bool minimal)
             continue;
 
         Event event = fires[trigger];
-
-        this->multiplyAndPush(node->getHandlers(), 0.0f, false, event);
+        MultiplyAndPush(node->getHandlers(), 0.0f, false, event, "trigger");
     }
 
     for (std::vector<TriggerNode*>::iterator i = triggers.begin(); i != triggers.end(); i++)
@@ -504,7 +494,7 @@ void Engine::PushDefaultActions()
     {
         Strategy* strategy = i->second;
         Event emptyEvent;
-        this->multiplyAndPush(strategy->getDefaultActions(), 0.0f, false, emptyEvent);
+        MultiplyAndPush(strategy->getDefaultActions(), 0.0f, false, emptyEvent, "default");
     }
 }
 
@@ -537,14 +527,9 @@ std::vector<std::string> Engine::GetStrategies()
 
 void Engine::PushAgain(ActionNode* actionNode, float relevance, Event event)
 {
-    NextAction::Factory factory = actionNode->getAction().getFactoryFromInstance();
+    std::vector<NextAction> nextAction = { NextAction(actionNode->getName(), relevance) };
 
-    NextAction nextAction = NextAction{
-        .weight = relevance,
-        .factory = factory
-    };
-
-    this->multiplyAndPush({ nextAction }, relevance, true, event);
+    MultiplyAndPush(nextAction, relevance, true, event, "again");
 
     delete actionNode;
 }
@@ -559,27 +544,46 @@ bool Engine::ContainsStrategy(StrategyType type)
     return false;
 }
 
-bool Engine::listenAndExecute(Action& action, Event event)
+Action* Engine::InitializeAction(ActionNode* actionNode)
+{
+    Action* action = actionNode->getAction();
+    if (!action)
+    {
+        action = aiObjectContext->GetAction(actionNode->getName());
+        actionNode->setAction(action);
+    }
+
+    return action;
+}
+
+bool Engine::ListenAndExecute(Action* action, Event event)
 {
     bool actionExecuted = false;
 
-    if (this->actionExecutionListeners.before(action, event))
+    if (action == nullptr)
     {
-        actionExecuted = this->actionExecutionListeners.allowExecution(action, event) ? action.Execute(event) : true;
+        LOG_ERROR("playerbots", "Action is nullptr");
+
+        return actionExecuted;
+    }
+
+    if (actionExecutionListeners.Before(action, event))
+    {
+        actionExecuted = actionExecutionListeners.AllowExecution(action, event) ? action->Execute(event) : true;
     }
 
     if (botAI->HasStrategy("debug", BOT_STATE_NON_COMBAT))
     {
         std::ostringstream out;
         out << "do: ";
-        out << action.getName();
+        out << action->getName();
 
         if (actionExecuted)
             out << " 1 (";
         else
             out << " 0 (";
 
-        out << action.getRelevance() << ")";
+        out << action->getRelevance() << ")";
 
         if (!event.GetSource().empty())
             out << " [" << event.GetSource() << "]";
@@ -587,8 +591,8 @@ bool Engine::listenAndExecute(Action& action, Event event)
         botAI->TellMasterNoFacing(out);
     }
 
-    actionExecuted = actionExecutionListeners.overrideResult(action, actionExecuted, event);
-    actionExecutionListeners.after(action, actionExecuted, event);
+    actionExecuted = actionExecutionListeners.OverrideResult(action, actionExecuted, event);
+    actionExecutionListeners.After(action, actionExecuted, event);
     return actionExecuted;
 }
 

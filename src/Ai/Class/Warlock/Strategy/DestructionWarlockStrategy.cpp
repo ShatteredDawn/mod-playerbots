@@ -4,26 +4,64 @@
  */
 
 #include "DestructionWarlockStrategy.h"
-#include "CreateNextAction.h"
-#include "MovementActions.h"
-#include "WarlockActions.h"
+#include "Playerbots.h"
 
+// ===== Action Node Factory =====
+class DestructionWarlockStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+public:
+    DestructionWarlockStrategyActionNodeFactory()
+    {
+        creators["immolate"] = &immolate;
+        creators["conflagrate"] = &conflagrate;
+        creators["chaos bolt"] = &chaos_bolt;
+        creators["incinerate"] = &incinerate;
+        creators["corruption"] = &corruption;
+        creators["corruption on attacker"] = &corruption_on_attacker;
+        creators["shadow bolt"] = &shadow_bolt;
+        creators["shadowburn"] = &shadowburn;
+        creators["life tap"] = &life_tap;
+        creators["shadowfury"] = &shadowfury;
+        creators["shadowflame"] = &shadowflame;
+        creators["seed of corruption"] = &seed_of_corruption;
+        creators["seed of corruption on attacker"] = &seed_of_corruption;
+        creators["rain of fire"] = &rain_of_fire;
+    }
+
+private:
+    static ActionNode* immolate(PlayerbotAI*) { return new ActionNode("immolate", {}, {}, {}); }
+    static ActionNode* conflagrate(PlayerbotAI*) { return new ActionNode("conflagrate", {}, {}, {}); }
+    static ActionNode* chaos_bolt(PlayerbotAI*) { return new ActionNode("chaos bolt", {}, {}, {}); }
+    static ActionNode* incinerate(PlayerbotAI*) { return new ActionNode("incinerate", {}, {}, {}); }
+    static ActionNode* corruption(PlayerbotAI*) { return new ActionNode("corruption", {}, {}, {}); }
+    static ActionNode* corruption_on_attacker(PlayerbotAI*) { return new ActionNode("corruption on attacker", {}, {}, {}); }
+    static ActionNode* shadow_bolt(PlayerbotAI*) { return new ActionNode("shadow bolt", {}, {}, {}); }
+    static ActionNode* shadowburn(PlayerbotAI*) { return new ActionNode("shadowburn", {}, {}, {}); }
+    static ActionNode* life_tap(PlayerbotAI*) { return new ActionNode("life tap", {}, {}, {}); }
+    static ActionNode* shadowfury(PlayerbotAI*) { return new ActionNode("shadowfury", {}, {}, {}); }
+    static ActionNode* shadowflame(PlayerbotAI*) { return new ActionNode("shadowflame", {}, {}, {}); }
+    static ActionNode* seed_of_corruption(PlayerbotAI*) { return new ActionNode("seed of corruption", {}, {}, {}); }
+    static ActionNode* seed_of_corruption_on_attacker(PlayerbotAI*) { return new ActionNode("seed of corruption on attacker", {}, {}, {}); }
+    static ActionNode* rain_of_fire(PlayerbotAI*) { return new ActionNode("rain of fire", {}, {}, {}); }
+};
+
+// ===== Single Target Strategy =====
 DestructionWarlockStrategy::DestructionWarlockStrategy(PlayerbotAI* botAI) : GenericWarlockStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new DestructionWarlockStrategyActionNodeFactory());
 }
 
 // ===== Default Actions =====
 std::vector<NextAction> DestructionWarlockStrategy::getDefaultActions()
 {
     return {
-       CreateNextAction<CastImmolateAction>(5.9f),
-       CreateNextAction<CastConflagrateAction>(5.8f),
-       CreateNextAction<CastChaosBoltAction>(5.7f),
-       CreateNextAction<CastIncinerateAction>(5.6f),
-       CreateNextAction<CastCorruptionAction>(5.3f),      // Note: Corruption and Shadow Bolt won't be used after the character learns Incinerate at level 64
-       CreateNextAction<CastShadowBoltAction>(5.2f),
-       CreateNextAction<CastShootAction>(5.0f)
+       NextAction("immolate", 5.9f),
+       NextAction("conflagrate", 5.8f),
+       NextAction("chaos bolt", 5.7f),
+       NextAction("incinerate", 5.6f),
+       NextAction("corruption", 5.3f),      // Note: Corruption and Shadow Bolt won't be used after the character learns Incinerate at level 64
+       NextAction("shadow bolt", 5.2f),
+       NextAction("shoot", 5.0f)
     };
 }
 
@@ -37,7 +75,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "immolate",
             {
-                CreateNextAction<CastImmolateAction>(20.0f)
+                NextAction("immolate", 20.0f)
             }
         )
     );
@@ -45,7 +83,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "conflagrate",
             {
-                CreateNextAction<CastConflagrateAction>(19.5f)
+                NextAction("conflagrate", 19.5f)
             }
         )
     );
@@ -53,7 +91,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "chaos bolt",
             {
-                CreateNextAction<CastChaosBoltAction>(19.0f)
+                NextAction("chaos bolt", 19.0f)
             }
         )
     );
@@ -63,7 +101,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "corruption on attacker",
             {
-                CreateNextAction<CastCorruptionOnAttackerAction>(5.5f)
+                NextAction("corruption on attacker", 5.5f)
             }
         )
     );
@@ -71,7 +109,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "corruption",
             {
-                CreateNextAction<CastCorruptionAction>(5.4f)
+                NextAction("corruption", 5.4f)
             }
         )
     );
@@ -81,7 +119,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "target critical health",
             {
-                CreateNextAction<CastShadowburnAction>(18.0f)
+                NextAction("shadowburn", 18.0f)
             }
         )
     );
@@ -91,7 +129,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "life tap glyph buff",
             {
-                CreateNextAction<CastLifeTapAction>(29.5f)
+                NextAction("life tap", 29.5f)
             }
         )
     );
@@ -99,7 +137,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "life tap",
             {
-                CreateNextAction<CastLifeTapAction>(5.1f)
+                NextAction("life tap", 5.1f)
             }
         )
     );
@@ -108,7 +146,7 @@ void DestructionWarlockStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "enemy too close for spell",
             {
-                CreateNextAction<FleeAction>(39.0f)
+                NextAction("flee", 39.0f)
             }
         )
     );

@@ -5,52 +5,28 @@
 
 #include "QuestStrategies.h"
 
-#include "CreateNextAction.h"
-#include "AcceptQuestAction.h"
-#include "TalkToQuestGiverAction.h"
+#include "Playerbots.h"
+
+QuestStrategy::QuestStrategy(PlayerbotAI* botAI) : PassTroughStrategy(botAI) { supported.push_back("accept quest"); }
 
 void QuestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     PassTroughStrategy::InitTriggers(triggers);
 
     triggers.push_back(
-        new TriggerNode(
-            "quest share",
-            {
-                CreateNextAction<AcceptQuestShareAction>(relevance)
-            }
-        )
-    );
+        new TriggerNode("quest share", {  NextAction("accept quest share", relevance) }));
 }
 
 void DefaultQuestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     QuestStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "use game object",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "gossip hello",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "complete quest",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance)
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode(
+        "use game object", {  NextAction("talk to quest giver", relevance) }));
+    triggers.push_back(new TriggerNode(
+        "gossip hello", {  NextAction("talk to quest giver", relevance) }));
+    triggers.push_back(new TriggerNode(
+        "complete quest", {  NextAction("talk to quest giver", relevance) }));
 }
 
 DefaultQuestStrategy::DefaultQuestStrategy(PlayerbotAI* botAI) : QuestStrategy(botAI) {}
@@ -60,29 +36,14 @@ void AcceptAllQuestsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     QuestStrategy::InitTriggers(triggers);
 
     triggers.push_back(
-        new TriggerNode("use game object",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance),
-                CreateNextAction<AcceptAllQuestsAction>(relevance)
-            }
-        )
-    );
+        new TriggerNode("use game object", {  NextAction("talk to quest giver", relevance),
+                                                             NextAction("accept all quests", relevance) }));
     triggers.push_back(
-        new TriggerNode("gossip hello",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance),
-                CreateNextAction<AcceptAllQuestsAction>(relevance)
-            }
-        )
-    );
+        new TriggerNode("gossip hello", {  NextAction("talk to quest giver", relevance),
+                                                          NextAction("accept all quests", relevance) }));
     triggers.push_back(
-        new TriggerNode("complete quest",
-            {
-                CreateNextAction<TalkToQuestGiverAction>(relevance),
-                CreateNextAction<AcceptAllQuestsAction>(relevance)
-            }
-        )
-    );
+        new TriggerNode("complete quest", {  NextAction("talk to quest giver", relevance),
+                                                            NextAction("accept all quests", relevance) }));
 }
 
 AcceptAllQuestsStrategy::AcceptAllQuestsStrategy(PlayerbotAI* botAI) : QuestStrategy(botAI) {}

@@ -6,9 +6,7 @@
 #include "CcTargetValue.h"
 
 #include "Action.h"
-#include "AiObjectContext.h"
-#include "Group.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "ServerFacade.h"
 
 class FindTargetForCcStrategy : public FindTargetStrategy
@@ -20,7 +18,7 @@ public:
     }
 
 public:
-    void CheckAttacker(Unit* creature, ThreatManager*) override
+    void CheckAttacker(Unit* creature, ThreatMgr* threatMgr) override
     {
         Player* bot = botAI->GetBot();
         if (!botAI->CanCastSpell(spell, creature))

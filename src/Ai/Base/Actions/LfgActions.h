@@ -20,7 +20,7 @@ public:
 
 protected:
     bool JoinLFG();
-    uint8_t GetRoles() const;
+    uint32 GetRoles();
 };
 
 class LfgAcceptAction : public LfgJoinAction

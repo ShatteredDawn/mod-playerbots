@@ -35,19 +35,6 @@ public:
     std::string const GetTargetName() override { return "tank target"; }
 };
 
-class AggressiveTargetAction : public AttackAction
-{
-public:
-    AggressiveTargetAction(PlayerbotAI* botAI) : AttackAction(botAI, "aggressive target") {}
-
-    const std::string GetTargetName() override
-    {
-        return "aggressive target";
-    }
-
-    bool isUseful() override;
-};
-
 class AttackAnythingAction : public AttackAction
 {
 public:

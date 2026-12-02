@@ -1,12 +1,10 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
 #include "UnholyDKStrategy.h"
-#include "CreateNextAction.h"
-#include "DKActions.h"
-#include "GenericActions.h"
+
+#include "Playerbots.h"
 
 class UnholyDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -24,7 +22,8 @@ private:
     static ActionNode* death_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "death strike",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -32,7 +31,8 @@ private:
     static ActionNode* ghoul_frenzy([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "ghoul frenzy",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -40,7 +40,8 @@ private:
     static ActionNode* corpse_explosion([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "corpse explosion",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -49,7 +50,8 @@ private:
     static ActionNode* scourge_strike([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "scourge strike",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -57,7 +59,8 @@ private:
     static ActionNode* icy_touch([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
-            /*P*/ { CreateNextAction<CastBloodPresenceAction>(1.0f) },
+            "icy touch",
+            /*P*/ { NextAction("blood presence") },
             /*A*/ {},
             /*C*/ {}
         );
@@ -72,11 +75,11 @@ UnholyDKStrategy::UnholyDKStrategy(PlayerbotAI* botAI) : GenericDKStrategy(botAI
 std::vector<NextAction> UnholyDKStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastDeathAndDecayAction>(ACTION_HIGH + 5.0f),
-        CreateNextAction<CastSummonGargoyleAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<CastHornOfWinterAction>(ACTION_DEFAULT + 0.2f),
-        CreateNextAction<CastDeathCoilAction>(ACTION_DEFAULT + 0.1f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("death and decay", ACTION_HIGH + 5),
+        NextAction("summon gargoyle", ACTION_DEFAULT + 0.4f),
+        NextAction("horn of winter", ACTION_DEFAULT + 0.2f),
+        NextAction("death coil", ACTION_DEFAULT + 0.1f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -86,38 +89,13 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "no pet",
-            {
-                CreateNextAction<CastRaiseDeadAction>(ACTION_NORMAL + 5.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "has pet",
-            {
-                CreateNextAction<TogglePetSpellAutoCastAction>(60.0f)
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "new pet",
-            {
-                CreateNextAction<SetPetStanceAction>(60.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
             "death and decay cooldown",
             {
-                CreateNextAction<CastGhoulFrenzyAction>(ACTION_DEFAULT + 0.9f),
-                CreateNextAction<CastScourgeStrikeAction>(ACTION_DEFAULT + 0.8f),
-                CreateNextAction<CastIcyTouchAction>(ACTION_DEFAULT + 0.7f),
-                CreateNextAction<CastBloodStrikeAction>(ACTION_DEFAULT + 0.6f),
-                CreateNextAction<CastPlagueStrikeAction>(ACTION_DEFAULT + 0.5f),
+                NextAction("ghoul frenzy", ACTION_DEFAULT + 0.9f),
+                NextAction("scourge strike", ACTION_DEFAULT + 0.8f),
+                NextAction("icy touch", ACTION_DEFAULT + 0.7f),
+                NextAction("blood strike", ACTION_DEFAULT + 0.6f),
+                NextAction("plague strike", ACTION_DEFAULT + 0.5f),
             }
         )
     );
@@ -126,7 +104,7 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "dd cd and no desolation",
             {
-                CreateNextAction<CastBloodStrikeAction>(ACTION_DEFAULT + 0.75f)
+                NextAction("blood strike", ACTION_DEFAULT + 0.75f)
             }
         )
     );
@@ -134,7 +112,7 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high frost rune",
             {
-                CreateNextAction<CastIcyTouchAction>(ACTION_NORMAL + 3.0f)
+                NextAction("icy touch", ACTION_NORMAL + 3)
             }
         )
     );
@@ -142,7 +120,7 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high blood rune",
             {
-                CreateNextAction<CastBloodStrikeAction>(ACTION_NORMAL + 2.0f)
+                NextAction("blood strike", ACTION_NORMAL + 2)
             }
         )
     );
@@ -150,23 +128,28 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high unholy rune",
             {
-                CreateNextAction<CastPlagueStrikeAction>(ACTION_NORMAL + 1.0f)
+                NextAction("plague strike", ACTION_NORMAL + 1)
             }
         )
     );
     triggers.push_back(
-        new TriggerNode(
-            "dd cd and plague strike 3s",
+        new TriggerNode("dd cd and plague strike 3s",
             {
-                CreateNextAction<CastPlagueStrikeAction>(ACTION_HIGH + 1.0f)
+                NextAction("plague strike", ACTION_HIGH + 1)
             }
         )
     );
     triggers.push_back(
-        new TriggerNode(
-            "dd cd and icy touch 3s",
+        new TriggerNode("dd cd and icy touch 3s",
             {
-                CreateNextAction<CastIcyTouchAction>(ACTION_HIGH + 2.0f)
+                NextAction("icy touch", ACTION_HIGH + 2)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode("no rune",
+            {
+                NextAction("empower rune weapon", ACTION_HIGH + 1)
             }
         )
     );
@@ -174,15 +157,14 @@ void UnholyDKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "army of the dead",
             {
-                CreateNextAction<CastArmyOfTheDeadAction>(ACTION_HIGH + 6.0f)
+                NextAction("army of the dead", ACTION_HIGH + 6)
             }
         )
     );
     triggers.push_back(
-        new TriggerNode(
-            "bone shield",
+        new TriggerNode("bone shield",
             {
-                CreateNextAction<CastBoneShieldAction>(ACTION_HIGH + 3.0f)
+                NextAction("bone shield", ACTION_HIGH + 3)
             }
         )
     );
@@ -194,7 +176,7 @@ void UnholyDKAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "loot available",
             {
-                CreateNextAction<CastCorpseExplosionAction>(ACTION_NORMAL + 1.0f)
+                NextAction("corpse explosion", ACTION_NORMAL + 1)
             }
         )
     );
@@ -202,8 +184,8 @@ void UnholyDKAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastDeathAndDecayAction>(ACTION_NORMAL + 3.0f),
-                CreateNextAction<CastCorpseExplosionAction>(ACTION_NORMAL + 3.0f)
+                NextAction("death and decay", ACTION_NORMAL + 3),
+                NextAction("corpse explosion", ACTION_NORMAL + 3)
             }
         )
     );

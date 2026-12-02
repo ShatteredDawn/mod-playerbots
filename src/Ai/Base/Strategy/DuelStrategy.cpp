@@ -5,34 +5,20 @@
 
 #include "DuelStrategy.h"
 
-#include "CreateNextAction.h"
-#include "AcceptDuelAction.h"
-#include "AttackAction.h"
+#include "Playerbots.h"
 
 void DuelStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     PassTroughStrategy::InitTriggers(triggers);
 
     triggers.push_back(
-        new TriggerNode(
-            "duel requested",
-            {
-                CreateNextAction<AcceptDuelAction>(relevance)
-            }
-        )
-    );
+        new TriggerNode("duel requested", { NextAction("accept duel", relevance) }));
     triggers.push_back(
-        new TriggerNode(
-            "no attackers",
-            {
-                CreateNextAction<AttackDuelOpponentAction>(70.0f)
-            }
-        )
-    );
+        new TriggerNode("no attackers", { NextAction("attack duel opponent", 70.0f) }));
 }
 
 DuelStrategy::DuelStrategy(PlayerbotAI* botAI) : PassTroughStrategy(botAI) {}
 
-void StartDuelStrategy::InitTriggers(std::vector<TriggerNode*>&) {}
+void StartDuelStrategy::InitTriggers(std::vector<TriggerNode*>& triggers) {}
 
 StartDuelStrategy::StartDuelStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}

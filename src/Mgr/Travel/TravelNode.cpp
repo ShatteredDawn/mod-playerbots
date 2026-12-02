@@ -7,12 +7,10 @@
 
 #include <iomanip>
 #include <regex>
-#include <unordered_set>
 
 #include "BudgetValues.h"
 #include "PathGenerator.h"
 #include "Playerbots.h"
-#include "RaceMgr.h"
 #include "ServerFacade.h"
 #include "TransportMgr.h"
 
@@ -56,7 +54,7 @@ void TravelNodePath::calculateCost(bool distanceOnly)
         {
             for (CreatureData const* cData : point.getCreaturesNear(50))  // Agro radius + 5
             {
-                CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(cData->id);
+                CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(cData->id1);
                 if (cInfo)
                 {
                     FactionTemplateEntry const* factionEntry = sFactionTemplateStore.LookupEntry(cInfo->faction);
@@ -366,7 +364,7 @@ std::vector<TravelNode*> TravelNode::getNodeMap(bool importantOnly, std::vector<
         }
     }
 
-    return closeList;
+    return std::move(closeList);
 }
 
 bool TravelNode::isUselessLink(TravelNode* farNode)
@@ -1137,7 +1135,7 @@ std::vector<TravelNode*> TravelNodeMap::getNodes(WorldPosition pos, float range)
               [pos](TravelNode* i, TravelNode* j)
               { return i->getPosition()->distance(pos) < j->getPosition()->distance(pos); });
 
-    return retVec;
+    return std::move(retVec);
 }
 
 TravelNode* TravelNodeMap::getNode(WorldPosition pos, [[maybe_unused]] std::vector<WorldPosition>& ppath, Unit* bot,
@@ -1597,7 +1595,7 @@ void TravelNodeMap::generateNpcNodes()
         WorldPosition guidP(creatureData->mapid, creatureData->posX, creatureData->posY, creatureData->posZ,
                             creatureData->orientation);
 
-        CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(creatureData->id);
+        CreatureTemplate const* cInfo = sObjectMgr->GetCreatureTemplate(creatureData->id1);
         if (!cInfo)
             continue;
 
@@ -1662,7 +1660,7 @@ void TravelNodeMap::generateStartNodes()
     startNames[RACE_GNOME] = "Dwarf and Gnome";
     startNames[RACE_TROLL] = "Orc and Troll";
 
-    for (uint32 i = 0; i < RaceMgr::instance()->GetMaxRaces(); i++)
+    for (uint32 i = 0; i < MAX_RACES; i++)
     {
         for (uint32 j = 0; j < MAX_CLASSES; j++)
         {
@@ -1754,75 +1752,188 @@ void TravelNodeMap::generateTransportNodes()
     for (auto const& itr : *sObjectMgr->GetGameObjectTemplates())
     {
         GameObjectTemplate const* data = &itr.second;
-        if (!data || (data->type != GAMEOBJECT_TYPE_TRANSPORT && data->type != GAMEOBJECT_TYPE_MO_TRANSPORT))
-            continue;
-
-        uint32 pathId = data->moTransport.taxiPathId;
-        float moveSpeed = data->moTransport.moveSpeed;
-        if (pathId >= sTaxiPathNodesByPath.size())
-            continue;
-
-        TaxiPathNodeList const& path = sTaxiPathNodesByPath[pathId];
-
-        // Keep only transports with taxi paths (boats/zeppelins).
-        if (path.empty())
-            continue;
-
-        std::vector<WorldPosition> ppath;
-        TravelNode* prevNode = nullptr;
-
-        // Loop over the path and connect stop locations.
-        for (auto& p : path)
+        if (data && (data->type == GAMEOBJECT_TYPE_TRANSPORT || data->type == GAMEOBJECT_TYPE_MO_TRANSPORT))
         {
-            WorldPosition pos = WorldPosition(p->mapid, p->x, p->y, p->z, 0);
+            TransportAnimation const* animation = sTransportMgr->GetTransportAnimInfo(itr.first);
 
-            if (prevNode)
-                ppath.push_back(pos);
+            uint32 pathId = data->moTransport.taxiPathId;
+            float moveSpeed = data->moTransport.moveSpeed;
+            if (pathId >= sTaxiPathNodesByPath.size())
+                continue;
 
-            if (p->delay > 0)
+            TaxiPathNodeList const& path = sTaxiPathNodesByPath[pathId];
+
+            std::vector<WorldPosition> ppath;
+            TravelNode* prevNode = nullptr;
+
+            // Elevators/Trams
+            if (path.empty())
             {
-                TravelNode* node = TravelNodeMap::instance().addNode(pos, data->name, true, true, true, itr.first);
-
-                if (!prevNode)
+                if (animation)
                 {
-                    ppath.push_back(pos);
+                    TransportPathContainer aPath = animation->Path;
+                    float timeStart;
+
+                    for (auto& transport : WorldPosition().getGameObjectsNear(0, itr.first))
+                    {
+                        prevNode = nullptr;
+                        WorldPosition basePos(transport->mapid, transport->posX, transport->posY, transport->posZ,
+                                              transport->orientation);
+                        WorldPosition lPos = WorldPosition();
+
+                        for (auto& p : aPath)
+                        {
+                            float dx = -1 * p.second->X;
+                            float dy = -1 * p.second->Y;
+
+                            WorldPosition pos =
+                                WorldPosition(basePos.getMapId(), basePos.getX() + dx, basePos.getY() + dy,
+                                              basePos.getZ() + p.second->Z, basePos.getO());
+
+                            if (prevNode)
+                            {
+                                ppath.push_back(pos);
+                            }
+
+                            if (pos.distance(&lPos) == 0)
+                            {
+                                TravelNode* node =
+                                    TravelNodeMap::instance().addNode(pos, data->name, true, true, true, itr.first);
+
+                                if (!prevNode)
+                                {
+                                    ppath.push_back(pos);
+                                    timeStart = p.second->TimeSeg;
+                                }
+                                else
+                                {
+                                    float totalTime = (p.second->TimeSeg - timeStart) / 1000.0f;
+
+                                    TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport,
+                                                              itr.first, true);
+                                    node->setPathTo(prevNode, travelPath);
+                                    ppath.clear();
+                                    ppath.push_back(pos);
+                                    timeStart = p.second->TimeSeg;
+                                }
+
+                                prevNode = node;
+                            }
+
+                            lPos = pos;
+                        }
+
+                        if (prevNode)
+                        {
+                            for (auto& p : aPath)
+                            {
+                                float dx = -1 * p.second->X;
+                                float dy = -1 * p.second->Y;
+                                WorldPosition pos =
+                                    WorldPosition(basePos.getMapId(), basePos.getX() + dx, basePos.getY() + dy,
+                                                  basePos.getZ() + p.second->Z, basePos.getO());
+
+                                ppath.push_back(pos);
+
+                                if (pos.distance(&lPos) == 0)
+                                {
+                                    TravelNode* node =
+                                        TravelNodeMap::instance().addNode(pos, data->name, true, true, true, itr.first);
+                                    if (node != prevNode)
+                                    {
+                                        if (p.second->TimeSeg < timeStart)
+                                            timeStart = 0;
+
+                                        float totalTime = (p.second->TimeSeg - timeStart) / 1000.0f;
+
+                                        TravelNodePath travelPath(0.1f, totalTime, (uint8)TravelNodePathType::transport,
+                                                                  itr.first, true);
+                                        travelPath.setPath(ppath);
+                                        node->setPathTo(prevNode, travelPath);
+                                        ppath.clear();
+                                        ppath.push_back(pos);
+                                        timeStart = p.second->TimeSeg;
+                                    }
+                                }
+
+                                lPos = pos;
+                            }
+                        }
+
+                        ppath.clear();
+                    }
                 }
-                else
+            }
+            else  // Boats/Zepelins
+            {
+                // Loop over the path and connect stop locations.
+                for (auto& p : path)
                 {
-                    TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first, true);
-                    travelPath.setPathAndCost(ppath, moveSpeed);
-                    node->setPathTo(prevNode, travelPath);
-                    ppath.clear();
-                    ppath.push_back(pos);
+                    WorldPosition pos = WorldPosition(p->mapid, p->x, p->y, p->z, 0);
+
+                    // if (data->displayId == 3015)
+                    //     pos.setZ(pos.getZ() + 6.0f);
+                    // else if (data->displayId == 3031)
+                    //     pos.setZ(pos.getZ() - 17.0f);
+
+                    if (prevNode)
+                    {
+                        ppath.push_back(pos);
+                    }
+
+                    if (p->delay > 0)
+                    {
+                        TravelNode* node = TravelNodeMap::instance().addNode(pos, data->name, true, true, true, itr.first);
+
+                        if (!prevNode)
+                        {
+                            ppath.push_back(pos);
+                        }
+                        else
+                        {
+                            TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first, true);
+                            travelPath.setPathAndCost(ppath, moveSpeed);
+                            node->setPathTo(prevNode, travelPath);
+                            ppath.clear();
+                            ppath.push_back(pos);
+                        }
+
+                        prevNode = node;
+                    }
                 }
 
-                prevNode = node;
+                if (prevNode)
+                {
+                    // Continue from start until first stop and connect to end.
+                    for (auto& p : path)
+                    {
+                        WorldPosition pos = WorldPosition(p->mapid, p->x, p->y, p->z, 0);
+
+                        // if (data->displayId == 3015)
+                        //     pos.setZ(pos.getZ() + 6.0f);
+                        // else if (data->displayId == 3031)
+                        //     pos.setZ(pos.getZ() - 17.0f);
+
+                        ppath.push_back(pos);
+
+                        if (p->delay > 0)
+                        {
+                            TravelNode* node = TravelNodeMap::instance().getNode(pos, nullptr, 5.0f);
+
+                            if (node != prevNode)
+                            {
+                                TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first,
+                                                          true);
+                                travelPath.setPathAndCost(ppath, moveSpeed);
+
+                                node->setPathTo(prevNode, travelPath);
+                            }
+                        }
+                    }
+                }
+                ppath.clear();
             }
         }
-
-        if (!prevNode)
-            continue;
-
-        // Continue from start until first stop and connect to end.
-        for (auto& p : path)
-        {
-            WorldPosition pos = WorldPosition(p->mapid, p->x, p->y, p->z, 0);
-            ppath.push_back(pos);
-
-            if (p->delay > 0)
-            {
-                TravelNode* node = TravelNodeMap::instance().getNode(pos, nullptr, 5.0f);
-
-                if (node != prevNode)
-                {
-                    TravelNodePath travelPath(0.1f, 0.0, (uint8)TravelNodePathType::transport, itr.first, true);
-                    travelPath.setPathAndCost(ppath, moveSpeed);
-
-                    node->setPathTo(prevNode, travelPath);
-                }
-            }
-        }
-        ppath.clear();
     }
 }
 
@@ -2446,128 +2557,4 @@ WorldPosition TravelNodeMap::getMapOffset(uint32 mapId)
     }
 
     return WorldPosition(mapId, 0, 0, 0, 0);
-}
-
-// ============================================================
-// TravelNodeMap taxi graph (BFS-based flight path lookup)
-// ============================================================
-
-void TravelNodeMap::InitTaxiGraph()
-{
-    BuildTaxiGraph();
-    ComputeAllPaths();
-}
-
-std::vector<uint32> TravelNodeMap::FindTaxiPath(uint32 fromNode, uint32 toNode)
-{
-    if (fromNode == toNode)
-        return {};
-
-    TaxiNodesEntry const* startNode = sTaxiNodesStore.LookupEntry(fromNode);
-    TaxiNodesEntry const* endNode = sTaxiNodesStore.LookupEntry(toNode);
-
-    if (!startNode || !endNode || startNode->map_id != endNode->map_id)
-        return {};
-
-    auto cacheItr = taxiPathCache.find(fromNode);
-    if (cacheItr == taxiPathCache.end())
-        return {};
-
-    auto toNodeItr = cacheItr->second.find(toNode);
-    if (toNodeItr == cacheItr->second.end())
-        return {};
-
-    return toNodeItr->second;
-}
-
-void TravelNodeMap::BuildTaxiGraph()
-{
-    taxiGraph.clear();
-    std::unordered_map<uint32, std::unordered_set<uint32>> tempGraph;
-    for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
-    {
-        TaxiPathEntry const* path = sTaxiPathStore.LookupEntry(i);
-        if (!path)
-            continue;
-
-        if (path->to == 0 || path->to == uint32(-1))
-            continue;
-
-        tempGraph[path->from].insert(path->to);
-        tempGraph[path->to].insert(path->from);
-    }
-    for (auto const& [node, neighbors] : tempGraph)
-        taxiGraph[node] = std::vector<uint32>(neighbors.begin(), neighbors.end());
-}
-
-void TravelNodeMap::ComputeAllPaths()
-{
-    std::set<uint32> allNodes;
-    for (auto const& [source, neighbors] : taxiGraph)
-        allNodes.insert(source);
-
-    for (uint32 source : allNodes)
-    {
-        auto parentMap = BFS(source);
-
-        for (uint32 target : allNodes)
-        {
-            if (source == target)
-                continue;
-
-            auto path = BuildPath(source, target, parentMap);
-            if (!path.empty())
-                taxiPathCache[source][target] = path;
-        }
-    }
-}
-
-std::unordered_map<uint32, uint32> TravelNodeMap::BFS(uint32 fromNode)
-{
-    std::queue<uint32> workQueue;
-    std::unordered_set<uint32> visited;
-    std::unordered_map<uint32, uint32> parentMap;
-
-    workQueue.push(fromNode);
-    visited.insert(fromNode);
-    parentMap[fromNode] = 0;
-
-    while (!workQueue.empty())
-    {
-        uint32 current = workQueue.front();
-        workQueue.pop();
-
-        for (uint32 next : taxiGraph.at(current))
-        {
-            if (visited.count(next))
-                continue;
-
-            visited.insert(next);
-            parentMap[next] = current;
-            workQueue.push(next);
-        }
-    }
-    return parentMap;
-}
-
-std::vector<uint32> TravelNodeMap::BuildPath(uint32 fromNode, uint32 toNode,
-                                              const std::unordered_map<uint32, uint32>& parentMap)
-{
-    if (!parentMap.count(toNode))
-        return {}; // unreachable
-
-    std::vector<uint32> path;
-    uint32 current = toNode;
-    while (current != fromNode)
-    {
-        path.push_back(current);
-        auto it = parentMap.find(current);
-        if (it == parentMap.end() || it->second == 0)
-            break;
-        current = it->second;
-    }
-
-    path.push_back(fromNode);
-    std::reverse(path.begin(), path.end());
-    return path;
 }

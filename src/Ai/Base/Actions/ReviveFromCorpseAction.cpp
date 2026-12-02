@@ -5,12 +5,11 @@
 
 #include "ReviveFromCorpseAction.h"
 
-#include "CreateNextAction.h"
 #include "Event.h"
 #include "FleeManager.h"
 #include "GameGraveyard.h"
 #include "MapMgr.h"
-#include "PlayerbotTextMgr.h"
+#include "PlayerbotFactory.h"
 #include "Playerbots.h"
 #include "RandomPlayerbotMgr.h"
 #include "ServerFacade.h"
@@ -58,7 +57,7 @@ bool ReviveFromCorpseAction::Execute(Event event)
 
         if (dCount >= 5)
         {
-            return botAI->DoSpecificAction(CreateNextAction<SpiritHealerAction>(1.0f).factory);
+            return botAI->DoSpecificAction("spirit healer");
         }
     }
 
@@ -75,7 +74,7 @@ bool ReviveFromCorpseAction::Execute(Event event)
     return true;
 }
 
-bool FindCorpseAction::Execute(Event)
+bool FindCorpseAction::Execute(Event event)
 {
     if (bot->InBattleground())
         return false;
@@ -190,7 +189,7 @@ bool FindCorpseAction::Execute(Event)
 
             if (!moved)
             {
-                moved = botAI->DoSpecificAction(CreateNextAction<SpiritHealerAction>(1.0f).factory, Event(), true);
+                moved = botAI->DoSpecificAction("spirit healer", Event(), true);
             }
         }
     }
@@ -253,9 +252,9 @@ GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
     std::vector<uint32> races;
 
     if (bot->GetTeamId() == TEAM_ALLIANCE)
-        races = {RACE_HUMAN, RACE_DWARF, RACE_GNOME, RACE_NIGHTELF, RACE_DRAENEI};
+        races = {RACE_HUMAN, RACE_DWARF, RACE_GNOME, RACE_NIGHTELF};
     else
-        races = {RACE_ORC, RACE_TROLL, RACE_TAUREN, RACE_UNDEAD_PLAYER, RACE_BLOODELF};
+        races = {RACE_ORC, RACE_TROLL, RACE_TAUREN, RACE_UNDEAD_PLAYER};
 
     float graveDistance = -1;
 
@@ -294,7 +293,7 @@ GraveyardStruct const* SpiritHealerAction::GetGrave(bool startZone)
     return ClosestGrave;
 }
 
-bool SpiritHealerAction::Execute(Event)
+bool SpiritHealerAction::Execute(Event event)
 {
     Corpse* corpse = bot->GetCorpse();
     if (!corpse)
@@ -324,7 +323,7 @@ bool SpiritHealerAction::Execute(Event)
                 bot->SpawnCorpseBones();
                 context->GetValue<Unit*>("current target")->Set(nullptr);
                 bot->SetTarget();
-                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("hello", "Hello", {}));
+                botAI->TellMaster("Hello");
 
                 if (dCount > 20)
                     context->GetValue<uint32>("death count")->Set(0);

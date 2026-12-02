@@ -7,7 +7,6 @@
 #define _PLAYERBOT_TRAVELMGR_H
 
 #include <boost/functional/hash.hpp>
-#include <map>
 #include <random>
 
 #include "AiObject.h"
@@ -16,7 +15,6 @@
 #include "GridDefines.h"
 #include "PlayerbotAIConfig.h"
 
-class Creature;
 class GuidPosition;
 class ObjectGuid;
 class Quest;
@@ -187,7 +185,8 @@ public:
     // Quick square distance in 2d plane.
     float sqDistance2d(WorldPosition center)
     {
-        return GetExactDist2dSq(center.GetPositionX(), center.GetPositionY());
+        return (getX() - center.getX()) * (getX() - center.getX()) +
+               (getY() - center.getY()) * (getY() - center.getY());
     }
 
     // Quick square distance calculation without map check. Used for getting the minimum distant points.
@@ -200,7 +199,8 @@ public:
 
     float sqDistance2d(WorldPosition* center)
     {
-        return GetExactDist2dSq(center->GetPositionX(), center->GetPositionY());
+        return (getX() - center->getX()) * (getX() - center->getX()) +
+               (getY() - center->getY()) * (getY() - center->getY());
     }
 
     float sqDistance(WorldPosition* center)
@@ -247,7 +247,7 @@ public:
     MapEntry const* getMapEntry();
     uint32 getInstanceId();
     Map* getMap();
-    [[nodiscard]] float getHeight();
+    float getHeight();  // remove const - whipowill
 
     std::set<Transport*> getTransports(uint32 entry = 0);
 
@@ -412,8 +412,8 @@ public:
     GuidPosition(WorldObject* wo);
     GuidPosition(CreatureData const& creData);
     GuidPosition(GameObjectData const& goData);
-    [[nodiscard]] const CreatureTemplate* GetCreatureTemplate() const;
-    [[nodiscard]] const GameObjectTemplate* GetGameObjectTemplate() const;
+    CreatureTemplate const* GetCreatureTemplate();
+    GameObjectTemplate const* GetGameObjectTemplate();
 
     WorldObject* GetWorldObject();
     GameObject* GetGameObject();
@@ -856,16 +856,6 @@ public:
     void Clear();
     void LoadQuestTravelTable();
 
-    // Navigation
-    void Init();
-    Creature* GetNearestFlightMaster(Player* bot);
-    ObjectGuid GetNearestFlightMasterGuid(Player* bot);
-    std::vector<std::vector<uint32>> GetOptimalFlightDestinations(Player* bot);
-    const std::vector<WorldLocation> GetTeleportLocations(Player* bot);
-    const std::vector<WorldLocation> GetTravelHubs(Player* bot);
-    std::vector<WorldLocation> GetCityLocations(Player* bot);
-    const std::vector<WorldLocation>& GetLocsPerLevelCache(uint8 level) { return locsPerLevelCache[level]; }
-
     template <class D, class W, class URBG>
     void weighted_shuffle(D first, D last, W first_weight, W last_weight, URBG&& g)
     {
@@ -955,37 +945,6 @@ private:
 
     TravelMgr(TravelMgr&&) = delete;
     TravelMgr& operator=(TravelMgr&&) = delete;
-
-    // Navigation initialization
-    void PrepareZone2LevelBracket();
-    void PrepareDestinationCache();
-
-    // Internal types
-    struct LevelBracket
-    {
-        uint32 low;
-        uint32 high;
-        bool InsideBracket(uint32 val) const { return val >= low && val <= high; }
-    };
-
-    struct BankerLocation
-    {
-        WorldLocation loc;
-        uint32 entry;
-    };
-
-    // Navigation caches
-    std::map<uint32, WorldPosition> allianceFlightMasterCache;
-    std::map<uint32, WorldPosition> hordeFlightMasterCache;
-    std::map<uint8, std::vector<WorldLocation>> allianceHubsPerLevelCache;
-    std::map<uint8, std::vector<WorldLocation>> hordeHubsPerLevelCache;
-    std::map<uint8, std::vector<BankerLocation>> bankerLocsPerLevelCache;
-    std::unordered_map<uint32, WorldLocation> bankerEntryToLocation;
-    std::map<uint8, std::vector<WorldLocation>> locsPerLevelCache;
-    std::unordered_map<uint32, std::vector<WorldLocation>> creatureSpawnsByTemplate;
-    std::map<uint32, LevelBracket> zone2LevelBracket;
 };
-
-#define sTravelMgr TravelMgr::instance()
 
 #endif

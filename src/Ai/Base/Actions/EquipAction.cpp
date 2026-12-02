@@ -6,15 +6,13 @@
 #include "EquipAction.h"
 #include <utility>
 
-#include "AiObjectContext.h"
 #include "Event.h"
 #include "ItemCountValue.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
-#include "PlayerbotAI.h"
+#include "Playerbots.h"
 #include "StatsWeightCalculator.h"
 #include "ItemPackets.h"
-#include "RandomPlayerbotMgr.h"
 
 bool EquipAction::Execute(Event event)
 {
@@ -87,8 +85,8 @@ void EquipAction::EquipItem(Item* item)
     if (itemProto->Class == ITEM_CLASS_CONTAINER)
     {
         // Attempt to equip as a bag
+        Bag* pBag = reinterpret_cast<Bag*>(item);
         uint8 newBagSlot = GetSmallestBagSlot();
-
         if (newBagSlot > 0)
         {
             uint16 src = ((bagIndex << 8) | slot);
@@ -156,11 +154,9 @@ void EquipAction::EquipItem(Item* item)
             calculator.SetOverflowPenalty(false);
 
             // Calculate item scores once and store them
-            float newItemScore = calculator.CalculateItem(itemId, item->GetItemRandomPropertyId());
-            float mainHandScore = mainHandItem
-                ? calculator.CalculateItem(mainHandItem->GetTemplate()->ItemId, mainHandItem->GetItemRandomPropertyId()) : 0.0f;
-            float offHandScore = offHandItem
-                ? calculator.CalculateItem(offHandItem->GetTemplate()->ItemId, offHandItem->GetItemRandomPropertyId()) : 0.0f;
+            float newItemScore = calculator.CalculateItem(itemId);
+            float mainHandScore = mainHandItem ? calculator.CalculateItem(mainHandItem->GetTemplate()->ItemId) : 0.0f;
+            float offHandScore = offHandItem ? calculator.CalculateItem(offHandItem->GetTemplate()->ItemId) : 0.0f;
 
             // Determine where this weapon can go
             bool canGoMain = (invType == INVTYPE_WEAPON ||
@@ -334,137 +330,85 @@ void EquipAction::EquipItem(Item* item)
 
 ItemIds EquipAction::SelectInventoryItemsToEquip()
 {
-    CollectItemsVisitor visitor{};
+    CollectItemsVisitor visitor;
+    IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
 
-    this->IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
-
-    ItemIds items{};
-
-    for (const Item* const item : visitor.items)
+    ItemIds items;
+    for (auto i = visitor.items.begin(); i != visitor.items.end(); ++i)
     {
-        if (item == nullptr)
-        {
+        Item* item = *i;
+        if (!item)
             continue;
-        }
 
-        const ItemTemplate* const itemTemplate = item->GetTemplate();
-
-        if (itemTemplate == nullptr)
-        {
+        ItemTemplate const* itemTemplate = item->GetTemplate();
+        if (!itemTemplate)
             continue;
-        }
 
         //TODO Expand to Glyphs and Gems, that can be placed in equipment
         //Pre-filter non-equipable items
         if (itemTemplate->InventoryType == INVTYPE_NON_EQUIP)
-        {
             continue;
-        }
 
-        const int32_t randomProperty = item->GetItemRandomPropertyId();
-        const uint32_t itemId = item->GetTemplate()->ItemId;
-
-        std::string itemUsageParam = std::to_string(itemId);
-
+        int32 randomProperty = item->GetItemRandomPropertyId();
+        uint32 itemId = item->GetTemplate()->ItemId;
+        std::string itemUsageParam;
         if (randomProperty != 0)
-        {
-            itemUsageParam += "," + std::to_string(randomProperty);
-        }
+            itemUsageParam = std::to_string(itemId) + "," + std::to_string(randomProperty);
+        else
+            itemUsageParam = std::to_string(itemId);
 
-        Value<ItemUsage>* const itemUsageValue = this->context->GetValue<ItemUsage>("item usage", itemUsageParam);
-
-        if (itemUsageValue == nullptr)
-        {
-            continue;
-        }
-
-        const ItemUsage usage = itemUsageValue->Get();
-
+        ItemUsage usage = AI_VALUE2(ItemUsage, "item upgrade", itemUsageParam);
         if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
-        {
             items.insert(itemId);
-        }
     }
-
     return items;
 }
 
-bool EquipUpgradesPacketAction::Execute(Event event)
+bool EquipUpgradesTriggeredAction::Execute(Event event)
 {
-    if (!PlayerbotAIConfig::instance().autoEquipUpgradeLoot && !RandomPlayerbotMgr::instance().IsRandomBot(bot))
-    {
+    if (!sPlayerbotAIConfig.autoEquipUpgradeLoot && !sRandomPlayerbotMgr.IsRandomBot(bot))
         return false;
-    }
 
-    const std::string& source = event.GetSource();
-
-    if (source == "trade status")
+    if (event.GetSource() == "trade status")
     {
-        WorldPacket packet{event.getPacket()};
-        uint32 status{};
-
-        packet.rpos(0);
-        packet >> status;
+        WorldPacket p(event.getPacket());
+        p.rpos(0);
+        uint32 status;
+        p >> status;
 
         if (status != TRADE_STATUS_TRADE_ACCEPT)
-        {
             return false;
-        }
     }
 
-    if (source == "item push result")
+    if (event.GetSource() == "item push result")
     {
-        WorldPacket packet{event.getPacket()};
-        ObjectGuid playerGuid{};
-        uint32_t received{};
-        uint32_t created{};
-        uint32_t sendChatMessage{};
-        uint32_t itemSlot{};
-        uint32_t itemId{};
-        uint8_t bagSlot{};
+        WorldPacket p(event.getPacket());
+        p.rpos(0);
+        ObjectGuid playerGuid;
+        uint32 received, created, sendChatMessage, itemSlot, itemId;
+        uint8 bagSlot;
 
-        packet.rpos(0);
+        p >> playerGuid;
+        p >> received;
+        p >> created;
+        p >> sendChatMessage;
+        p >> bagSlot;
+        p >> itemSlot;
+        p >> itemId;
 
-        packet >> playerGuid;
-        packet >> received;
-        packet >> created;
-        packet >> sendChatMessage;
-        packet >> bagSlot;
-        packet >> itemSlot;
-        packet >> itemId;
-
-        ObjectMgr* const objectMgr = ObjectMgr::instance();
-
-        if (objectMgr == nullptr)
-        {
+        ItemTemplate const* item = sObjectMgr->GetItemTemplate(itemId);
+        if (item->InventoryType == INVTYPE_NON_EQUIP)
             return false;
-        }
-
-        const ItemTemplate* const itemTemplate = objectMgr->GetItemTemplate(itemId);
-
-        if (itemTemplate == nullptr)
-        {
-            return false;
-        }
-
-        if (itemTemplate->InventoryType == INVTYPE_NON_EQUIP)
-        {
-            return false;
-        }
     }
 
-    ItemIds items = this->SelectInventoryItemsToEquip();
-
-    this->EquipItems(items);
-
+    ItemIds items = SelectInventoryItemsToEquip();
+    EquipItems(items);
     return true;
 }
 
-bool EquipUpgradeAction::Execute(Event)
+bool EquipUpgradeAction::Execute(Event event)
 {
-    ItemIds items = this->SelectInventoryItemsToEquip();
-
-    this->EquipItems(items);
-
+    ItemIds items = SelectInventoryItemsToEquip();
+    EquipItems(items);
     return true;
 }

@@ -5,16 +5,15 @@
 
 #include "FollowMasterStrategy.h"
 
-#include "CreateNextAction.h"
-#include "FollowActions.h"
+#include "Playerbots.h"
 
 std::vector<NextAction> FollowMasterStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<FollowAction>(1.0f)
+        NextAction("follow", 1.0f)
     };
 }
 
-void FollowMasterStrategy::InitTriggers(std::vector<TriggerNode*>&)
+void FollowMasterStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
 }

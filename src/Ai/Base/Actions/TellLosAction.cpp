@@ -4,10 +4,11 @@
  */
 
 #include "TellLosAction.h"
+#include <istream>
 #include <sstream>
 
 #include "ChatHelper.h"
-#include "DynamicObject.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "ItemTemplate.h"
 #include "ObjectMgr.h"
@@ -76,7 +77,7 @@ void TellLosAction::ListGameObjects(std::string const title, GuidVector gos)
     }
 }
 
-bool TellAuraAction::Execute(Event)
+bool TellAuraAction::Execute(Event event)
 {
     botAI->TellMaster("--- Auras ---");
     sLog->outMessage("playerbot", LOG_LEVEL_DEBUG, "--- Auras ---");
@@ -96,6 +97,7 @@ bool TellAuraAction::Execute(Event)
         std::string caster_name = caster ? caster->GetName() : "unknown";
         bool is_area = aura->IsArea();
         int32 duration = aura->GetDuration();
+        const SpellInfo* spellInfo = aura->GetSpellInfo();
         int32 spellId = aura->GetSpellInfo()->Id;
         bool isPositive = aura->GetSpellInfo()->IsPositive();
         sLog->outMessage("playerbot", LOG_LEVEL_DEBUG,
@@ -128,7 +130,7 @@ bool TellAuraAction::Execute(Event)
     return true;
 }
 
-bool TellEstimatedDpsAction::Execute(Event)
+bool TellEstimatedDpsAction::Execute(Event event)
 {
     float dps = AI_VALUE(float, "estimated group dps");
     botAI->TellMaster("Estimated Group DPS: " + std::to_string(dps));

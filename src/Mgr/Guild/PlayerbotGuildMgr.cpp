@@ -150,10 +150,13 @@ void PlayerbotGuildMgr::OnGuildUpdate(Guild* guild)
 
 void PlayerbotGuildMgr::ResetGuildCache()
 {
-    _guildCache.clear();
-
-    for (auto& nameEntry : _guildNames)
-        nameEntry.second = true;
+    for (auto it = _guildCache.begin(); it != _guildCache.end();)
+    {
+        GuildCache& cached = it->second;
+        cached.memberCount = 0;
+        cached.faction = 2;
+        cached.status = 0;
+    }
 }
 
 void PlayerbotGuildMgr::LoadGuildNames()

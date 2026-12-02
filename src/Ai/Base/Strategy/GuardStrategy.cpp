@@ -5,14 +5,13 @@
 
 #include "GuardStrategy.h"
 
-#include "CreateNextAction.h"
-#include "PositionAction.h"
+#include "Playerbots.h"
 
 std::vector<NextAction> GuardStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<GuardAction>(4.0f)
+        NextAction("guard", 4.0f)
     };
 }
 
-void GuardStrategy::InitTriggers(std::vector<TriggerNode*>&) {}
+void GuardStrategy::InitTriggers(std::vector<TriggerNode*>& triggers) {}

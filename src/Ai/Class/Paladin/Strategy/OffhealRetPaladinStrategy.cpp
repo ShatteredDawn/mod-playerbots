@@ -4,10 +4,9 @@
  */
 
 #include "OffhealRetPaladinStrategy.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "PaladinActions.h"
-#include "ReachTargetActions.h"
+
+#include "Playerbots.h"
+#include "Strategy.h"
 
 class OffhealRetPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -19,14 +18,17 @@ public:
         creators["seal of vengeance"] = &seal_of_vengeance;
         creators["seal of command"] = &seal_of_command;
         creators["blessing of might"] = &blessing_of_might;
+        creators["crusader strike"] = &crusader_strike;
+        creators["divine plea"] = &divine_plea;
     }
 
 private:
     static ActionNode* retribution_aura([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "retribution aura",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastDevotionAuraAction>(1.0f) },
+            /*A*/ { NextAction("devotion aura") },
             /*C*/ {}
         );
     }
@@ -34,8 +36,9 @@ private:
     static ActionNode* seal_of_corruption([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of corruption",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfVengeanceAction>(1.0f) },
+            /*A*/ { NextAction("seal of vengeance") },
             /*C*/ {}
         );
     }
@@ -43,8 +46,9 @@ private:
     static ActionNode* seal_of_vengeance([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of vengeance",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfCommandAction>(1.0f) },
+            /*A*/ { NextAction("seal of command") },
             /*C*/ {}
         );
     }
@@ -52,8 +56,9 @@ private:
     static ActionNode* seal_of_command([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "seal of command",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastSealOfRighteousnessAction>(1.0f) },
+            /*A*/ { NextAction("seal of righteousness") },
             /*C*/ {}
         );
     }
@@ -61,8 +66,29 @@ private:
     static ActionNode* blessing_of_might([[maybe_unused]] PlayerbotAI* botAI)
     {
         return new ActionNode(
+            "blessing of might",
             /*P*/ {},
-            /*A*/ { CreateNextAction<CastBlessingOfKingsAction>(1.0f) },
+            /*A*/ { NextAction("blessing of kings") },
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* crusader_strike([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "crusader strike",
+            /*P*/ {},
+            /*A*/ {},
+            /*C*/ {}
+        );
+    }
+
+    static ActionNode* divine_plea([[maybe_unused]] PlayerbotAI* botAI)
+    {
+        return new ActionNode(
+            "divine plea",
+            /*P*/ {},
+            /*A*/ {},
             /*C*/ {}
         );
     }
@@ -76,11 +102,11 @@ OffhealRetPaladinStrategy::OffhealRetPaladinStrategy(PlayerbotAI* botAI) : Gener
 std::vector<NextAction> OffhealRetPaladinStrategy::getDefaultActions()
 {
     return {
-        CreateNextAction<CastHammerOfWrathAction>(ACTION_DEFAULT + 0.6f),
-        CreateNextAction<CastJudgementOfWisdomAction>(ACTION_DEFAULT + 0.5f),
-        CreateNextAction<CastCrusaderStrikeAction>(ACTION_DEFAULT + 0.4f),
-        CreateNextAction<CastDivineStormAction>(ACTION_DEFAULT + 0.3f),
-        CreateNextAction<MeleeAction>(ACTION_DEFAULT)
+        NextAction("hammer of wrath", ACTION_DEFAULT + 0.6f),
+        NextAction("judgement of wisdom", ACTION_DEFAULT + 0.5f),
+        NextAction("crusader strike", ACTION_DEFAULT + 0.4f),
+        NextAction("divine storm", ACTION_DEFAULT + 0.3f),
+        NextAction("melee", ACTION_DEFAULT)
     };
 }
 
@@ -93,7 +119,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "seal",
             {
-                CreateNextAction<CastSealOfCorruptionAction>(ACTION_HIGH)
+                NextAction("seal of corruption", ACTION_HIGH)
             }
         )
     );
@@ -101,8 +127,8 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastSealOfWisdomAction>(ACTION_HIGH + 5.0f),
-                CreateNextAction<CastDivinePleaAction>(ACTION_HIGH + 4.0f)
+                NextAction("seal of wisdom", ACTION_HIGH + 5),
+                NextAction("divine plea", ACTION_HIGH + 4)
             }
         )
     );
@@ -110,7 +136,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "art of war",
             {
-                CreateNextAction<CastExorcismAction>(ACTION_HIGH + 1.0f)
+                NextAction("exorcism", ACTION_HIGH + 1)
             }
         )
     );
@@ -118,7 +144,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "avenging wrath",
             {
-                CreateNextAction<CastAvengingWrathAction>(ACTION_HIGH + 2.0f)
+                NextAction("avenging wrath", ACTION_HIGH + 2)
             }
         )
     );
@@ -126,8 +152,8 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "medium aoe",
             {
-                CreateNextAction<CastDivineStormAction>(ACTION_HIGH + 4.0f),
-                CreateNextAction<CastConsecrationAction>(ACTION_HIGH + 3.0f)
+                NextAction("divine storm", ACTION_HIGH + 4),
+                NextAction("consecration", ACTION_HIGH + 3)
             }
         )
     );
@@ -135,7 +161,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "enemy out of melee",
             {
-                CreateNextAction<ReachMeleeAction>(ACTION_HIGH + 1.0f)
+                NextAction("reach melee", ACTION_HIGH + 1)
             }
         )
     );
@@ -143,7 +169,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "retribution aura",
             {
-                CreateNextAction<CastRetributionAuraAction>(ACTION_NORMAL)
+                NextAction("retribution aura", ACTION_NORMAL)
             }
         )
     );
@@ -151,7 +177,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "blessing of might",
             {
-                CreateNextAction<CastBlessingOfMightAction>(ACTION_NORMAL + 1.0f)
+                NextAction("blessing of might", ACTION_NORMAL + 1)
             }
         )
     );
@@ -159,7 +185,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
         "low health",
             {
-                CreateNextAction<CastHolyLightAction>(ACTION_CRITICAL_HEAL + 2.0f)
+                NextAction("holy light", ACTION_CRITICAL_HEAL + 2)
             }
         )
     );
@@ -169,8 +195,8 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "party member critical health",
             {
-                CreateNextAction<CastHolyShockOnPartyAction>(ACTION_CRITICAL_HEAL + 6.0f),
-                CreateNextAction<CastHolyLightOnPartyAction>(ACTION_CRITICAL_HEAL + 4.0f)
+                NextAction("holy shock on party", ACTION_CRITICAL_HEAL + 6),
+                NextAction("holy light on party", ACTION_CRITICAL_HEAL + 4)
             }
         )
     );
@@ -178,7 +204,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "party member low health",
             {
-                CreateNextAction<CastHolyLightOnPartyAction>(ACTION_MEDIUM_HEAL + 5.0f)
+                NextAction("holy light on party", ACTION_MEDIUM_HEAL + 5)
             }
         )
     );
@@ -186,7 +212,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "party member medium health",
             {
-                CreateNextAction<CastFlashOfLightOnPartyAction>(ACTION_LIGHT_HEAL + 8.0f)
+                NextAction("flash of light on party", ACTION_LIGHT_HEAL + 8)
             }
         )
     );
@@ -194,7 +220,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "party member almost full health",
             {
-                CreateNextAction<CastFlashOfLightOnPartyAction>(ACTION_LIGHT_HEAL + 3.0f)
+                NextAction("flash of light on party", ACTION_LIGHT_HEAL + 3)
             }
         )
     );
@@ -202,7 +228,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                CreateNextAction<ReachPartyMemberToHealAction>(ACTION_EMERGENCY + 3.0f)
+                NextAction("reach party member to heal", ACTION_EMERGENCY + 3)
             }
         )
     );
@@ -210,7 +236,7 @@ void OffhealRetPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers
         new TriggerNode(
             "beacon of light on main tank",
             {
-                CreateNextAction<CastBeaconOfLightOnMainTankAction>(ACTION_CRITICAL_HEAL + 7.0f)
+                NextAction("beacon of light on main tank", ACTION_CRITICAL_HEAL + 7)
             }
         )
     );

@@ -4,20 +4,22 @@
  */
 
 #include "HealPaladinStrategy.h"
-#include "CreateNextAction.h"
-#include "PaladinActions.h"
-#include "ReachTargetActions.h"
+
+#include "Playerbots.h"
+#include "Strategy.h"
+
+class HealPaladinStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+{
+};
 
 HealPaladinStrategy::HealPaladinStrategy(PlayerbotAI* botAI) : GenericPaladinStrategy(botAI)
 {
-    // No custom ActionNodeFactory needed
+    actionNodeFactories.Add(new HealPaladinStrategyActionNodeFactory());
 }
 
 std::vector<NextAction> HealPaladinStrategy::getDefaultActions()
 {
-    return {
-        CreateNextAction<CastJudgementOfLightAction>(ACTION_DEFAULT)
-    };
+    return { NextAction("judgement of light", ACTION_DEFAULT) };
 }
 
 void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -28,7 +30,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "seal",
             {
-                CreateNextAction<CastSealOfWisdomAction>(ACTION_HIGH)
+                NextAction("seal of wisdom", ACTION_HIGH)
             }
         )
     );
@@ -36,7 +38,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium mana",
             {
-                CreateNextAction<CastDivineIlluminationAction>(ACTION_HIGH + 2.0f)
+                NextAction("divine illumination", ACTION_HIGH + 2)
             }
         )
     );
@@ -44,7 +46,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "low mana",
             {
-                CreateNextAction<CastDivineFavorAction>(ACTION_HIGH + 1.0f)
+                NextAction("divine favor", ACTION_HIGH + 1)
             }
         )
     );
@@ -52,7 +54,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member to heal out of spell range",
             {
-                CreateNextAction<ReachPartyMemberToHealAction>(ACTION_EMERGENCY + 3.0f)
+                NextAction("reach party member to heal", ACTION_EMERGENCY + 3)
             }
         )
     );
@@ -60,8 +62,8 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "medium group heal setting",
             {
-                CreateNextAction<CastDivineSacrificeAction>(ACTION_CRITICAL_HEAL + 5.0f),
-                CreateNextAction<CastAvengingWrathAction>(ACTION_HIGH + 4),
+                NextAction("divine sacrifice", ACTION_CRITICAL_HEAL + 5),
+                NextAction("avenging wrath", ACTION_HIGH + 4),
             }
         )
     );
@@ -69,9 +71,9 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member critical health",
             {
-                CreateNextAction<CastHolyShockOnPartyAction>(ACTION_CRITICAL_HEAL + 6.0f),
-                CreateNextAction<CastDivineSacrificeAction>(ACTION_CRITICAL_HEAL + 5.0f),
-                CreateNextAction<CastHolyLightOnPartyAction>(ACTION_CRITICAL_HEAL + 4.0f)
+                NextAction("holy shock on party", ACTION_CRITICAL_HEAL + 6),
+                NextAction("divine sacrifice", ACTION_CRITICAL_HEAL + 5),
+                NextAction("holy light on party", ACTION_CRITICAL_HEAL + 4)
             }
         )
     );
@@ -79,7 +81,7 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member low health",
             {
-                CreateNextAction<CastHolyLightOnPartyAction>(ACTION_MEDIUM_HEAL + 5.0f)
+                NextAction("holy light on party", ACTION_MEDIUM_HEAL + 5)
             }
         )
     );
@@ -87,34 +89,36 @@ void HealPaladinStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "party member medium health",
             {
-                CreateNextAction<CastHolyLightOnPartyAction>(ACTION_LIGHT_HEAL + 9.0f),
-                CreateNextAction<CastFlashOfLightOnPartyAction>(ACTION_LIGHT_HEAL + 8.0f)
+                NextAction("holy light on party", ACTION_LIGHT_HEAL + 9),
+                NextAction("flash of light on party", ACTION_LIGHT_HEAL + 8)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "party member almost full health",
-            {
-                CreateNextAction<CastFlashOfLightOnPartyAction>(ACTION_LIGHT_HEAL + 3.0f)
-            }
-        )
-    );
+        "party member almost full health",
+        {
+            NextAction("flash of light on party", ACTION_LIGHT_HEAL + 3)
+        }
+    )
+);
+
     triggers.push_back(
         new TriggerNode(
-            "beacon of light on main tank",
-            {
-                CreateNextAction<CastBeaconOfLightOnMainTankAction>(ACTION_CRITICAL_HEAL + 7.0f)
-            }
-        )
-    );
+        "beacon of light on main tank",
+        {
+            NextAction("beacon of light on main tank", ACTION_CRITICAL_HEAL + 7)
+        }
+    )
+);
+
     triggers.push_back(
         new TriggerNode(
-            "sacred shield on main tank",
-            {
-                CreateNextAction<CastSacredShieldOnMainTankAction>(ACTION_CRITICAL_HEAL + 6.0f)
-            }
-        )
+        "sacred shield on main tank",
+        {
+            NextAction("sacred shield on main tank", ACTION_CRITICAL_HEAL + 6)
+        }
+    )
 );
 }

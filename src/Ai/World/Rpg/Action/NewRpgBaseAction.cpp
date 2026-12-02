@@ -3,6 +3,7 @@
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
 #include "Creature.h"
+#include "FlightMasterCache.h"
 #include "G3D/Vector2.h"
 #include "GameObject.h"
 #include "GossipDef.h"
@@ -12,7 +13,6 @@
 #include "NewRpgStrategy.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
-#include "OutdoorPvPMgr.h"
 #include "ObjectDefines.h"
 #include "ObjectGuid.h"
 #include "ObjectMgr.h"
@@ -20,11 +20,9 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
-#include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "Position.h"
 #include "QuestDef.h"
-#include "QuestPackets.h"
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
@@ -155,10 +153,12 @@ bool NewRpgBaseAction::MoveWorldObjectTo(ObjectGuid guid, float distance)
     return MoveTo(mapId, x, y, z, false, false, false, true);
 }
 
-bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority, WorldObject*)
+bool NewRpgBaseAction::MoveRandomNear(float moveStep, MovementPriority priority)
 {
     if (IsWaitingForLastMove(priority))
+    {
         return false;
+    }
 
     float distance = rand_norm() * moveStep;
     Map* map = bot->GetMap();
@@ -238,10 +238,7 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
         {
             AcceptQuest(quest, guid);
             if (botAI->GetMaster())
-                botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "new_rpg_quest_accepted",
-                    "Quest accepted %quest",
-                    {{"%quest", ChatHelper::FormatQuest(quest)}}));
+                botAI->TellMasterNoFacing("Quest accepted " + ChatHelper::FormatQuest(quest));
             BroadcastHelper::BroadcastQuestAccepted(botAI, bot, quest);
             botAI->rpgStatistic.questAccepted++;
             LOG_DEBUG("playerbots", "[New RPG] {} accept quest {}", bot->GetName(), quest->GetQuestId());
@@ -250,10 +247,7 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
         {
             TurnInQuest(quest, guid);
             if (botAI->GetMaster())
-                botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "new_rpg_quest_rewarded",
-                    "Quest rewarded %quest",
-                    {{"%quest", ChatHelper::FormatQuest(quest)}}));
+                botAI->TellMasterNoFacing("Quest rewarded " + ChatHelper::FormatQuest(quest));
             BroadcastHelper::BroadcastQuestTurnedIn(botAI, bot, quest);
             botAI->rpgStatistic.questRewarded++;
             LOG_DEBUG("playerbots", "[New RPG] {} turned in quest {}", bot->GetName(), quest->GetQuestId());
@@ -262,112 +256,92 @@ bool NewRpgBaseAction::InteractWithNpcOrGameObjectForQuest(ObjectGuid guid)
     return true;
 }
 
-bool NewRpgBaseAction::canInteractWithQuestGiver(const Object* const questGiver)
+bool NewRpgBaseAction::CanInteractWithQuestGiver(Object* questGiver)
 {
-    if (this->bot == nullptr)
-    {
-        return false;
-    }
-
-    // @TODO: Don't do the logic inside the switch, move it to methods.
     // This is a variant of Player::CanInteractWithQuestGiver
     // that removes the distance check and keeps all other checks
     switch (questGiver->GetTypeId())
     {
-        case TYPEID_UNIT: // Player::GetNPCIfCanInteractWith
+        case TYPEID_UNIT:
         {
-            const ObjectGuid guid = questGiver->GetGUID();
-
+            ObjectGuid guid = questGiver->GetGUID();
+            uint32 npcflagmask = UNIT_NPC_FLAG_QUESTGIVER;
             // unit checks
-            if (guid.IsEmpty())
-            {
+            if (!guid)
                 return false;
-            }
 
-            if (!this->bot->IsInWorld() || this->bot->IsDuringRemoveFromWorld())
-            {
+            if (!bot->IsInWorld() || bot->IsDuringRemoveFromWorld())
                 return false;
-            }
 
-            if (this->bot->IsInFlight())
-            {
+            if (bot->IsInFlight())
                 return false;
-            }
 
             // exist (we need look pets also for some interaction (quest/etc)
-            const Creature* const creature = ObjectAccessor::GetCreatureOrPetOrVehicle(*this->bot, guid);
-
-            if (creature == nullptr)
-            {
+            Creature* creature = ObjectAccessor::GetCreatureOrPetOrVehicle(*bot, guid);
+            if (!creature)
                 return false;
-            }
 
             // Deathstate checks
-            if (
-                !this->bot->IsAlive()
-                && !(creature->GetCreatureTemplate()->type_flags & CREATURE_TYPE_FLAG_VISIBLE_TO_GHOSTS)
-            )
-            {
+            if (!bot->IsAlive() &&
+                !(creature->GetCreatureTemplate()->type_flags & CREATURE_TYPE_FLAG_VISIBLE_TO_GHOSTS))
                 return false;
-            }
 
             // alive or spirit healer
-            if (
-                !creature->IsAlive()
-                && !(creature->GetCreatureTemplate()->type_flags & CREATURE_TYPE_FLAG_INTERACT_WHILE_DEAD)
-            )
-            {
+            if (!creature->IsAlive() &&
+                !(creature->GetCreatureTemplate()->type_flags & CREATURE_TYPE_FLAG_INTERACT_WHILE_DEAD))
                 return false;
-            }
 
             // appropriate npc type
-            if (!creature->HasNpcFlag(UNIT_NPC_FLAG_QUESTGIVER))
-            {
+            if (npcflagmask && !creature->HasNpcFlag(NPCFlags(npcflagmask)))
                 return false;
-            }
 
             // not allow interaction under control, but allow with own pets
-            if (!creature->GetCharmerGUID().IsEmpty())
-            {
+            if (creature->GetCharmerGUID())
                 return false;
-            }
 
             // xinef: perform better check
             if (creature->GetReactionTo(bot) <= REP_UNFRIENDLY)
-            {
                 return false;
-            }
+
+            Trainer::Trainer* trainer = sObjectMgr->GetTrainer(creature->GetEntry());
+
+            // pussywizard: many npcs have missing conditions for class training and rogue trainer can for eg. train
+            // dual wield to a shaman :/ too many to change in sql and watch in the future pussywizard: this function is
+            // not used when talking, but when already taking action (buy spell, reset talents, show spell list)
+            if (npcflagmask & (UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_TRAINER_CLASS) &&
+                trainer->GetTrainerType() == Trainer::Type::Class &&
+                !trainer->IsTrainerValidForPlayer(bot))
+                return false;
 
             return true;
         }
-        case TYPEID_GAMEOBJECT: // Player::GetGameObjectIfCanInteractWith
+        case TYPEID_GAMEOBJECT:
         {
-            const ObjectGuid guid = questGiver->GetGUID();
-            const GameObject* const gameObject = this->bot->GetMap()->GetGameObject(guid);
-
-            if (gameObject == nullptr)
+            ObjectGuid guid = questGiver->GetGUID();
+            GameobjectTypes type = GAMEOBJECT_TYPE_QUESTGIVER;
+            if (GameObject* go = bot->GetMap()->GetGameObject(guid))
             {
-                return false;
-            }
+                if (go->GetGoType() == type)
+                {
+                    // Players cannot interact with gameobjects that use the "Point" icon
+                    if (go->GetGOInfo()->IconName == "Point")
+                    {
+                        return false;
+                    }
 
-            if (gameObject->GetGoType() != GAMEOBJECT_TYPE_QUESTGIVER)
-            {
-                return false;
+                    return true;
+                }
             }
-
-            // Players cannot interact with gameobjects that use the "Point" icon
-            if (gameObject->GetGOInfo()->IconName == "Point")
-            {
-                return false;
-            }
-
-            return true;
+            return false;
         }
-
+        // unused for now
+        // case TYPEID_PLAYER:
+        //     return bot->IsAlive() && questGiver->ToPlayer()->IsAlive();
+        // case TYPEID_ITEM:
+        //     return bot->IsAlive();
         default:
             break;
     }
-
     return false;
 }
 
@@ -397,6 +371,7 @@ bool NewRpgBaseAction::IsWithinInteractionDist(Object* questGiver)
         case TYPEID_GAMEOBJECT:
         {
             ObjectGuid guid = questGiver->GetGUID();
+            GameobjectTypes type = GAMEOBJECT_TYPE_QUESTGIVER;
             if (GameObject* go = bot->GetMap()->GetGameObject(guid))
             {
                 if (go->IsWithinDistInMap(bot))
@@ -562,14 +537,9 @@ bool NewRpgBaseAction::OrganizeQuestLog()
             LOG_DEBUG("playerbots", "[New RPG] {} drop quest {}", bot->GetName(), questId);
             WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
             packet << (uint8)i;
-            WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
-            removeQuest.Read();
-            bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
+            bot->GetSession()->HandleQuestLogRemoveQuest(packet);
             if (botAI->GetMaster())
-                botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "new_rpg_quest_dropped",
-                    "Quest dropped %quest",
-                    {{"%quest", ChatHelper::FormatQuest(quest)}}));
+                botAI->TellMasterNoFacing("Quest dropped " + ChatHelper::FormatQuest(quest));
             botAI->rpgStatistic.questDropped++;
             dropped++;
         }
@@ -587,21 +557,14 @@ bool NewRpgBaseAction::OrganizeQuestLog()
             continue;
 
         const Quest* quest = sObjectMgr->GetQuestTemplate(questId);
-        const int64_t botZoneId = this->bot->GetZoneId();
-
-        if (quest->GetZoneOrSort() < 0 || (quest->GetZoneOrSort() > 0 && quest->GetZoneOrSort() != botZoneId))
+        if (quest->GetZoneOrSort() < 0 || (quest->GetZoneOrSort() > 0 && quest->GetZoneOrSort() != bot->GetZoneId()))
         {
             LOG_DEBUG("playerbots", "[New RPG] {} drop quest {}", bot->GetName(), questId);
             WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
             packet << (uint8)i;
-            WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
-            removeQuest.Read();
-            bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
+            bot->GetSession()->HandleQuestLogRemoveQuest(packet);
             if (botAI->GetMaster())
-                botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                    "new_rpg_quest_dropped",
-                    "Quest dropped %quest",
-                    {{"%quest", ChatHelper::FormatQuest(quest)}}));
+                botAI->TellMasterNoFacing("Quest dropped " + ChatHelper::FormatQuest(quest));
             botAI->rpgStatistic.questDropped++;
             dropped++;
         }
@@ -621,14 +584,9 @@ bool NewRpgBaseAction::OrganizeQuestLog()
         LOG_DEBUG("playerbots", "[New RPG] {} drop quest {}", bot->GetName(), questId);
         WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
         packet << (uint8)i;
-        WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
-        removeQuest.Read();
-        bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
+        bot->GetSession()->HandleQuestLogRemoveQuest(packet);
         if (botAI->GetMaster())
-            botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "new_rpg_quest_dropped",
-                "Quest dropped %quest",
-                {{"%quest", ChatHelper::FormatQuest(quest)}}));
+            botAI->TellMasterNoFacing("Quest dropped " + ChatHelper::FormatQuest(quest));
         botAI->rpgStatistic.questDropped++;
     }
 
@@ -671,7 +629,7 @@ ObjectGuid NewRpgBaseAction::ChooseNpcOrGameObjectToInteract(bool questgiverOnly
         if (distanceLimit && bot->GetDistance(object) > distanceLimit)
             continue;
 
-        if (canInteractWithQuestGiver(object) && HasQuestToAcceptOrReward(object))
+        if (CanInteractWithQuestGiver(object) && HasQuestToAcceptOrReward(object))
         {
             if (!nearestObject || bot->GetExactDist(nearestObject) > bot->GetExactDist(object))
                 nearestObject = object;
@@ -689,7 +647,7 @@ ObjectGuid NewRpgBaseAction::ChooseNpcOrGameObjectToInteract(bool questgiverOnly
         if (distanceLimit && bot->GetDistance(object) > distanceLimit)
             continue;
 
-        if (canInteractWithQuestGiver(object) && HasQuestToAcceptOrReward(object))
+        if (CanInteractWithQuestGiver(object) && HasQuestToAcceptOrReward(object))
         {
             if (!nearestObject || bot->GetExactDist(nearestObject) > bot->GetExactDist(object))
                 nearestObject = object;
@@ -862,9 +820,9 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
             continue;
 
         bool inComplete = false;
-        for (int64_t objective : incompleteObjectiveIdx)
+        for (uint32 objective : incompleteObjectiveIdx)
         {
-            if (qPoi.ObjectiveIndex == static_cast<int32>(objective))
+            if (qPoi.ObjectiveIndex == objective)
             {
                 inComplete = true;
                 break;
@@ -908,7 +866,7 @@ bool NewRpgBaseAction::GetQuestPOIPosAndObjectiveIdx(uint32 questId, std::vector
 
 WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
 {
-    const std::vector<WorldLocation>& locs = sTravelMgr.GetLocsPerLevelCache(bot->GetLevel());
+    const std::vector<WorldLocation>& locs = sRandomPlayerbotMgr.locsPerLevelCache[bot->GetLevel()];
     float hiRange = 500.0f;
     float loRange = 2500.0f;
     if (bot->GetLevel() < 5)
@@ -966,7 +924,9 @@ WorldPosition NewRpgBaseAction::SelectRandomGrindPos(Player* bot)
 
 WorldPosition NewRpgBaseAction::SelectRandomCampPos(Player* bot)
 {
-    const std::vector<WorldLocation> locs = sTravelMgr.GetTravelHubs(bot);
+    const std::vector<WorldLocation>& locs = IsAlliance(bot->getRace())
+                                                 ? sRandomPlayerbotMgr.allianceStarterPerLevelCache[bot->GetLevel()]
+                                                 : sRandomPlayerbotMgr.hordeStarterPerLevelCache[bot->GetLevel()];
 
     bool inCity = false;
 
@@ -1007,19 +967,70 @@ WorldPosition NewRpgBaseAction::SelectRandomCampPos(Player* bot)
     return dest;
 }
 
-bool NewRpgBaseAction::SelectRandomFlightTaxiNode(ObjectGuid& flightMaster, std::vector<uint32>& path)
+bool NewRpgBaseAction::SelectRandomFlightTaxiNode(ObjectGuid& flightMaster, uint32& fromNode, uint32& toNode)
 {
-    flightMaster = sTravelMgr.GetNearestFlightMasterGuid(bot);
-    if (!flightMaster)
+    Creature* nearestFlightMaster = FlightMasterCache::Instance().GetNearestFlightMaster(bot);
+    if (!nearestFlightMaster || bot->GetDistance(nearestFlightMaster) > 500.0f)
         return false;
 
-    std::vector<std::vector<uint32>> availablePaths = sTravelMgr.GetOptimalFlightDestinations(bot);
-    if (availablePaths.empty())
+    fromNode = sObjectMgr->GetNearestTaxiNode(nearestFlightMaster->GetPositionX(), nearestFlightMaster->GetPositionY(),
+                                              nearestFlightMaster->GetPositionZ(), nearestFlightMaster->GetMapId(),
+                                              bot->GetTeamId());
+
+    if (!fromNode)
         return false;
 
-    path = availablePaths[urand(0, availablePaths.size() - 1)];
+    std::vector<uint32> availableToNodes;
+    for (uint32 i = 1; i < sTaxiNodesStore.GetNumRows(); ++i)
+    {
+        if (fromNode == i)
+            continue;
+
+        TaxiNodesEntry const* node = sTaxiNodesStore.LookupEntry(i);
+
+        // check map
+        if (!node || node->map_id != bot->GetMapId() ||
+            (!node->MountCreatureID[bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 0]))  // dk flight
+            continue;
+
+        // check taxi node known
+        if (!bot->isTaxiCheater() && !bot->m_taxi.IsTaximaskNodeKnown(i))
+            continue;
+
+        // check distance by level
+        if (!botAI->CheckLocationDistanceByLevel(bot, WorldLocation(node->map_id, node->x, node->y, node->z), false))
+            continue;
+
+        // check path
+        uint32 path, cost;
+        sObjectMgr->GetTaxiPath(fromNode, i, path, cost);
+        if (!path)
+            continue;
+
+        // check area level
+        uint32 nodeZoneId = bot->GetMap()->GetZoneId(bot->GetPhaseMask(), node->x, node->y, node->z);
+        bool capital = false;
+        if (AreaTableEntry const* zone = sAreaTableStore.LookupEntry(nodeZoneId))
+        {
+            capital = zone->flags & AREA_FLAG_CAPITAL;
+        }
+
+        auto itr = sRandomPlayerbotMgr.zone2LevelBracket.find(nodeZoneId);
+        if (!capital && itr == sRandomPlayerbotMgr.zone2LevelBracket.end())
+            continue;
+
+        if (!capital && (bot->GetLevel() < itr->second.low || bot->GetLevel() > itr->second.high))
+            continue;
+
+        availableToNodes.push_back(i);
+    }
+    if (availableToNodes.empty())
+        return false;
+
+    flightMaster = nearestFlightMaster->GetGUID();
+    toNode = availableToNodes[urand(0, availableToNodes.size() - 1)];
     LOG_DEBUG("playerbots", "[New RPG] Bot {} select random flight taxi node from:{} (node {}) to:{} ({} available)",
-              bot->GetName(), flightMaster.GetEntry(), path[0], path[path.size() - 1], availablePaths.size());
+              bot->GetName(), flightMaster.GetEntry(), fromNode, toNode, availableToNodes.size());
     return true;
 }
 
@@ -1120,10 +1131,10 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
         case RPG_TRAVEL_FLIGHT:
         {
             ObjectGuid flightMaster;
-            std::vector<uint32> path;
-            if (SelectRandomFlightTaxiNode(flightMaster, path))
+            uint32 fromNode, toNode;
+            if (SelectRandomFlightTaxiNode(flightMaster, fromNode, toNode))
             {
-                botAI->rpgInfo.ChangeToTravelFlight(flightMaster, path);
+                botAI->rpgInfo.ChangeToTravelFlight(flightMaster, fromNode, toNode);
                 return true;
             }
             return false;
@@ -1137,11 +1148,6 @@ bool NewRpgBaseAction::RandomChangeStatus(std::vector<NewRpgStatus> candidateSta
         {
             botAI->rpgInfo.ChangeToRest();
             bot->SetStandState(UNIT_STAND_STATE_SIT);
-            return true;
-        }
-        case RPG_OUTDOOR_PVP:
-        {
-            botAI->rpgInfo.ChangeToOutdoorPvp();
             return true;
         }
         default:
@@ -1201,19 +1207,8 @@ bool NewRpgBaseAction::CheckRpgStatusAvailable(NewRpgStatus status)
         case RPG_TRAVEL_FLIGHT:
         {
             ObjectGuid flightMaster;
-            std::vector<uint32> path;
-            return SelectRandomFlightTaxiNode(flightMaster, path);
-        }
-        case RPG_OUTDOOR_PVP:
-        {
-            if (!bot->IsPvP())
-                return false;
-            uint32 zoneId = bot->GetZoneId();
-            if (zoneId == AREA_NAGRAND)
-                return false;
-
-            OutdoorPvP* outdoorPvP = sOutdoorPvPMgr->GetOutdoorPvPToZoneId(zoneId);
-            return outdoorPvP != nullptr;
+            uint32 fromNode, toNode;
+            return SelectRandomFlightTaxiNode(flightMaster, fromNode, toNode);
         }
         default:
             return false;

@@ -4,10 +4,9 @@
  */
 
 #include "GenericShamanStrategy.h"
+#include "Playerbots.h"
+#include "Strategy.h"
 #include "AiFactory.h"
-#include "CreateNextAction.h"
-#include "GenericActions.h"
-#include "ShamanActions.h"
 
 class GenericShamanStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
@@ -17,13 +16,17 @@ public:
         creators["totem of wrath"] = &totem_of_wrath;
         creators["flametongue totem"] = &flametongue_totem;
         creators["magma totem"] = &magma_totem;
+        creators["searing totem"] = &searing_totem;
         creators["strength of earth totem"] = &strength_of_earth_totem;
+        creators["stoneskin totem"] = &stoneskin_totem;
         creators["cleansing totem"] = &cleansing_totem;
+        creators["mana spring totem"] = &mana_spring_totem;
+        creators["healing stream totem"] = &healing_stream_totem;
         creators["wrath of air totem"] = &wrath_of_air_totem;
         creators["windfury totem"] = &windfury_totem;
-        creators["cleanse spirit"] = &cleanse_spirit;
-        creators["cleanse spirit poison on party"] = &cleanse_spirit_poison_on_party;
-        creators["cleanse spirit disease on party"] = &cleanse_spirit_disease_on_party;
+        creators["grounding totem"] = &grounding_totem;
+        creators["wind shear"] = &wind_shear;
+        creators["purge"] = &purge;
     }
 
 private:
@@ -36,140 +39,60 @@ private:
 
     static ActionNode* totem_of_wrath([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastFlametongueTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("totem of wrath",
+                              /*P*/ {},
+                              /*A*/ { NextAction("flametongue totem") },
+                              /*C*/ {});
     }
     static ActionNode* flametongue_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastSearingTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("flametongue totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("searing totem") },
+                              /*C*/ {});
     }
     static ActionNode* magma_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastSearingTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("magma totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("searing totem") },
+                              /*C*/ {});
     }
-    static ActionNode* searing_totem(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
+    static ActionNode* searing_totem(PlayerbotAI*) { return new ActionNode("searing totem", {}, {}, {}); }
     static ActionNode* strength_of_earth_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastStoneskinTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("strength of earth totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("stoneskin totem") },
+                              /*C*/ {});
     }
-    static ActionNode* stoneskin_totem(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
+    static ActionNode* stoneskin_totem(PlayerbotAI*) { return new ActionNode("stoneskin totem", {}, {}, {}); }
     static ActionNode* cleansing_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastManaSpringTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("cleansing totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("mana spring totem") },
+                              /*C*/ {});
     }
-    static ActionNode* mana_spring_totem(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
-    static ActionNode* healing_stream_totem(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
+    static ActionNode* mana_spring_totem(PlayerbotAI*) { return new ActionNode("mana spring totem", {}, {}, {}); }
+    static ActionNode* healing_stream_totem(PlayerbotAI*) { return new ActionNode("healing stream totem", {}, {}, {}); }
     static ActionNode* wrath_of_air_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastWindfuryTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("wrath of air totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("windfury totem") },
+                              /*C*/ {});
     }
     static ActionNode* windfury_totem([[maybe_unused]] PlayerbotAI* botAI)
     {
-        return new ActionNode(
-            {},
-            { CreateNextAction<SetGroundingTotemAction>(1.0f) },
-            {}
-        );
+        return new ActionNode("windfury totem",
+                              /*P*/ {},
+                              /*A*/ { NextAction("grounding totem") },
+                              /*C*/ {});
     }
-    static ActionNode* grounding_totem(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
-    static ActionNode* wind_shear(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
-    static ActionNode* purge(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            {},
-            {}
-        );
-    }
-    static ActionNode* cleanse_spirit(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastCureToxinsActionSham>(1.0f) },
-            {}
-        );
-    }
-    static ActionNode* cleanse_spirit_poison_on_party(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastCureToxinsPoisonOnPartyActionSham>(1.0f) },
-            {}
-        );
-    }
-    static ActionNode* cleanse_spirit_disease_on_party(PlayerbotAI*)
-    {
-        return new ActionNode(
-            {},
-            { CreateNextAction<CastCureToxinsDiseaseOnPartyActionSham>(1.0f) },
-            {}
-        );
-    }
+    static ActionNode* grounding_totem(PlayerbotAI*) { return new ActionNode("grounding totem", {}, {}, {}); }
+    static ActionNode* wind_shear(PlayerbotAI*) { return new ActionNode("wind shear", {}, {}, {}); }
+    static ActionNode* purge(PlayerbotAI*) { return new ActionNode("purge", {}, {}, {}); }
 };
 
 GenericShamanStrategy::GenericShamanStrategy(PlayerbotAI* botAI) : CombatStrategy(botAI)
@@ -181,135 +104,42 @@ void GenericShamanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     CombatStrategy::InitTriggers(triggers);
 
-    triggers.push_back(
-        new TriggerNode(
-            "wind shear",
-            {
-                CreateNextAction<CastWindShearAction>(23.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "wind shear on enemy healer",
-            {
-                CreateNextAction<CastWindShearOnEnemyHealerAction>(23.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "purge",
-            {
-                CreateNextAction<CastPurgeAction>(ACTION_DISPEL),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "new pet",
-            {
-                CreateNextAction<SetPetStanceAction>(65.0f),
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("wind shear", { NextAction("wind shear", 23.0f), }));
+    triggers.push_back(new TriggerNode("wind shear on enemy healer", { NextAction("wind shear on enemy healer", 23.0f), }));
+    triggers.push_back(new TriggerNode("purge", { NextAction("purge", ACTION_DISPEL), }));
+    triggers.push_back(new TriggerNode("medium mana", { NextAction("mana potion", ACTION_DISPEL), }));
+    triggers.push_back(new TriggerNode("new pet", { NextAction("set pet stance", 65.0f), }));
 }
 
 void ShamanCureStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "cleanse spirit poison",
-            {
-                CreateNextAction<CastCleanseSpiritAction>(24.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member cleanse spirit poison",
-            {
-                CreateNextAction<CastCleanseSpiritPoisonOnPartyAction>(23.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "cleanse spirit disease",
-            {
-                CreateNextAction<CastCleanseSpiritAction>(24.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member cleanse spirit disease",
-            {
-                CreateNextAction<CastCleanseSpiritDiseaseOnPartyAction>(23.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "cleanse spirit curse",
-            {
-                CreateNextAction<CastCleanseSpiritAction>(24.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "party member cleanse spirit curse",
-            {
-                CreateNextAction<CastCleanseSpiritCurseOnPartyAction>(23.0f),
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("cure poison", { NextAction("cure poison", 21.0f), }));
+    triggers.push_back(new TriggerNode("party member cure poison", { NextAction("cure poison on party", 21.0f), }));
+    triggers.push_back(new TriggerNode("cleanse spirit poison", { NextAction("cleanse spirit", 24.0f), }));
+    triggers.push_back(new TriggerNode("party member cleanse spirit poison", { NextAction("cleanse spirit poison on party", 23.0f), }));
+    triggers.push_back(new TriggerNode("cure disease", { NextAction("cure disease", 31.0f), }));
+    triggers.push_back(new TriggerNode("party member cure disease", { NextAction("cure disease on party", 30.0f), }));
+    triggers.push_back(new TriggerNode("cleanse spirit disease", { NextAction("cleanse spirit", 24.0f), }));
+    triggers.push_back(new TriggerNode("party member cleanse spirit disease", { NextAction("cleanse spirit disease on party", 23.0f), }));
+    triggers.push_back(new TriggerNode("cleanse spirit curse", { NextAction("cleanse spirit", 24.0f), }));
+    triggers.push_back(new TriggerNode("party member cleanse spirit curse", { NextAction("cleanse spirit curse on party", 23.0f), }));
 }
 
 void ShamanBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
-    triggers.push_back(
-        new TriggerNode(
-            "heroism",
-            {
-                CreateNextAction<CastHeroismAction>(30.0f),
-            }
-        )
-    );
-    triggers.push_back(
-        new TriggerNode(
-            "bloodlust",
-            {
-                CreateNextAction<CastBloodlustAction>(30.0f),
-            }
-        )
-    );
+    triggers.push_back(new TriggerNode("heroism", { NextAction("heroism", 30.0f), }));
+    triggers.push_back(new TriggerNode("bloodlust", { NextAction("bloodlust", 30.0f), }));
 
     Player* bot = botAI->GetBot();
     int tab = AiFactory::GetPlayerSpecTab(bot);
 
-    if (tab == SHAMAN_TAB_ELEMENTAL)
+    if (tab == 0)  // Elemental
     {
-        triggers.push_back(
-            new TriggerNode(
-                "fire elemental totem",
-                {
-                    CreateNextAction<CastFireElementalTotemAction>(23.0f),
-                }
-            )
-        );
+        triggers.push_back(new TriggerNode("fire elemental totem", { NextAction("fire elemental totem", 23.0f), }));
     }
-    else if (tab == SHAMAN_TAB_ENHANCEMENT)
+    else if (tab == 1)  // Enhancement
     {
-        triggers.push_back(
-            new TriggerNode(
-                "fire elemental totem",
-                {
-                    CreateNextAction<CastFireElementalTotemMeleeAction>(24.0f),
-                }
-            )
-        );
+        triggers.push_back(new TriggerNode("fire elemental totem", { NextAction("fire elemental totem melee", 24.0f), }));
     }
 }
 
@@ -317,55 +147,24 @@ void ShamanAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
 
     Player* bot = botAI->GetBot();
-    const uint8_t tab = AiFactory::GetPlayerSpecTab(bot);
+    int tab = AiFactory::GetPlayerSpecTab(bot);
 
-    if (tab == SHAMAN_TAB_ELEMENTAL)
+    if (tab == 0)  // Elemental
     {
-        triggers.push_back(
-            new TriggerNode(
-                "medium aoe",{ CreateNextAction<CastFireNovaAction>(23.0f),
-                }
-            )
-        );
-        triggers.push_back(
-            new TriggerNode(
-                "chain lightning no cd",
-                {
-                    CreateNextAction<CastChainLightningAction>(5.6f),
-                }
-            )
-        );
+        triggers.push_back(new TriggerNode("medium aoe",{ NextAction("fire nova", 23.0f), }));
+        triggers.push_back(new TriggerNode("chain lightning no cd", { NextAction("chain lightning", 5.6f), }));
     }
-
-    if (tab == SHAMAN_TAB_ENHANCEMENT)
+    else if (tab == 1)  // Enhancement
     {
-        triggers.push_back(
-            new TriggerNode(
-                "maelstrom weapon 5 and medium aoe",
-                {
-                    CreateNextAction<CastChainLightningAction>(22.0f),
-                }
-            )
-        );
-        triggers.push_back(
-            new TriggerNode(
-                "maelstrom weapon 4 and medium aoe",
-                {
-                    CreateNextAction<CastChainLightningAction>(21.0f),
-                }
-            )
-        );
-        triggers.push_back(
-            new TriggerNode(
-                "enemy within melee",
-                {
-                    CreateNextAction<CastFireNovaAction>(5.1f),
-                }
-            )
-        );
-    }
+        triggers.push_back(new TriggerNode("medium aoe",{
+                                                    NextAction("magma totem", 24.0f),
+                                                    NextAction("fire nova", 23.0f), }));
 
-    if (tab == SHAMAN_TAB_RESTORATION)
+        triggers.push_back(new TriggerNode("maelstrom weapon 5 and medium aoe", { NextAction("chain lightning", 22.0f), }));
+        triggers.push_back(new TriggerNode("maelstrom weapon 4 and medium aoe", { NextAction("chain lightning", 21.0f), }));
+        triggers.push_back(new TriggerNode("enemy within melee", { NextAction("fire nova", 5.1f), }));
+    }
+    else if (tab == 2)  // Restoration
     {
         // Handled by "Healer DPS" Strategy
     }
