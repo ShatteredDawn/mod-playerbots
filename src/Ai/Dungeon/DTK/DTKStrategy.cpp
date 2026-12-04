@@ -48,7 +48,7 @@ void WotlkDungeonDTKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     );
 
     // King Dred
-    // TODO: Fear ward / tremor totem, or general anti-fear strat development
+    // TODO: tremor totem, or general anti-fear strat development
 
     //The Prophet Tharon'ja
     triggers.push_back(

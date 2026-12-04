@@ -7,6 +7,7 @@
 #include "NaxxActions.h"
 #include "ObjectGuid.h"
 #include "PlayerbotAIConfig.h"
+#include "Playerbots.h"
 #include "UnitAI.h"
 
 namespace
@@ -16,237 +17,144 @@ constexpr uint32 SPELL_BONE_BARRIER     = 29061;
 constexpr uint32 SPELL_BLOOD_STRIKE     = 61696;
 }
 
-// @TODO: This needs a complete rewrite.
 bool RazuviousUseObedienceCrystalAction::Execute(Event /*event*/)
 {
-    if (!this->helper.UpdateBossAI())
-    {
+    if (!helper.UpdateBossAI())
         return false;
-    }
 
-    Unit* const charmedUnit = this->bot->GetCharm();
-
-    if (charmedUnit != nullptr)
+    // bot->GetCharm
+    if (Unit* charm = bot->GetCharm())
     {
-        Value<Unit*>* targetValue = this->context->GetValue<Unit*>("find target", "instructor razuvious");
-
-        if (targetValue == nullptr)
-        {
+        Unit* target = AI_VALUE2(Unit*, "find target", "instructor razuvious");
+        if (!target)
             return false;
-        }
 
-        Unit* const target = targetValue->Get();
-
-        if (target == nullptr)
+        if (charm->GetMotionMaster()->GetMotionSlotType(MOTION_SLOT_ACTIVE) == NULL_MOTION_TYPE)
         {
-            return false;
+            charm->GetMotionMaster()->Clear();
+            charm->GetMotionMaster()->MoveChase(target);
+            charm->GetAI()->AttackStart(target);
         }
-
-        MotionMaster* const charmedUnitMotionMaster = charmedUnit->GetMotionMaster();
-
-        if (charmedUnitMotionMaster == nullptr)
+        Aura* forceObedience = botAI->GetAura("force obedience", charm);
+        uint32 duration_time;
+        if (!forceObedience)
         {
-            return false;
-        }
-
-        if (charmedUnitMotionMaster->GetMotionSlotType(MOTION_SLOT_ACTIVE) == NULL_MOTION_TYPE)
-        {
-            charmedUnitMotionMaster->Clear();
-            charmedUnitMotionMaster->MoveChase(target);
-            charmedUnit->GetAI()->AttackStart(target);
-        }
-
-        const Aura* forceObedience = this->botAI->GetAura("force obedience", charmedUnit);
-        int32_t duration_time = 90000;
-
-        if (forceObedience == nullptr)
-        {
-            forceObedience = this->botAI->GetAura("mind control", charmedUnit);
+            forceObedience = botAI->GetAura("mind control", charm);
             duration_time = 60000;
         }
+        else
+            duration_time = 90000;
 
-        if (forceObedience == nullptr)
-        {
+        if (!forceObedience)
             return false;
-        }
 
-        if (charmedUnit->GetDistance(target) <= 0.51f)
+        if (charm->GetDistance(target) <= 0.51f)
         {
             // taunt
             bool tauntUseful = true;
-
-            if (forceObedience->GetDuration() <= (duration_time - 5000))
+            if (forceObedience->GetDuration() <= int32(duration_time - 5000))
             {
                 Unit* victim = target->GetVictim();
                 if (victim && victim->HasAura(SPELL_BONE_BARRIER))
-                {
                     tauntUseful = false;
-                }
 
                 if (forceObedience->GetDuration() <= 3000)
-                {
                     tauntUseful = false;
-                }
-            }
 
-            if (forceObedience->GetDuration() >= (duration_time - 500))
-            {
+            }
+            if (forceObedience->GetDuration() >= int32(duration_time - 500))
                 tauntUseful = false;
-            }
 
-            if (tauntUseful && !charmedUnit->HasSpellCooldown(29060))
+            if (tauntUseful && !charm->HasSpellCooldown(29060))
             {
                 // shield
-                if (!charmedUnit->HasSpellCooldown(SPELL_BONE_BARRIER))
+                if (!charm->HasSpellCooldown(SPELL_BONE_BARRIER))
                 {
-                    charmedUnit->CastSpell(charmedUnit, SPELL_BONE_BARRIER, true);
-                    charmedUnit->AddSpellCooldown(SPELL_BONE_BARRIER, 0, 30 * 1000);
+                    charm->CastSpell(charm, SPELL_BONE_BARRIER, true);
+                    charm->AddSpellCooldown(SPELL_BONE_BARRIER, 0, 30 * IN_MILLISECONDS);
                 }
-
-                charmedUnit->CastSpell(target, SPELL_UNDERSTUDY_TAUNT, true);
-                charmedUnit->AddSpellCooldown(SPELL_UNDERSTUDY_TAUNT, 0, 20 * 1000);
+                charm->CastSpell(target, SPELL_UNDERSTUDY_TAUNT, true);
+                charm->AddSpellCooldown(SPELL_UNDERSTUDY_TAUNT, 0, 20 * IN_MILLISECONDS);
             }
-
             // strike
-            if (!charmedUnit->HasSpellCooldown(SPELL_BLOOD_STRIKE))
+            if (!charm->HasSpellCooldown(SPELL_BLOOD_STRIKE))
             {
-                charmedUnit->CastSpell(target, SPELL_BLOOD_STRIKE, true);
-                charmedUnit->AddSpellCooldown(SPELL_BLOOD_STRIKE, 0, 4 * 1000);
+                charm->CastSpell(target, SPELL_BLOOD_STRIKE, true);
+                charm->AddSpellCooldown(SPELL_BLOOD_STRIKE, 0, 4 * IN_MILLISECONDS);
             }
         }
-
-        return false;
     }
-
-    const Difficulty diff = this->bot->GetRaidDifficulty();
-
-    if (diff == RAID_DIFFICULTY_10MAN_NORMAL)
+    else
     {
-        Value<GuidVector>* const npcsValue = this->context->GetValue<GuidVector>("nearest npcs");
-
-        if (npcsValue == nullptr)
+        Difficulty diff = bot->GetRaidDifficulty();
+        if (diff == RAID_DIFFICULTY_10MAN_NORMAL)
         {
-            return false;
-        }
-
-        const GuidVector npcs = npcsValue->Get();
-
-        for (GuidVector::const_iterator i = npcs.begin(); i != npcs.end(); i++)
-        {
-            Creature* const unit = this->botAI->GetCreature(*i);
-
-            if (unit == nullptr)
+            GuidVector npcs = AI_VALUE(GuidVector, "nearest npcs");
+            for (auto i = npcs.begin(); i != npcs.end(); i++)
             {
-                continue;
-            }
+                Creature* unit = botAI->GetCreature(*i);
+                if (!unit)
+                    continue;
 
-            if (this->botAI->IsMainTank(bot) && unit->GetSpawnId() != 128352)
-            {
-                continue;
-            }
+                if (botAI->IsMainTank(bot) && unit->GetSpawnId() != 128352)
+                    continue;
 
-            if (!this->botAI->IsMainTank(bot) && unit->GetSpawnId() != 128353)
-            {
-                continue;
-            }
+                if (!botAI->IsMainTank(bot) && unit->GetSpawnId() != 128353)
+                    continue;
 
-            if (this->MoveTo(unit, 0.0f, MovementPriority::MOVEMENT_COMBAT))
-            {
+                if (MoveTo(unit, 0.0f, MovementPriority::MOVEMENT_COMBAT))
+                    return true;
+
+                Creature* creature = bot->GetNPCIfCanInteractWith(*i, UNIT_NPC_FLAG_SPELLCLICK);
+                if (!creature)
+                    continue;
+
+                creature->HandleSpellClick(bot);
                 return true;
             }
-
-            Creature* const creature = this->bot->GetNPCIfCanInteractWith(*i, UNIT_NPC_FLAG_SPELLCLICK);
-
-            if (!creature)
+        }
+        else
+        {
+            GuidVector attackers = context->GetValue<GuidVector>("attackers")->Get();
+            Unit* target = nullptr;
+            for (auto i = attackers.begin(); i != attackers.end(); ++i)
             {
-                continue;
+                Unit* unit = botAI->GetUnit(*i);
+                if (!unit)
+                    continue;
+                if (botAI->EqualLowercaseName(unit->GetName(), "death knight understudy"))
+                {
+                    target = unit;
+                    break;
+                }
             }
-
-            creature->HandleSpellClick(bot);
-
-            return true;
+            if (target)
+            {
+                if (bot->GetDistance2d(target) > sPlayerbotAIConfig.spellDistance)
+                    return MoveNear(target, sPlayerbotAIConfig.spellDistance, MovementPriority::MOVEMENT_COMBAT);
+                else
+                    return botAI->CastSpell("mind control", target);
+            }
         }
-
-        return false;
     }
-
-    Value<GuidVector>* const attackersValue = this->context->GetValue<GuidVector>("attackers");
-
-    if (attackersValue == nullptr)
-    {
-        return false;
-    }
-
-    const GuidVector attackers = attackersValue->Get();
-    Unit* target = nullptr;
-
-    for (GuidVector::const_iterator i = attackers.begin(); i != attackers.end(); ++i)
-    {
-        Unit* const unit = this->botAI->GetUnit(*i);
-
-        if (unit == nullptr)
-        {
-            continue;
-        }
-
-        if (!this->botAI->EqualLowercaseName(unit->GetName(), "death knight understudy"))
-        {
-            continue;
-        }
-
-        target = unit;
-    }
-
-    if (target == nullptr)
-    {
-        return false;
-    }
-
-    const float spellDistance = PlayerbotAIConfig::instance().spellDistance;
-
-    if (this->bot->GetDistance2d(target) > spellDistance)
-    {
-        return this->MoveNear(target, spellDistance, MovementPriority::MOVEMENT_COMBAT);
-    }
-
-    return this->botAI->CastSpell("mind control", target);
+    return false;
 }
 
 bool RazuviousTargetAction::Execute(Event /*event*/)
 {
-    if (!this->helper.UpdateBossAI())
-    {
+    if (!helper.UpdateBossAI())
         return false;
-    }
 
-    Value<Unit*>* const razuviousValue = this->context->GetValue<Unit*>("find target", "inspector razuvious");
-    Value<Unit*>* const understudyValue = this->context->GetValue<Unit*>("find target", "death knight understudy");
-
-    if (razuviousValue == nullptr || understudyValue == nullptr)
-    {
-        return false;
-    }
-
-    Unit* const razuvious = razuviousValue->Get();
-    Unit* const understudy = understudyValue->Get();
-    Unit* target = razuvious;
-
-    if (this->botAI->IsTank(bot))
-    {
+    Unit* razuvious = AI_VALUE2(Unit*, "find target", "instructor razuvious");
+    Unit* understudy = AI_VALUE2(Unit*, "find target", "death knight understudy");
+    Unit* target = nullptr;
+    if (botAI->IsTank(bot))
         target = understudy;
-    }
+    else
+        target = razuvious;
 
-    Value<Unit*>* const currentTargetValue = this->context->GetValue<Unit*>("current target");
-
-    if (currentTargetValue == nullptr)
-    {
+    if (AI_VALUE(Unit*, "current target") == target)
         return false;
-    }
 
-    if (currentTargetValue->Get() == target)
-    {
-        return false;
-    }
-
-    return this->Attack(target);
+    return Attack(target);
 }

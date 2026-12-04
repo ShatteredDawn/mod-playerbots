@@ -334,6 +334,15 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
 
     triggers.push_back(
         new TriggerNode(
+            "target me",
+            {
+                CreateNextAction<TargetRequesterAction>(relevance)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
             "pull",
             {
                 CreateNextAction<PullMyTargetAction>(relevance)

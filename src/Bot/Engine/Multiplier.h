@@ -10,6 +10,7 @@
 
 class Action;
 class PlayerbotAI;
+struct PerformanceData;
 
 class Multiplier : public AiNamedObject
 {
@@ -17,7 +18,13 @@ public:
     Multiplier(PlayerbotAI* botAI, std::string const name) : AiNamedObject(botAI, name) {}
     virtual ~Multiplier() {}
 
-    virtual float GetValue([[maybe_unused]] Action& action) { return 1.0f; }
+    virtual float GetValue(Action&) { return 1.0f; }
+
+    PerformanceData* GetPerfData();
+    void NoteBlock();
+
+private:
+    PerformanceData* perfData = nullptr;
 };
 
 #endif

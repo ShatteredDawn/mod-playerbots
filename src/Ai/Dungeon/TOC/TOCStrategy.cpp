@@ -8,6 +8,8 @@
 #include "CreateNextAction.h"
 #include "TOCActions.h"
 
+#include "TOCMultipliers.h"
+
 void WotlkDungeonToCStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
@@ -53,6 +55,7 @@ void WotlkDungeonToCStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
 }
 
-void WotlkDungeonToCStrategy::InitMultipliers(std::vector<Multiplier*>&)
+void WotlkDungeonToCStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
+    multipliers.push_back(new ToCJoustMultiplier(botAI));
 }

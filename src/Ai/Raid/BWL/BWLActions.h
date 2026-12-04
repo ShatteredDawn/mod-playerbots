@@ -57,6 +57,50 @@ private:
     bool MoveAlongFleeDirection(Unit const* boss, float fleeX, float fleeY);
 };
 
+// Broodlord Lashlayer
+
+class BwlBroodlordRangedMoveAwayAction : public MovementAction
+{
+public:
+    BwlBroodlordRangedMoveAwayAction(PlayerbotAI* botAI) : MovementAction(botAI, "bwl broodlord ranged move away") {}
+    bool Execute(Event event) override;
+};
+
+// Firemaw / Ebonroc / Flamegor
+
+class BwlBlackDrakeAvoidBreathAction : public BossRearFlankAction
+{
+public:
+    BwlBlackDrakeAvoidBreathAction(PlayerbotAI* botAI, std::string const& bossName,
+                                   float minAngle = ANGLE_45_DEG)
+        : BossRearFlankAction(botAI, bossName, 0.0f, minAngle, M_PI) {}
+    bool isUseful() override;
+};
+
+class BwlFiremawAvoidBreathAction : public BwlBlackDrakeAvoidBreathAction
+{
+public:
+    BwlFiremawAvoidBreathAction(PlayerbotAI* botAI)
+        : BwlBlackDrakeAvoidBreathAction(botAI, "firemaw") {}
+
+};
+
+class BwlEbonrocAvoidBreathAction : public BwlBlackDrakeAvoidBreathAction
+{
+public:
+    BwlEbonrocAvoidBreathAction(PlayerbotAI* botAI)
+        : BwlBlackDrakeAvoidBreathAction(botAI, "ebonroc") {}
+
+};
+
+class BwlFlamegorAvoidBreathAction : public BwlBlackDrakeAvoidBreathAction
+{
+public:
+    BwlFlamegorAvoidBreathAction(PlayerbotAI* botAI)
+        : BwlBlackDrakeAvoidBreathAction(botAI, "flamegor") {}
+
+};
+
 // Chromaggus
 
 class BwlUseHourglassSandAction : public Action
@@ -66,11 +110,13 @@ public:
     bool Execute(Event event) override;
 };
 
-class BwlNefarianFearWardAction : public Action
+// Nefarian
+
+class BwlNefarianRearFlankAction : public BossRearFlankAction
 {
 public:
-    BwlNefarianFearWardAction(PlayerbotAI* botAI) : Action(botAI, "bwl nefarian fear ward") {}
-    bool Execute(Event event) override;
+    BwlNefarianRearFlankAction(PlayerbotAI* botAI)
+        : BossRearFlankAction(botAI, "nefarian") {}
 };
 
 // Trash

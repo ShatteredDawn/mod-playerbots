@@ -27,7 +27,7 @@ void RaidKarazhanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "karazhan enemies cast fear",
             {
-                CreateNextAction<KarazhanCastFearProtectionSpellAction>(ACTION_RAID)
+                CreateNextAction<KarazhanSetTremorTotemAction>(ACTION_RAID)
             }
         )
     );

@@ -273,7 +273,8 @@ HandleMovingTransportsResultEnum FollowAction::handleMovingTransports(Player& ma
 
     const float distanceFromPoint = this->bot->GetExactDist(destX, destY, destZ);
     const float moveDelay = this->MoveDelay(distanceFromPoint);
-    const float delay = std::clamp(moveDelay * 1000.0f, 0.0f, float(PlayerbotAIConfig::instance().maxWaitForMove));
+    const float rawDelay = moveDelay * IN_MILLISECONDS;
+    const float delay = std::clamp(rawDelay, 0.0f, float(PlayerbotAIConfig::instance().maxWaitForMove));
 
     Value<LastMovement&>* const lastMovementValue = this->context->GetValue<LastMovement&>("last movement");
 

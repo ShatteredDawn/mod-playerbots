@@ -34,6 +34,8 @@ std::string MetricName(PerformanceMetric metric)
             return "Value";
         case PERF_MON_ACTION:
             return "Action";
+        case PERF_MON_MULTIPLIER:
+            return "Mult";
         case PERF_MON_RNDBOT:
             return "RndBot";
         case PERF_MON_TOTAL:
@@ -149,6 +151,7 @@ PerformanceData* PerfMonitor::GetOrCreate(PerformanceMetric metric, std::string 
         pd->maxTime = 0;
         pd->totalTime = 0;
         pd->count = 0;
+        pd->blocks = 0;
     }
 
     return pd;
@@ -160,6 +163,15 @@ PerformanceData* PerfMonitor::acquire(PerformanceMetric metric, std::string cons
         return nullptr;
 
     return GetOrCreate(metric, name);
+}
+
+void PerfMonitor::CountBlock(PerformanceData* data)
+{
+    if (!data)
+        return;
+
+    std::lock_guard<std::mutex> guard(data->lock);
+    ++data->blocks;
 }
 
 PerfMonitorOperation* PerfMonitor::start(PerformanceMetric metric, std::string const name,
@@ -236,12 +248,14 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
             uint64 typeTotalTime = 0;
             uint64 typeMinTime = 0xffffffffu;
             uint64 typeMaxTime = 0;
-            uint32 typeCount = 0;
+            uint64 typeCount = 0;
+            uint64 typeBlocks = 0;
             for (auto& name : names)
             {
                 PerformanceData* pd = pdMap[name];
                 typeTotalTime += pd->totalTime;
                 typeCount += pd->count;
+                typeBlocks += pd->blocks;
                 if (typeMinTime > pd->minTime)
                     typeMinTime = pd->minTime;
                 if (typeMaxTime < pd->maxTime)
@@ -255,7 +269,16 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
                 if (!fullStack && disName.find("|") != std::string::npos)
                     disName = disName.substr(0, disName.find("|")) + "]";
 
-                if (perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000)
+                bool show = perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000;
+                if (i->first == PERF_MON_MULTIPLIER)
+                {
+                    if (pd->blocks)
+                        disName += " [blocked " + std::to_string(pd->blocks) + "]";
+
+                    show = show || pd->blocks > 0 || perc >= 0.01f;
+                }
+
+                if (show)
                 {
                     LOG_INFO("playerbots",
                              "{:7.3f}% {:10.3f}s | {:7.1f} .. {:7.1f} ({:10.3f} of {:10d}) - {:6}    : {}", perc, time,
@@ -267,8 +290,12 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
             float tMinTime = (float)typeMinTime / 1000.0f;
             float tMaxTime = (float)typeMaxTime / 1000.0f;
             float tAvg = (float)typeTotalTime / (float)typeCount / 1000.0f;
+            std::string totalName = "Total";
+            if (i->first == PERF_MON_MULTIPLIER && typeBlocks)
+                totalName += " [blocked " + std::to_string(typeBlocks) + "]";
+
             LOG_INFO("playerbots", "{:7.3f}% {:10.3f}s | {:7.1f} .. {:7.1f} ({:10.3f} of {:10d}) - {:6}    : {}", tPerc,
-                     tTime, tMinTime, tMaxTime, tAvg, typeCount, key.c_str(), "Total");
+                     tTime, tMinTime, tMaxTime, tAvg, typeCount, key.c_str(), totalName.c_str());
             LOG_INFO("playerbots", " ");
         }
     }
@@ -307,12 +334,14 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
             uint64 typeTotalTime = 0;
             uint64 typeMinTime = 0xffffffffu;
             uint64 typeMaxTime = 0;
-            uint32 typeCount = 0;
+            uint64 typeCount = 0;
+            uint64 typeBlocks = 0;
             for (auto& name : names)
             {
                 PerformanceData* pd = pdMap[name];
                 typeTotalTime += pd->totalTime;
                 typeCount += pd->count;
+                typeBlocks += pd->blocks;
                 if (typeMinTime > pd->minTime)
                     typeMinTime = pd->minTime;
                 if (typeMaxTime < pd->maxTime)
@@ -326,7 +355,16 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
                 std::string disName = name;
                 if (!fullStack && disName.find("|") != std::string::npos)
                     disName = disName.substr(0, disName.find("|")) + "]";
-                if (perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000)
+                bool show = perc >= 0.1f || avg >= 0.25f || pd->maxTime > 1000;
+                if (i->first == PERF_MON_MULTIPLIER)
+                {
+                    if (pd->blocks)
+                        disName += " [blocked " + std::to_string(pd->blocks) + "]";
+
+                    show = show || pd->blocks > 0 || perc >= 0.01f;
+                }
+
+                if (show)
                 {
                     LOG_INFO("playerbots",
                              "{:7.3f}% {:9.3f}ms | {:7.1f} .. {:7.1f} ({:10.3f} of {:10.2f}) - {:6}    : {}", perc,
@@ -341,8 +379,12 @@ void PerfMonitor::PrintStats(bool perTick, bool fullStack)
                 float tMaxTime = (float)typeMaxTime / 1000.0f;
                 float tAvg = (float)typeTotalTime / (float)typeCount / 1000.0f;
                 float tAmount = (float)typeCount / fullTickCount;
+                std::string totalName = "Total";
+                if (i->first == PERF_MON_MULTIPLIER && typeBlocks)
+                    totalName += " [blocked " + std::to_string(typeBlocks) + "]";
+
                 LOG_INFO("playerbots", "{:7.3f}% {:9.3f}ms | {:7.1f} .. {:7.1f} ({:10.3f} of {:10.2f}) - {:6}    : {}",
-                         tPerc, tTime, tMinTime, tMaxTime, tAvg, tAmount, key.c_str(), "Total");
+                         tPerc, tTime, tMinTime, tMaxTime, tAvg, tAmount, key.c_str(), totalName.c_str());
             }
             LOG_INFO("playerbots", " ");
         }
@@ -366,7 +408,8 @@ void PerfMonitor::DumpJson(bool perTick)
         uint64 totalTime;
         uint64 minTime;
         uint64 maxTime;
-        uint32 count;
+        uint64 count;
+        uint64 blocks;
     };
 
     std::map<PerformanceMetric, std::vector<Sample>> samples;
@@ -380,7 +423,7 @@ void PerfMonitor::DumpJson(bool perTick)
                 continue;
 
             std::lock_guard<std::mutex> guard(pd->lock);
-            rows.push_back({entry.first, pd->totalTime, pd->minTime, pd->maxTime, pd->count});
+            rows.push_back({entry.first, pd->totalTime, pd->minTime, pd->maxTime, pd->count, pd->blocks});
         }
 
         std::sort(rows.begin(), rows.end(),
@@ -441,11 +484,13 @@ void PerfMonitor::DumpJson(bool perTick)
             uint64 typeMinTime = 0;
             uint64 typeMaxTime = 0;
             uint64 typeCount = 0;
+            uint64 typeBlocks = 0;
             bool firstSample = true;
             for (Sample const& row : metric.second)
             {
                 typeTotalTime += row.totalTime;
                 typeCount += row.count;
+                typeBlocks += row.blocks;
                 if (firstSample || typeMinTime > row.minTime)
                     typeMinTime = row.minTime;
                 if (typeMaxTime < row.maxTime)
@@ -455,6 +500,7 @@ void PerfMonitor::DumpJson(bool perTick)
 
             out << "      \"totalTime\": " << typeTotalTime << ",\n";
             out << "      \"count\": " << typeCount << ",\n";
+            out << "      \"blocks\": " << typeBlocks << ",\n";
             out << "      \"minTime\": " << typeMinTime << ",\n";
             out << "      \"maxTime\": " << typeMaxTime << ",\n";
             out << "      \"avgTime\": "
@@ -478,6 +524,7 @@ void PerfMonitor::DumpJson(bool perTick)
             out << "        {\"name\": \"" << JsonEscape(row.name) << "\"";
             out << ", \"totalTime\": " << row.totalTime;
             out << ", \"count\": " << row.count;
+            out << ", \"blocks\": " << row.blocks;
             out << ", \"minTime\": " << row.minTime;
             out << ", \"maxTime\": " << row.maxTime;
             out << ", \"avgTime\": " << JsonRatio(static_cast<double>(row.totalTime), static_cast<double>(row.count));
@@ -545,6 +592,7 @@ void PerfMonitor::Reset()
             pd->maxTime = 0;
             pd->totalTime = 0;
             pd->count = 0;
+            pd->blocks = 0;
         }
     }
 }
