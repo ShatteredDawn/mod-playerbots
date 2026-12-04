@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_PLAYERBOTSECURITY_H
 #define _PLAYERBOT_PLAYERBOTSECURITY_H
 
-#include <map>
-
 #include "Common.h"
 #include "ObjectGuid.h"
+#include <map>
 
 class Player;
 

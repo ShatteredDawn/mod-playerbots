@@ -4,7 +4,6 @@
  */
 
 #include "UseMeetingStoneAction.h"
-
 #include "Event.h"
 #include "GridNotifiers.h"
 #include "NearestGameObjects.h"

@@ -9,6 +9,7 @@
 #include "Playerbots.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
+#include "UseItemAction.h"
 
 std::vector<NextAction> CastMoltenArmorAction::getAlternatives()
 {

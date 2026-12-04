@@ -5,13 +5,12 @@
  */
 
 #include "NexMultipliers.h"
-#include "NexActions.h"
-#include "GenericSpellActions.h"
 #include "ChooseTargetActions.h"
 #include "GenericSpellActions.h"
-#include "Playerbots.h"
 #include "MovementActions.h"
+#include "NexActions.h"
 #include "NexTriggers.h"
+#include "Playerbots.h"
 
 float FactionCommanderMultiplier::GetValue(Action& action)
 {

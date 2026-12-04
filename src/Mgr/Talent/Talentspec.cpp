@@ -4,7 +4,6 @@
  */
 
 #include "Talentspec.h"
-
 #include "Event.h"
 #include "Player.h"
 #include "SpellMgr.h"

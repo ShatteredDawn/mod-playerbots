@@ -6,9 +6,9 @@
 #ifndef _PLAYERBOT_TAMEACTION_H
 #define _PLAYERBOT_TAMEACTION_H
 
-#include <string>
 #include "Action.h"
 #include "PlayerbotFactory.h"
+#include <string>
 
 class PlayerbotAI;
 

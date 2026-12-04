@@ -11,16 +11,16 @@
 #include "DynamicObject.h"
 
 #include "AiObject.h"
-#include "AiObjectContext.h"
 #include "EventMap.h"
 #include "NamedObjectContext.h"
+#include "NaxxSpellIds.h"
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "Spell.h"
 #include "Timer.h"
-#include "NaxxSpellIds.h"
+#include <string>
 
 const uint32 NAXX_MAP_ID = 533;
 

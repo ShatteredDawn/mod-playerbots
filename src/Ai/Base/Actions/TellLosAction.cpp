@@ -4,8 +4,6 @@
  */
 
 #include "TellLosAction.h"
-#include <sstream>
-
 #include "ChatHelper.h"
 #include "DynamicObject.h"
 #include "Event.h"
@@ -14,6 +12,7 @@
 #include "Playerbots.h"
 #include "StatsWeightCalculator.h"
 #include "World.h"
+#include <sstream>
 
 bool TellLosAction::Execute(Event event)
 {

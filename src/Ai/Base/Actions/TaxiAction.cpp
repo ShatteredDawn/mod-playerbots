@@ -4,9 +4,9 @@
  */
 
 #include "TaxiAction.h"
-
 #include "Event.h"
 #include "LastMovementValue.h"
+#include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotAI.h"
@@ -119,7 +119,7 @@ bool TaxiAction::Execute(Event event)
         }
 
         // Only for follower bots
-        if (this->botAI->HasRealPlayerMaster())
+        if (this->botAI->HasGameClientMaster())
         {
             const uint32_t index = this->botAI->GetGroupSlotIndex(this->bot);
             uint32_t delay = configuration.botTaxiDelayMin + index * configuration.botTaxiGapMs + urand(0, configuration.botTaxiGapJitterMs);

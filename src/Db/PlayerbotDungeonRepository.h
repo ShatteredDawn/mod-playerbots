@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_PLAYERBOTDUNGEONREPOSITORY_H
 #define _PLAYERBOT_PLAYERBOTDUNGEONREPOSITORY_H
 
-#include <vector>
-#include <string>
-
 #include "DBCEnums.h"
+#include <string>
+#include <vector>
 
 struct DungeonSuggestion
 {

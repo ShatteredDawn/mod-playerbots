@@ -4,12 +4,11 @@
  * or (at your option) any later version.
  */
 
-#include "Playerbots.h"
 #include "ANTriggers.h"
-#include "AiObject.h"
-#include "AiObjectContext.h"
 // Required due to excessive macro usage @TODO: Remove all macros.
 #include "DungeonStrategyUtils.h"
+
+#include "Playerbots.h"
 
 bool KrikthirWebWrapTrigger::IsActive()
 {

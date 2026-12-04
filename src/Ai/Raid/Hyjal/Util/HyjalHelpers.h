@@ -6,13 +6,12 @@
 #ifndef _PLAYERBOT_RAIDHYJALSUMMITHELPERS_H_
 #define _PLAYERBOT_RAIDHYJALSUMMITHELPERS_H_
 
-#include <unordered_map>
-#include <utility>
-#include <vector>
-
 #include "AiObject.h"
 #include "Position.h"
 #include "Unit.h"
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace HyjalSummitHelpers
 {

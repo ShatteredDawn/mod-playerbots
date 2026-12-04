@@ -4,7 +4,6 @@
  */
 
 #include "TravelStrategy.h"
-
 #include "Playerbots.h"
 #include "CreateNextAction.h"
 #include "TravelAction.h"

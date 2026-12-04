@@ -4,13 +4,13 @@
  */
 
 #include "DruidAiObjectContext.h"
-
 #include "BalanceDruidStrategy.h"
 #include "BearDruidStrategy.h"
 #include "CatDruidStrategy.h"
 #include "DruidActions.h"
 #include "DruidBearActions.h"
 #include "DruidCatActions.h"
+#include "DruidPullStrategy.h"
 #include "DruidShapeshiftActions.h"
 #include "DruidTriggers.h"
 #include "GenericDruidNonCombatStrategy.h"

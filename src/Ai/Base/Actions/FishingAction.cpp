@@ -4,9 +4,8 @@
  */
 
 #include "FishingAction.h"
-#include "FishValues.h"
 #include "Event.h"
-
+#include "FishValues.h"
 #include "GridNotifiers.h"
 // Required due to poor AC implementation
 #include "GridNotifiersImpl.h"

@@ -1,11 +1,19 @@
 #pragma once
 
+#include "Define.h"
+#include <cstdint>
+#include <list>
+#include <string>
+#include <utility>
+#include <vector>
+
 class PlayerbotAI;
 class Player;
-class ItemTemplate;
 class Quest;
 class Creature;
 class Group;
+
+struct ItemTemplate;
 
 class BroadcastHelper
 {

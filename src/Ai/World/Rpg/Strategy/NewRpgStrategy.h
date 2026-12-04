@@ -6,6 +6,7 @@
 #ifndef _PLAYERBOT_NEWRPGSTRATEGY_H
 #define _PLAYERBOT_NEWRPGSTRATEGY_H
 
+#include "NewRpgInfo.h"
 #include "Strategy.h"
 #include "TravelMgr.h"
 

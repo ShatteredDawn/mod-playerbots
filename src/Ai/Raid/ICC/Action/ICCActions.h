@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include <set>
-
 #include "Action.h"
 #include "MovementActions.h"
 #include "PlayerbotAI.h"
@@ -15,12 +13,17 @@
 #include "LastMovementValue.h"
 #include "ObjectGuid.h"
 #include "Trigger.h"
+#include "AttackAction.h"
+#include "CellImpl.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
-#include "Vehicle.h"
-#include "ICCTriggers.h"
-#include "ICCScripts.h"
 #include "ICCShared.h"
+#include "LastMovementValue.h"
+#include "MovementActions.h"
+#include "ObjectGuid.h"
+#include "PlayerbotAI.h"
+#include "Trigger.h"
+#include "Vehicle.h"
 
 inline const Position ICC_LM_TANK_POSITION = Position(-391.0f, 2259.0f, 42.0f);
 inline const Position ICC_LM_BONE_STORM_AT_POSITION = Position(-390.02332f, 2179.3481f, 41.96729f);

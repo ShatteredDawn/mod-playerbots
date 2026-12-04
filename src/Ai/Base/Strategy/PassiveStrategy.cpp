@@ -4,7 +4,6 @@
  */
 
 #include "PassiveStrategy.h"
-
 #include "PassiveMultiplier.h"
 
 void PassiveStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)

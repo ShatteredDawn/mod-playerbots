@@ -6,8 +6,9 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
 #include "BWLTriggers.h"
+#include "BossAuraTriggers.h"
+#include "NamedObjectContext.h"
 
 class RaidBwlTriggerContext : public NamedObjectContext<Trigger>
 {

@@ -5,13 +5,12 @@
  */
 
 #include "AKMultipliers.h"
-#include "GenericSpellActions.h"
-#include "ChooseTargetActions.h"
-#include "Playerbots.h"
-#include "GenericSpellActions.h"
-#include "MovementActions.h"
 #include "AKTriggers.h"
 #include "Action.h"
+#include "ChooseTargetActions.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
+#include "Playerbots.h"
 
 float ElderNadoxMultiplier::GetValue(Action& action)
 {

@@ -6,13 +6,12 @@
 #ifndef _PLAYERBOT_VALUE_H
 #define _PLAYERBOT_VALUE_H
 
-#include <time.h>
-#include <unordered_map>
-
 #include "AiObject.h"
 #include "ObjectGuid.h"
 #include "Timer.h"
 #include "Unit.h"
+#include <time.h>
+#include <unordered_map>
 
 class PlayerbotAI;
 class Unit;
@@ -75,24 +74,14 @@ public:
     T Get() override
     {
         if (checkInterval < 2)
-        {
-            // PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_VALUE, this->getName(),
-            // this->context ? &this->context->performanceStack : nullptr);
             value = Calculate();
-            // if (pmo)
-            //     pmo->finish();
-        }
         else
         {
             time_t now = getMSTime();
             if (!lastCheckTime || now - lastCheckTime >= checkInterval)
             {
                 lastCheckTime = uint32_t(now);
-                // PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_VALUE, this->getName(),
-                // this->context ? &this->context->performanceStack : nullptr);
                 value = Calculate();
-                // if (pmo)
-                //     pmo->finish();
             }
         }
         return value;
@@ -108,24 +97,14 @@ public:
     T& RefGet() override
     {
         if (checkInterval < 2)
-        {
-            // PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_VALUE, this->getName(),
-            // this->context ? &this->context->performanceStack : nullptr);
             value = Calculate();
-            // if (pmo)
-            //     pmo->finish();
-        }
         else
         {
             time_t now = getMSTime();
             if (!lastCheckTime || now - lastCheckTime >= checkInterval)
             {
                 lastCheckTime = uint32_t(now);
-                // PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_VALUE, this->getName(),
-                // this->context ? &this->context->performanceStack : nullptr);
                 value = Calculate();
-                // if (pmo)
-                //     pmo->finish();
             }
         }
         return value;
@@ -157,12 +136,7 @@ public:
         if (!this->lastCheckTime)
         {
             this->lastCheckTime = now;
-
-            // PerfMonitorOperation* pmo = sPerfMonitor.start(
-            //     PERF_MON_VALUE, this->getName(), this->context ? &this->context->performanceStack : nullptr);
             this->value = this->Calculate();
-            // if (pmo)
-            //     pmo->finish();
         }
 
         return this->value;

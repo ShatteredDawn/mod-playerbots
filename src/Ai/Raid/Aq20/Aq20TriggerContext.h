@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
 #include "Aq20Triggers.h"
+#include "NamedObjectContext.h"
 
 class RaidAq20TriggerContext : public NamedObjectContext<Trigger>
 {

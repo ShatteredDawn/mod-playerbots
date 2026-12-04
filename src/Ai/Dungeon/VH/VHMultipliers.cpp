@@ -11,6 +11,11 @@
 #include "VHTriggers.h"
 #include "Action.h"
 #include "Playerbots.h"
+#include "Action.h"
+#include "ChooseTargetActions.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
+#include "VHTriggers.h"
 
 float ErekemMultiplier::GetValue(Action& action)
 {

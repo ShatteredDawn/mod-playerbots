@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "MagHelpers.h"
 #include "Action.h"
 #include "AttackAction.h"
+#include "MagHelpers.h"
 #include "MovementActions.h"
 
 class MagtheridonMainTankAttackFirstThreeChannelersAction : public AttackAction

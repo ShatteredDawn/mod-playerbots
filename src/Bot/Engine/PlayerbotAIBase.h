@@ -7,8 +7,8 @@
 #define _PLAYERBOT_PLAYERBOTAIBASE_H
 
 #include "Define.h"
-#include "PlayerbotAIConfig.h"
 #include "Player.h"
+#include "PlayerbotAIConfig.h"
 
 class PlayerbotAIBase
 {

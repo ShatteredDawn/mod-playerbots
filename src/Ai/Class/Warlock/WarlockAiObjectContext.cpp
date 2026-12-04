@@ -4,7 +4,6 @@
  */
 
 #include "WarlockAiObjectContext.h"
-
 #include "AfflictionWarlockStrategy.h"
 #include "CreateNextAction.h"
 #include "DemonologyWarlockStrategy.h"

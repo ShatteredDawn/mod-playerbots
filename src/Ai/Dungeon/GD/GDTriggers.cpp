@@ -4,12 +4,9 @@
  * or (at your option) any later version.
  */
 
-#include "Playerbots.h"
 #include "GDTriggers.h"
-#include "AiObject.h"
-#include "AiObjectContext.h"
-// Required due to excessive use of macros
 #include "DungeonStrategyUtils.h"
+#include "Playerbots.h"
 
 bool SladranPoisonNovaTrigger::IsActive()
 {

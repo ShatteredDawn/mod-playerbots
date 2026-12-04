@@ -4,7 +4,6 @@
  */
 
 #include "LootRollAction.h"
-
 #include "Event.h"
 #include "Group.h"
 #include "ItemUsageValue.h"
@@ -20,6 +19,7 @@ bool LootRollAction::Execute(Event)
         return false;
 
     std::vector<Roll*> rolls = group->GetRolls();
+    bool voted = false;
     for (Roll*& roll : rolls)
     {
         auto voteItr = roll->playerVote.find(bot->GetGUID());
@@ -102,11 +102,10 @@ bool LootRollAction::Execute(Event)
                 group->CountRollVote(bot->GetGUID(), guid, vote);
                 break;
         }
-        // One item at a time
-        return true;
+        voted = true;
     }
 
-    return false;
+    return voted;
 }
 
 RollVote LootRollAction::CalculateRollVote(ItemTemplate const* proto, ItemUsage usage)
@@ -143,7 +142,7 @@ RollVote LootRollAction::CalculateRollVote(ItemTemplate const* proto, ItemUsage 
     return StoreLootAction::IsLootAllowed(proto->ItemId, GET_PLAYERBOT_AI(bot)) ? needVote : PASS;
 }
 
-bool MasterLootRollAction::isUseful() { return !botAI->HasActivePlayerMaster(); }
+bool MasterLootRollAction::isUseful() { return !IsRealPlayer(botAI->GetMaster()); }
 
 bool MasterLootRollAction::Execute(Event event)
 {

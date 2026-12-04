@@ -6,9 +6,8 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
-#include "AiObjectContext.h"
 #include "ANTriggers.h"
+#include "NamedObjectContext.h"
 
 class WotlkDungeonANTriggerContext : public NamedObjectContext<Trigger>
 {

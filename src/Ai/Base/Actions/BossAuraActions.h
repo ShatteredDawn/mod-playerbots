@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_BOSSAURAACTION_H
 #define _PLAYERBOT_BOSSAURAACTION_H
 
-#include <string>
-
 #include "Action.h"
+#include <string>
 
 class PlayerbotAI;
 

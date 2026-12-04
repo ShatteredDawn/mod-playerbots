@@ -6,12 +6,12 @@
 
 #pragma once
 
+#include "ObjectGuid.h"
+#include "Position.h"
 #include <map>
 #include <set>
 #include <unordered_map>
 #include <vector>
-#include "ObjectGuid.h"
-#include "Position.h"
 
 namespace IcecrownHelpers
 {

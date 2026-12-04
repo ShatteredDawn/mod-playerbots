@@ -4,10 +4,10 @@
  */
 
 #include "ZAActions.h"
-#include "ZAHelpers.h"
 #include "Playerbots.h"
 #include "RaidBossHelpers.h"
 #include "UniversalTauntAction.h"
+#include "ZAHelpers.h"
 
 using namespace ZulAmanHelpers;
 

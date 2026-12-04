@@ -6,11 +6,11 @@
 
 #pragma once
 
+#include "AKTriggers.h"
 #include "Action.h"
 #include "AttackAction.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
-#include "AKTriggers.h"
 
 class AttackNadoxGuardianAction : public AttackAction
 {

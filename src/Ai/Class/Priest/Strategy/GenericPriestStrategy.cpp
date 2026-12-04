@@ -4,7 +4,6 @@
  */
 
 #include "GenericPriestStrategy.h"
-
 #include "CreateNextAction.h"
 #include "GenericActions.h"
 #include "GenericPriestStrategyActionNodeFactory.h"

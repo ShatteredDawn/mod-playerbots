@@ -3,9 +3,10 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_RAIDBLACKTEMPLEHELPERS_H_
-#define _PLAYERBOT_RAIDBLACKTEMPLEHELPERS_H_
+#pragma once
 
+#include "ObjectGuid.h"
+#include "Position.h"
 #include <array>
 #include <unordered_map>
 #include <unordered_set>
@@ -211,5 +212,3 @@ bool IsPositionInEyeBlastDangerArea(const Position& pos, const EyeBlastDangerAre
 GameObject* FindNearestTrap(PlayerbotAI* botAI);
 
 }
-
-#endif

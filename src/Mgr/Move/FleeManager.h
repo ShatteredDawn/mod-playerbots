@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_FLEEMANAGER_H
 #define _PLAYERBOT_FLEEMANAGER_H
 
-#include <vector>
-
 #include "Common.h"
 #include "TravelMgr.h"
+#include <vector>
 
 class Player;
 class PlayerbotAI;

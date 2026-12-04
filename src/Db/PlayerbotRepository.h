@@ -6,11 +6,10 @@
 #ifndef _PLAYERBOT_PLAYERBOTREPOSITORY_H
 #define _PLAYERBOT_PLAYERBOTREPOSITORY_H
 
+#include "PlayerbotAI.h"
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "PlayerbotAI.h"
 
 class PlayerbotRepository
 {

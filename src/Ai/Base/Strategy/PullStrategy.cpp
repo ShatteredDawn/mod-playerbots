@@ -13,7 +13,6 @@
  */
 
 #include "PullStrategy.h"
-
 #include "AiObjectContext.h"
 #include "NextAction.h"
 #include "PassiveMultiplier.h"

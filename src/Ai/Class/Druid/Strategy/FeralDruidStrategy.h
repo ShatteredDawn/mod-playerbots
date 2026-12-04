@@ -3,8 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_FERALDRUIDSTRATEGY_H
-#define _PLAYERBOT_FERALDRUIDSTRATEGY_H
+#pragma once
 
 #include "DruidActions.h"
 #include "DruidShapeshiftActions.h"
@@ -108,5 +107,3 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "feral charge"; }
 };
-
-#endif

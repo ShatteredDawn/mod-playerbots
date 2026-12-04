@@ -4,7 +4,6 @@
  */
 
 #include "TellCastFailedAction.h"
-
 #include "ChatHelper.h"
 #include "Event.h"
 #include "Playerbots.h"

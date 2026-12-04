@@ -6,8 +6,8 @@
 #ifndef _PLAYERBOT_RAIDZULAMANTRIGGERCONTEXT_H
 #define _PLAYERBOT_RAIDZULAMANTRIGGERCONTEXT_H
 
-#include "ZATriggers.h"
 #include "NamedObjectContext.h"
+#include "ZATriggers.h"
 
 class RaidZulAmanTriggerContext : public NamedObjectContext<Trigger>
 {

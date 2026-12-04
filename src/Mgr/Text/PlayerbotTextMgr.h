@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_PLAYERBOTTEXTMGR_H
 #define _PLAYERBOT_PLAYERBOTTEXTMGR_H
 
+#include "Common.h"
 #include <map>
 #include <vector>
-
-#include "Common.h"
 
 struct BotTextEntry
 {

@@ -4,13 +4,13 @@
  */
 
 #include "ItemUsageValue.h"
-
 #include "AiFactory.h"
 #include "ChatHelper.h"
 #include "GuildTaskMgr.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "LootObjectStack.h"
+#include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotFactory.h"
 #include "Playerbots.h"
@@ -20,7 +20,7 @@
 
 ItemUsage ItemUsageValue::QueryItemUsageForSkill(const ItemTemplate* const itemTemplate)
 {
-    if (this->botAI->HasActivePlayerMaster())
+    if (this->botAI->HasGameClientMaster())
     {
         if (this->IsItemUsefulForSkill(itemTemplate) || this->IsItemNeededForSkill(itemTemplate))
         {
@@ -153,6 +153,15 @@ ItemUsage ItemUsageValue::Calculate()
         return ITEM_USAGE_NONE;
     }
 
+    if (
+        IsRealPlayer(this->botAI->GetMaster())
+        && this->IsItemUsefulForSkill(itemTemplate)
+        && this->IsItemNeededForSkill(itemTemplate)
+    )
+    {
+        return ITEM_USAGE_SKILL;
+    }
+
     const ItemUsage skillUsage = this->QueryItemUsageForSkill(itemTemplate);
 
     if (skillUsage != ITEM_USAGE_NONE)
@@ -249,8 +258,8 @@ ItemUsage ItemUsageValue::Calculate()
         return ITEM_USAGE_QUEST;
     }
 
-    // If this is not a self-bot acting alone and the master needs this quest item, defer to the master
-    if (!botAI->IsRealPlayer() && masterNeedsItemForQuest)
+    // If this is not a selfbot acting alone and the master needs this quest item, defer to the master
+    if (!IsSelfBot(bot) && masterNeedsItemForQuest)
     {
         return ITEM_USAGE_NONE;
     }

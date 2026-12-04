@@ -4,7 +4,6 @@
  */
 
 #include "WaitForAttackStrategy.h"
-
 #include "Action.h"
 #include "AiObjectContext.h"
 #include "CreateNextAction.h"
@@ -42,7 +41,7 @@ bool WaitForAttackStrategy::ShouldWait(PlayerbotAI& botAI)
         return false;
     }
 
-    if (!bot->GetGroup() || !botAI.HasActivePlayerMaster())
+    if (!bot->GetGroup() || !botAI.HasGameClientMaster())
     {
         return false;
     }

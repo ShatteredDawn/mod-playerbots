@@ -4,7 +4,6 @@
  */
 
 #include "ShareQuestAction.h"
-
 #include "Event.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
@@ -115,5 +114,5 @@ bool AutoShareQuestAction::Execute(Event)
 
 bool AutoShareQuestAction::isUseful()
 {
-    return bot->GetGroup() && !botAI->HasActivePlayerMaster();
+    return bot->GetGroup() && !IsRealPlayer(botAI->GetMaster());
 }

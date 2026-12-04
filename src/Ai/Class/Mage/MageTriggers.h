@@ -3,8 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_MAGETRIGGERS_H
-#define _PLAYERBOT_MAGETRIGGERS_H
+#pragma once
 
 #include "CureTriggers.h"
 #include "GenericTriggers.h"
@@ -339,5 +338,3 @@ public:
     EnemyTooCloseForSpellAndNoFirestarterStrategyTrigger(PlayerbotAI* botAI)
         : TwoTriggers(botAI, "enemy too close for spell", "no firestarter strategy") {}
 };
-
-#endif

@@ -4,14 +4,12 @@
  */
 
 #include "TellReputationAction.h"
-
-#include <algorithm>
-
 #include "Event.h"
 #include "ReputationMgr.h"
 #include "PlayerbotAI.h"
 
 #include "SharedDefines.h"
+#include <algorithm>
 
 std::string TellReputationAction::BuildReputationLine(FactionEntry const* entry)
 {

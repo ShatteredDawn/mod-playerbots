@@ -6,10 +6,9 @@
 
 #pragma once
 
-#include "Trigger.h"
 #include "GenericTriggers.h"
-// Required due to excessive use of macros
 #include "DungeonStrategyUtils.h"
+#include "Trigger.h"
 
 enum HallsOfStoneIDs
 {

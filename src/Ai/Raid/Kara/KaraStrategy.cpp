@@ -5,12 +5,34 @@
  */
 
 #include "KaraStrategy.h"
+#include "AiObjectContext.h"
 #include "CreateNextAction.h"
 #include "KaraActions.h"
+#include "KaraHelpers.h"
 #include "KaraMultipliers.h"
+#include "PlayerbotAI.h"
+#include "Playerbots.h"
 
 void RaidKarazhanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // General
+    triggers.push_back(
+        new TriggerNode(
+            "karazhan bot is not in combat",
+            {
+                CreateNextAction<KarazhanResetEncounterStatesAction>(ACTION_EMERGENCY + 10.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "karazhan enemies cast fear",
+            {
+                CreateNextAction<KarazhanCastFearProtectionSpellAction>(ACTION_RAID)
+            }
+        )
+    );
+
     // Trash
     triggers.push_back(
         new TriggerNode(
@@ -18,110 +40,116 @@ void RaidKarazhanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             {
                 CreateNextAction<ManaWarpStunCreatureBeforeWarpBreachAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
 
     // Attumen the Huntsman
     triggers.push_back(
         new TriggerNode(
-            "attumen the huntsman need target priority",
+            "attumen the huntsman phase one active",
             {
-                CreateNextAction<AttumenTheHuntsmanMarkTargetAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<AttumenTheHuntsmanHandlePhaseOneAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "attumen the huntsman attumen spawned",
+            "attumen the huntsman phase two active",
             {
-                CreateNextAction<AttumenTheHuntsmanSplitBossesAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<AttumenTheHuntsmanHandlePhaseTwoAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "attumen the huntsman attumen is mounted",
+            "attumen the huntsman phase transition",
             {
-                CreateNextAction<AttumenTheHuntsmanStackBehindAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<AttumenTheHuntsmanSetDpsTimerAction>(ACTION_EMERGENCY + 10.0f)
             }
-    ));
-    triggers.push_back(
-        new TriggerNode(
-            "attumen the huntsman boss wipes aggro when mounting",
-            {
-                CreateNextAction<AttumenTheHuntsmanManageDpsTimerAction>(ACTION_RAID + 2.0f)
-            }
-    ));
+        )
+    );
 
     // Moroes
     triggers.push_back(
         new TriggerNode(
-            "moroes boss engaged by main tank",
+            "moroes should prioritize adds",
             {
-                CreateNextAction<MoroesMainTankAttackBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MoroesMarkTargetAction>(ACTION_RAID)
             }
-    ));
-    triggers.push_back(
-        new TriggerNode(
-            "moroes need target priority",
-            {
-                CreateNextAction<MoroesMarkTargetAction>(ACTION_RAID + 1.0f)
-            }
-    ));
+        )
+    );
 
     // Maiden of Virtue
     triggers.push_back(
         new TriggerNode(
-            "maiden of virtue healers are stunned by repentance",
+            "maiden of virtue boss engaged by tanks",
             {
-                CreateNextAction<MaidenOfVirtueMoveBossToHealerAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MaidenOfVirtueTankPositionBossAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "maiden of virtue holy wrath deals chain damage",
             {
-                CreateNextAction<MaidenOfVirtuePositionRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MaidenOfVirtuePositionRangedBetweenPillarsAction>(ACTION_RAID + 1.0f)
             }
-    ));
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "maiden of virtue grounding totem consumes holy fire",
+            {
+                CreateNextAction<MaidenOfVirtueSetGroundingTotemAction>(ACTION_RAID)
+            }
+        )
+    );
 
     // The Big Bad Wolf
     triggers.push_back(
         new TriggerNode(
             "big bad wolf boss is chasing little red riding hood",
             {
-                CreateNextAction<BigBadWolfRunAwayFromBossAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<BigBadWolfLittleRedRidingHoodRunAwayAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "big bad wolf boss engaged by tank",
             {
-                CreateNextAction<BigBadWolfPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<BigBadWolfPositionBossAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
 
     // Romulo and Julianne
     triggers.push_back(
         new TriggerNode(
             "romulo and julianne both bosses revived",
             {
-                CreateNextAction<RomuloAndJulianneMarkTargetAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<RomuloAndJulianneMarkTargetAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
 
     // The Wizard of Oz
     triggers.push_back(
         new TriggerNode(
             "wizard of oz need target priority",
             {
-                CreateNextAction<WizardOfOzMarkTargetAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<WizardOfOzMarkTargetAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "wizard of oz strawman is vulnerable to fire",
             {
-                CreateNextAction<WizardOfOzScorchStrawmanAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<WizardOfOzScorchStrawmanAction>(ACTION_RAID + 1.0f)
             }
-    ));
+        )
+    );
 
     // The Curator
     triggers.push_back(
@@ -130,30 +158,34 @@ void RaidKarazhanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             {
                 CreateNextAction<TheCuratorMarkAstralFlareAction>(ACTION_RAID + 1.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "the curator boss engaged by tanks",
             {
-                CreateNextAction<TheCuratorPositionBossAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<TheCuratorPositionBossAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "the curator astral flares cast arcing sear",
+            "the curator boss engaged by ranged",
             {
-                CreateNextAction<TheCuratorSpreadRangedAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<TheCuratorSpreadRangedAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
 
     // Terestian Illhoof
     triggers.push_back(
         new TriggerNode(
-            "terestian illhoof need target priority",
+            "terestian illhoof should prioritize chains",
             {
-                CreateNextAction<TerestianIllhoofMarkTargetAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<TerestianIllhoofMarkTargetAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
 
     // Shade of Aran
     triggers.push_back(
@@ -162,159 +194,189 @@ void RaidKarazhanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             {
                 CreateNextAction<ShadeOfAranRunAwayFromArcaneExplosionAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "shade of aran flame wreath is active",
             {
                 CreateNextAction<ShadeOfAranStopMovingDuringFlameWreathAction>(ACTION_EMERGENCY + 7.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "shade of aran conjured elementals summoned",
             {
-                CreateNextAction<ShadeOfAranMarkConjuredElementalAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<ShadeOfAranMarkConjuredElementalAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "shade of aran boss uses counterspell and blizzard",
+            "shade of aran boss casts counterspell nearby",
             {
-                CreateNextAction<ShadeOfAranRangedMaintainDistanceAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<ShadeOfAranRangedMaintainDistanceAction>(ACTION_RAID + 1.0f)
             }
-    ));
+        )
+    );
 
     // Netherspite
     triggers.push_back(
         new TriggerNode(
             "netherspite red beam is active",
             {
-                CreateNextAction<NetherspiteBlockRedBeamAction>(ACTION_EMERGENCY + 8.0f)
+                CreateNextAction<NetherspiteBlockRedBeamAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "netherspite blue beam is active",
             {
-                CreateNextAction<NetherspiteBlockBlueBeamAction>(ACTION_EMERGENCY + 8.0f)
+                CreateNextAction<NetherspiteBlockBlueBeamAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "netherspite green beam is active",
             {
-                CreateNextAction<NetherspiteBlockGreenBeamAction>(ACTION_EMERGENCY + 8.0f)
+                CreateNextAction<NetherspiteBlockGreenBeamAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "netherspite bot is not beam blocker",
             {
-                CreateNextAction<NetherspiteAvoidBeamAndVoidZoneAction>(ACTION_EMERGENCY + 7.0f)
+                CreateNextAction<NetherspiteAvoidBeamAndVoidZoneAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "netherspite boss is banished",
             {
-                CreateNextAction<NetherspiteBanishPhaseAvoidVoidZoneAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<NetherspiteBanishPhaseAvoidVoidZoneAction>(ACTION_EMERGENCY + 1.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "netherspite need to manage timers and trackers",
+            "netherspite should manage timers and trackers",
             {
                 CreateNextAction<NetherspiteManageTimersAndTrackersAction>(ACTION_EMERGENCY + 10.0f)
             }
-    ));
+        )
+    );
 
     // Prince Malchezaar
     triggers.push_back(
         new TriggerNode(
             "prince malchezaar bot is enfeebled",
             {
-                CreateNextAction<PrinceMalchezaarEnfeebledAvoidHazardAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<PrinceMalchezaarEnfeebledBotAvoidHazardAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "prince malchezaar infernals are spawned",
+            "prince malchezaar engaged by non-tanks",
             {
                 CreateNextAction<PrinceMalchezaarNonTankAvoidInfernalAction>(ACTION_EMERGENCY + 1.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "prince malchezaar boss engaged by main tank",
+            "prince malchezaar boss engaged by tanks",
             {
-                CreateNextAction<PrinceMalchezaarMainTankMovementAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<PrinceMalchezaarTanksPositionBossAction>(ACTION_EMERGENCY + 6.0f)
             }
-    ));
+        )
+    );
 
     // Nightbane
     triggers.push_back(
         new TriggerNode(
-            "nightbane boss engaged by main tank",
+            "nightbane boss engaged by tanks",
             {
-                CreateNextAction<NightbaneGroundPhasePositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<NightbaneGroundPhaseTanksPositionBossAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "nightbane ranged bots are in charred earth",
+            "nightbane ground phase engaged by ranged",
             {
-                CreateNextAction<NightbaneGroundPhaseRotateRangedPositionsAction>(ACTION_EMERGENCY + 1.0f)
+                CreateNextAction<NightbaneGroundPhaseCoordinateRangedMovementAction>(ACTION_EMERGENCY + 1.0f)
             }
-    ));
-    triggers.push_back(
-        new TriggerNode(
-            "nightbane main tank is susceptible to fear",
-            {
-                CreateNextAction<NightbaneCastFearWardOnMainTankAction>(ACTION_RAID + 2.0f)
-            }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "nightbane pets ignore collision to chase flying boss",
             {
-                CreateNextAction<NightbaneControlPetAggressionAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<NightbaneControlPetAggressionAction>(ACTION_RAID + 1.0f)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "nightbane boss is flying",
             {
-                CreateNextAction<NightbaneFlightPhaseMovementAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<NightbaneFlightPhaseStackAndMoveAction>(ACTION_RAID)
             }
-    ));
+        )
+    );
     triggers.push_back(
         new TriggerNode(
-            "nightbane need to manage timers and trackers",
+            "nightbane bot went out of bounds",
+            {
+                CreateNextAction<NightbaneTeleportBackToTerraceAction>(ACTION_EMERGENCY + 9.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "nightbane should manage timers and trackers",
             {
                 CreateNextAction<NightbaneManageTimersAndTrackersAction>(ACTION_EMERGENCY + 10.0f)
             }
-    ));
+        )
+    );
 }
 
 void RaidKarazhanStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
-    multipliers.push_back(new AttumenTheHuntsmanDisableTankAssistMultiplier(botAI));
+    multipliers.push_back(new KarazhanSetTremorTotemMultiplier(botAI));
+    multipliers.push_back(new AttumenTheHuntsmanDisableAutomaticTargetingMultiplier(botAI));
     multipliers.push_back(new AttumenTheHuntsmanStayStackedMultiplier(botAI));
     multipliers.push_back(new AttumenTheHuntsmanWaitForDpsMultiplier(botAI));
     multipliers.push_back(new MaidenOfVirtueDisableCombatFormationMoveMultiplier(botAI));
+    multipliers.push_back(new MaidenOfVirtueSetGroundingTotemMultiplier(botAI));
     multipliers.push_back(new TheCuratorDisableTankAssistMultiplier(botAI));
     multipliers.push_back(new TheCuratorDisableCombatFormationMoveMultiplier(botAI));
     multipliers.push_back(new TheCuratorDelayBloodlustAndHeroismMultiplier(botAI));
-    multipliers.push_back(new ShadeOfAranArcaneExplosionDisableChargeMultiplier(botAI));
+    multipliers.push_back(new TerestianIllhoofDontDotFiendishImpsMultiplier(botAI));
+    multipliers.push_back(new ShadeOfAranArcaneExplosionRunAwayMultiplier(botAI));
     multipliers.push_back(new ShadeOfAranFlameWreathDisableMovementMultiplier(botAI));
     multipliers.push_back(new NetherspiteKeepBlockingBeamMultiplier(botAI));
     multipliers.push_back(new NetherspiteWaitForDpsMultiplier(botAI));
-    multipliers.push_back(new PrinceMalchezaarDisableAvoidAoeMultiplier(botAI));
-    multipliers.push_back(new PrinceMalchezaarEnfeebleKeepDistanceMultiplier(botAI));
+    multipliers.push_back(new PrinceMalchezaarEnfeebleMultiplier(botAI));
     multipliers.push_back(new PrinceMalchezaarDelayBloodlustAndHeroismMultiplier(botAI));
     multipliers.push_back(new NightbaneDisablePetsMultiplier(botAI));
     multipliers.push_back(new NightbaneWaitForDpsMultiplier(botAI));
     multipliers.push_back(new NightbaneDisableAvoidAoeMultiplier(botAI));
     multipliers.push_back(new NightbaneDisableMovementMultiplier(botAI));
+}
+
+void RaidKarazhanStrategy::AppendTargetExclusions(
+    GuidSet& exclusions, TargetValueExclusionType /*type*/)
+{
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    Unit* nightbane = AI_VALUE2(Unit*, "find target", "nightbane");
+    if (nightbane && nightbane->GetPositionZ() > KaraHelpers::NIGHTBANE_FLIGHT_Z)
+        exclusions.insert(nightbane->GetGUID());
 }

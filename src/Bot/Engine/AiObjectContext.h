@@ -3,8 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_AIOBJECTCONTEXT_H
-#define _PLAYERBOT_AIOBJECTCONTEXT_H
+#pragma once
 
 #include <sstream>
 #include <string>
@@ -13,6 +12,8 @@
 #include "PlayerbotAIAware.h"
 #include "Trigger.h"
 #include "Value.h"
+#include <sstream>
+#include <string>
 
 class PlayerbotAI;
 class Strategy;
@@ -85,5 +86,3 @@ private:
     static SharedNamedObjectContextList<Trigger> sharedTriggerContexts;
     static SharedNamedObjectContextList<UntypedValue> sharedValueContexts;
 };
-
-#endif

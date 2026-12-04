@@ -6,9 +6,7 @@
 
 #pragma once
 
-#include "EventMap.h"
 #include "GenericTriggers.h"
-#include "PlayerbotAIConfig.h"
 #include "Trigger.h"
 
 enum VoAIDs

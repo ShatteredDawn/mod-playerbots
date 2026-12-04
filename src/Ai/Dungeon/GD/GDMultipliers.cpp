@@ -5,12 +5,12 @@
  */
 
 #include "GDMultipliers.h"
-#include "GDActions.h"
-#include "GenericSpellActions.h"
-#include "ChooseTargetActions.h"
-#include "MovementActions.h"
-#include "GDTriggers.h"
 #include "Action.h"
+#include "ChooseTargetActions.h"
+#include "GDActions.h"
+#include "GDTriggers.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
 // Required due to excessive use of macros
 #include "DungeonStrategyUtils.h"
 

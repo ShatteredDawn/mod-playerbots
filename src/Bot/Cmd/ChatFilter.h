@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_CHATFILTER_H
 #define _PLAYERBOT_CHATFILTER_H
 
-#include <vector>
-
 #include "Common.h"
 #include "PlayerbotAIAware.h"
+#include <vector>
 
 class PlayerbotAI;
 

@@ -5,7 +5,6 @@
  */
 
 #include "NaxxMultipliers.h"
-
 #include "ChooseTargetActions.h"
 #include "DKActions.h"
 #include "DruidActions.h"
@@ -19,6 +18,8 @@
 #include "PaladinActions.h"
 #include "PriestActions.h"
 #include "NaxxSpellIds.h"
+#include "PaladinActions.h"
+#include "PriestActions.h"
 #include "ReachTargetActions.h"
 #include "RogueActions.h"
 #include "ShamanActions.h"

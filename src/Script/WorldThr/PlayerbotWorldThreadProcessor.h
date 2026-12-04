@@ -6,14 +6,11 @@
 #ifndef _PLAYERBOT_WORLD_THREAD_PROCESSOR_H
 #define _PLAYERBOT_WORLD_THREAD_PROCESSOR_H
 
+#include "Log.h"
+#include "PlayerbotOperation.h"
 #include <memory>
 #include <mutex>
 #include <queue>
-
-#include "Log.h"
-
-#include "PlayerbotOperation.h"
-
 
 /**
  * @brief Processes thread-unsafe bot operations in the world thread

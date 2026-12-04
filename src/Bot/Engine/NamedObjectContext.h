@@ -3,8 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_NAMEDOBJECTCONEXT_H
-#define _PLAYERBOT_NAMEDOBJECTCONEXT_H
+#pragma once
 
 #include <set>
 #include <string>
@@ -316,5 +315,3 @@ public:
         return nullptr;
     }
 };
-
-#endif

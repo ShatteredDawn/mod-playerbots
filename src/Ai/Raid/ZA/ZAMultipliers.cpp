@@ -4,8 +4,6 @@
  */
 
 #include "ZAMultipliers.h"
-#include "PaladinActions.h"
-#include "ZAHelpers.h"
 #include "ChooseTargetActions.h"
 #include "DKActions.h"
 #include "DruidBearActions.h"
@@ -13,6 +11,7 @@
 #include "GenericSpellActions.h"
 #include "HunterActions.h"
 #include "MageActions.h"
+#include "PaladinActions.h"
 #include "Playerbots.h"
 #include "PriestActions.h"
 #include "RaidBossHelpers.h"
@@ -21,6 +20,7 @@
 #include "ShamanActions.h"
 #include "WarlockActions.h"
 #include "WarriorActions.h"
+#include "ZAHelpers.h"
 
 using namespace ZulAmanHelpers;
 

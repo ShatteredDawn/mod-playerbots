@@ -10,6 +10,10 @@
 #include "MovementActions.h"
 #include "UPTriggers.h"
 #include "Action.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
+#include "UPActions.h"
+#include "UPTriggers.h"
 
 float SkadiMultiplier::GetValue(Action& action)
 {

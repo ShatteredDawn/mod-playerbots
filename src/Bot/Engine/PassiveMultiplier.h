@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_PASSIVEMULTIPLIER_H
 #define _PLAYERBOT_PASSIVEMULTIPLIER_H
 
-#include <vector>
-
 #include "Multiplier.h"
+#include <vector>
 
 class Action;
 class PlayerbotAI;

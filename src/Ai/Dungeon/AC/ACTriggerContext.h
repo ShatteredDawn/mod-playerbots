@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "AiObjectContext.h"
-#include "TriggerContext.h"
 #include "ACTriggers.h"
+#include "NamedObjectContext.h"
+#include "TriggerContext.h"
 
 class TbcDungeonAuchenaiCryptsTriggerContext : public NamedObjectContext<Trigger>
 {

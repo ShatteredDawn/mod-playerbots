@@ -6,6 +6,9 @@
 
 #pragma once
 
+#include "DBCEnums.h"
+#include "Player.h"
+
 template<class T> inline
 const T& DUNGEON_MODE(Player* bot, const T& normal5, const T& heroic10)
 {

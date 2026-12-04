@@ -4,7 +4,6 @@
  */
 
 #include "BuyAction.h"
-
 #include "BudgetValues.h"
 #include "CreateNextAction.h"
 #include "EquipAction.h"

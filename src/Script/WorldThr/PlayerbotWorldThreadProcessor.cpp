@@ -3,12 +3,10 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#include <algorithm>
-
 #include "PlayerbotWorldThreadProcessor.h"
-
-#include "Timer.h"
 #include "Log.h"
+#include "Timer.h"
+#include <algorithm>
 
 
 void PlayerbotWorldThreadProcessor::Update(uint32 diff)

@@ -6,9 +6,8 @@
 
 #pragma once
 
-#include "AiObjectContext.h"
-#include "Strategy.h"
 #include "Multiplier.h"
+#include "Strategy.h"
 
 class TbcDungeonAuchenaiCryptsStrategy : public Strategy
 {

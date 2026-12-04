@@ -9,6 +9,7 @@
 #include "AiObjectContext.h"
 #include "Event.h"
 #include "ItemCountValue.h"
+#include "ItemPackets.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
 #include "PlayerbotAI.h"

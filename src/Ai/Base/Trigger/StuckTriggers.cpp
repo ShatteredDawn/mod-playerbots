@@ -11,7 +11,7 @@
 
 bool MoveStuckTrigger::IsActive()
 {
-    if (botAI->HasActivePlayerMaster())
+    if (IsRealPlayer(botAI->GetMaster()))
         return false;
 
     if (!botAI->AllowActivity(ALL_ACTIVITY))
@@ -58,7 +58,7 @@ bool MoveStuckTrigger::IsActive()
 
 bool MoveLongStuckTrigger::IsActive()
 {
-    if (botAI->HasActivePlayerMaster())
+    if (IsRealPlayer(botAI->GetMaster()))
         return false;
 
     if (!botAI->AllowActivity(ALL_ACTIVITY))
@@ -74,7 +74,7 @@ bool MoveLongStuckTrigger::IsActive()
     {
         // LOG_INFO("playerbots", "Bot {} {}:{} <{}> was in grid {},{} on map {}",
         // bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
-        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.getMapId());
+        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.GetMapId());
 
         return true;
     }
@@ -83,7 +83,7 @@ bool MoveLongStuckTrigger::IsActive()
     {
         // LOG_INFO("playerbots", "Bot {} {}:{} <{}> was in grid {},{} on map {}",
         // bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
-        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.getMapId());
+        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.GetMapId());
 
         return true;
     }
@@ -92,7 +92,7 @@ bool MoveLongStuckTrigger::IsActive()
     {
         // LOG_INFO("playerbots", "Bot {} {}:{} <{}> was in unloaded grid {},{} on map {}",
         // bot->GetGUID().ToString().c_str(), bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->GetLevel(),
-        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.getMapId());
+        // bot->GetName(), grid.x_coord, grid.y_coord, botPos.GetMapId());
 
         return true;
     }
@@ -145,7 +145,7 @@ bool CombatStuckTrigger::IsActive()
     if (!bot->IsInCombat())
         return false;
 
-    if (botAI->HasActivePlayerMaster())
+    if (IsRealPlayer(botAI->GetMaster()))
         return false;
 
     if (!botAI->AllowActivity(ALL_ACTIVITY))
@@ -173,7 +173,7 @@ bool CombatLongStuckTrigger::IsActive()
     if (!bot->IsInCombat())
         return false;
 
-    if (botAI->HasActivePlayerMaster())
+    if (IsRealPlayer(botAI->GetMaster()))
         return false;
 
     if (!botAI->AllowActivity(ALL_ACTIVITY))

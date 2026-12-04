@@ -1,372 +1,276 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
  */
 
 #include "TrainerAction.h"
-
-#include "AiObjectContext.h"
 #include "AiFactory.h"
 #include "BisListMgr.h"
 #include "BudgetValues.h"
-#include "RandomPlayerbotMgr.h"
 #include "Event.h"
 #include "PlayerbotFactory.h"
 #include "PlayerbotTextMgr.h"
+#include "Playerbots.h"
 #include "ReputationMgr.h"
-#include "SpellMgr.h"
 #include "Trainer.h"
 
 bool TrainerAction::Execute(Event event)
 {
-    const std::string param = event.getParam();
+    std::string const param = event.getParam();
 
-    Creature* const target = this->getCreatureTarget();
-
-    if (target == nullptr)
-    {
+    Creature* target = GetCreatureTarget();
+    if (!target)
         return false;
-    }
 
-    ObjectMgr* const objectMgr = ObjectMgr::instance();
-
-    if (objectMgr == nullptr)
-    {
+    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(target->GetEntry());
+    if (!trainer)
         return false;
-    }
-
-    const Trainer::Trainer* const trainer = objectMgr->GetTrainer(target->GetEntry());
-
-    if (trainer == nullptr)
-    {
-        return false;
-    }
 
     // NOTE: Original version uses SpellIds here, but occasionally only inserts
     // a single spell ID value from parameters. If someone wants to impl multiple
     // spells as parameters, check SkipSpellsListAction::parseIds as an example.
-    const uint32_t spellId = this->chat->parseSpell(param);
+    uint32 spellId = chat->parseSpell(param);
 
-    // @TODO: Move to a dedicated method instead of this boolean hell.
-    const bool wasAskedToLearn = param.find("learn") != std::string::npos;
-    const bool isRandomBot = RandomPlayerbotMgr::instance().IsRandomBot(bot);
-    const bool isTradeSkillTrainer = trainer->GetTrainerType() == Trainer::Type::Tradeskill;
-    const bool hasMaster = this->botAI->HasActivePlayerMaster();
-    const bool allowLearnTrainerSpells = PlayerbotAIConfig::instance().allowLearnTrainerSpells;
-    // TODO: Rewrite to only exclude start primary profession skills and make config dependent.
-    const bool isAllowedToAutomaticallyLearnSpells = allowLearnTrainerSpells && (!isTradeSkillTrainer || !hasMaster);
+    bool learnSpells = param.find("learn") != std::string::npos || sRandomPlayerbotMgr.IsRandomBot(bot) ||
+                       (sPlayerbotAIConfig.allowLearnTrainerSpells &&
+                        // TODO: Rewrite to only exclude start primary profession skills and make config dependent.
+                        (trainer->GetTrainerType() != Trainer::Type::Tradeskill || !IsRealPlayer(botAI->GetMaster())));
 
-    const bool learnSpells = wasAskedToLearn || isRandomBot || isAllowedToAutomaticallyLearnSpells;
-
-    this->iterate(target, learnSpells, spellId);
+    Iterate(target, learnSpells, spellId);
 
     return true;
 }
 
 bool TrainerAction::isUseful()
 {
-    const Creature* const target = this->getCreatureTarget();
-
-    if (target == nullptr)
-    {
+    Creature* target = GetCreatureTarget();
+    if (!target)
         return false;
-    }
 
     if (!target->IsInWorld() || target->IsDuringRemoveFromWorld() || !target->IsAlive())
-    {
         return false;
-    }
 
     return target->IsTrainer();
 }
 
 bool TrainerAction::isPossible()
 {
-    const Creature* const target = this->getCreatureTarget();
-
-    if (target == nullptr)
-    {
+    Creature* target = GetCreatureTarget();
+    if (!target)
         return false;
-    }
 
-    ObjectMgr* const objectMgr = ObjectMgr::instance();
-
-    if (objectMgr == nullptr)
-    {
+    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(target->GetEntry());
+    if (!trainer)
         return false;
-    }
 
-    const Trainer::Trainer* const trainer = objectMgr->GetTrainer(target->GetEntry());
-
-    if (trainer == nullptr)
-    {
+    if (!trainer->IsTrainerValidForPlayer(bot))
         return false;
-    }
-
-    if (!trainer->IsTrainerValidForPlayer(this->bot))
-    {
-        return false;
-    }
 
     if (trainer->GetSpells().empty())
-    {
         return false;
-    }
 
     return true;
 }
 
-// There are just two scenarios: the bot has a master or it doesn't. If the
-// bot has a master, the master should target a unit; otherwise, the bot
-// should target the unit itself.
 Unit* TrainerAction::GetTarget()
 {
-    const Player* const master = this->GetMaster();
+    // There are just two scenarios: the bot has a master or it doesn't. If the
+    // bot has a master, the master should target a unit; otherwise, the bot
+    // should target the unit itself.
+    if (Player* master = GetMaster())
+        return master->GetSelectedUnit();
 
-    if (master == nullptr)
-    {
-        return this->bot->GetSelectedUnit();
-    }
-
-    return master->GetSelectedUnit();
+    return bot->GetSelectedUnit();
 }
 
-Creature* TrainerAction::getCreatureTarget() noexcept
+Creature* TrainerAction::GetCreatureTarget()
 {
-    Unit* const target = this->GetTarget();
-
-    if (target == nullptr)
-    {
-        return nullptr;
-    }
-
-    return dynamic_cast<Creature*>(target);
+    Unit* target = GetTarget();
+    return target ? target->ToCreature() : nullptr;
 }
 
-void TrainerAction::iterate(const Creature* const creature, const bool learnSpells, const uint32_t spellId)
+void TrainerAction::Iterate(Creature* creature, bool learnSpells, uint32 spellId)
 {
-    ObjectMgr* const objectMgr = ObjectMgr::instance();
+    TellHeader(creature);
 
-    if (objectMgr == nullptr)
-    {
+    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(creature->GetEntry());
+    if (!trainer)
         return;
-    }
 
-    Trainer::Trainer* const trainer = objectMgr->GetTrainer(creature->GetEntry());
+    float reputationDiscount = bot->GetReputationPriceDiscount(creature);
+    uint32 totalCost = 0;
 
-    if (trainer == nullptr)
+    for (auto& spell : trainer->GetSpells())
     {
-        return;
-    }
+        // simplified version of Trainer::TeachSpell method
 
-    this->tellHeader(creature);
-
-    const float reputationDiscount = this->bot->GetReputationPriceDiscount(creature);
-
-    uint32_t totalCost = 0;
-
-    const SpellMgr* const spellMgr = SpellMgr::instance();
-
-    if (spellMgr == nullptr)
-    {
-        return;
-    }
-
-    // simplified version of Trainer::TeachSpell method
-    for (const Trainer::Spell& spell : trainer->GetSpells())
-    {
-        if (!trainer->CanTeachSpell(this->bot, &spell))
-        {
+        Trainer::Spell const* trainerSpell = trainer->GetSpell(spell.SpellId);
+        if (!trainerSpell)
             continue;
-        }
 
-        if (spellId && spell.SpellId != spellId)
-        {
+        if (!trainer->CanTeachSpell(bot, trainerSpell))
             continue;
-        }
 
-        const SpellInfo* const spellInfo = spellMgr->GetSpellInfo(spell.SpellId);
-
-        if (spellInfo == nullptr)
-        {
+        if (spellId && trainerSpell->SpellId != spellId)
             continue;
-        }
 
-        const uint32_t cost = uint32_t(floor(float(spell.MoneyCost) * reputationDiscount));
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(trainerSpell->SpellId);
+        if (!spellInfo)
+            continue;
+
+        uint32 cost = static_cast<uint32>(floor(trainerSpell->MoneyCost * reputationDiscount));
         totalCost += cost;
 
-        std::ostringstream out{};
+        std::ostringstream out;
         out << chat->FormatSpell(spellInfo) << chat->formatMoney(cost);
 
         if (learnSpells)
-        {
-            out << this->learn(*spellInfo, cost);
-        }
+            Learn(spellInfo, cost, out);
 
-        this->botAI->TellMaster(out);
+        botAI->TellMaster(out);
     }
 
-    this->tellFooter(totalCost);
+    TellFooter(totalCost);
 }
 
-const std::string TrainerAction::learn(const SpellInfo& spellInfo, const uint32_t cost)
+void TrainerAction::Learn(SpellInfo const* spellInfo, uint32 cost, std::ostringstream& out)
 {
-    if (!this->botAI->HasCheat(BotCheatMask::gold))
+    if (!botAI->HasCheat(BotCheatMask::gold))
     {
-        Value<uint32_t>* const freeMoneyFor = this->context->GetValue<uint32_t>("free money for", uint32_t(NeedMoneyFor::spells));
-
-        if (freeMoneyFor == nullptr)
+        if (AI_VALUE2(uint32, "free money for", (uint32)NeedMoneyFor::spells) < cost)
         {
-           return " - cannot determine if I can afford it";
+            out << " - too expensive";
+            return;
         }
 
-        const uint32_t freeMoneyForSpells = freeMoneyFor->Get();
-
-        if (freeMoneyForSpells < cost)
-        {
-            return " - too expensive";
-        }
-
-        this->bot->ModifyMoney(-int32_t(cost));
+        bot->ModifyMoney(-static_cast<int32>(cost));
     }
 
-    if (spellInfo.HasEffect(SPELL_EFFECT_LEARN_SPELL))
-    {
-        this->bot->CastSpell(bot, spellInfo.Id, true);
+    if (spellInfo->HasEffect(SPELL_EFFECT_LEARN_SPELL))
+        bot->CastSpell(bot, spellInfo->Id, true);
+    else
+        bot->learnSpell(spellInfo->Id, false);
 
-        return " - learned";
-    }
-
-    this->bot->learnSpell(spellInfo.Id, false);
-
-    return " - learned";
+    out << " - learned";
 }
 
-void TrainerAction::tellHeader(const Creature* const creature) const
+void TrainerAction::TellHeader(Creature* creature)
 {
-    std::ostringstream out{};
-
+    std::ostringstream out;
     out << "--- Can learn from " << creature->GetName() << " ---";
-
-    this->botAI->TellMaster(out);
+    botAI->TellMaster(out);
 }
 
-void TrainerAction::tellFooter(const uint32_t totalCost)
+void TrainerAction::TellFooter(uint32 totalCost)
 {
-    if (totalCost == 0)
+    if (totalCost)
     {
-        return;
+        std::ostringstream out;
+        out << "Total cost: " << chat->formatMoney(totalCost);
+        botAI->TellMaster(out);
+    }
+}
+
+bool MaintenanceAction::Execute(Event /*event*/)
+{
+    if (!sPlayerbotAIConfig.maintenanceCommand)
+    {
+        botAI->TellError("maintenance command is not allowed, please check the configuration.");
+        return false;
     }
 
-    std::ostringstream out{};
-
-    out << "Total cost: " << this->chat->formatMoney(totalCost);
-
-    this->botAI->TellMaster(out);
-}
-
-void MaintenanceAction::performAltMaintenance()
-{
-    const PlayerbotAIConfig& configuration = PlayerbotAIConfig::instance();
-    PlayerbotFactory factory{this->bot, this->bot->GetLevel()};
+    botAI->TellMaster("I'm maintaining");
+    PlayerbotFactory factory(bot, bot->GetLevel());
 
     if (!botAI->IsAltBot())
     {
         factory.InitAttunementQuests();
-    }
-
-    if (configuration.altMaintenanceBags)
-    {
         factory.InitBags(false);
-    }
-
-    if (configuration.altMaintenanceAmmo)
-    {
         factory.InitAmmo();
-    }
-
-    if (configuration.altMaintenanceFood)
-    {
         factory.InitFood();
-    }
-
-    if (configuration.altMaintenanceReagents)
-    {
         factory.InitReagents();
-    }
-
-    if (configuration.altMaintenanceConsumables)
-    {
         factory.InitConsumables();
-    }
-
-    if (configuration.altMaintenancePotions)
-    {
         factory.InitPotions();
-    }
-
-    if (configuration.altMaintenanceTalentTree)
-    {
         factory.InitTalentsTree(true);
-    }
-
-    if (configuration.altMaintenancePet)
-    {
         factory.InitPet();
-    }
-
-    if (configuration.altMaintenancePetTalents)
-    {
         factory.InitPetTalents();
-    }
-
-    if (configuration.altMaintenanceSkills)
-    {
         factory.InitSkills();
-    }
-
-    if (configuration.altMaintenanceClassSpells)
-    {
         factory.InitClassSpells();
-    }
-
-    if (configuration.altMaintenanceAvailableSpells)
-    {
         factory.InitAvailableSpells();
-    }
-
-    if (configuration.altMaintenanceReputation)
-    {
         factory.InitReputation();
-    }
-
-    if (configuration.altMaintenanceSpecialSpells)
-    {
         factory.InitSpecialSpells();
-    }
-
-    if (configuration.altMaintenanceMounts)
-    {
         factory.InitMounts();
-    }
-
-    if (configuration.altMaintenanceGlyphs)
-    {
         factory.InitGlyphs(false);
-    }
-
-    if (configuration.altMaintenanceKeyring)
-    {
         factory.InitKeyring();
+        if (bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)
+            factory.ApplyEnchantAndGemsNew();
     }
-
-    if (configuration.altMaintenanceGemsEnchants && this->bot->GetLevel() >= configuration.minEnchantingBotLevel)
+    else
     {
-        factory.ApplyEnchantAndGemsNew();
+        if (sPlayerbotAIConfig.altMaintenanceAttunementQs)
+            factory.InitAttunementQuests();
+
+        if (sPlayerbotAIConfig.altMaintenanceBags)
+            factory.InitBags(false);
+
+        if (sPlayerbotAIConfig.altMaintenanceAmmo)
+            factory.InitAmmo();
+
+        if (sPlayerbotAIConfig.altMaintenanceFood)
+            factory.InitFood();
+
+        if (sPlayerbotAIConfig.altMaintenanceReagents)
+            factory.InitReagents();
+
+        if (sPlayerbotAIConfig.altMaintenanceConsumables)
+            factory.InitConsumables();
+
+        if (sPlayerbotAIConfig.altMaintenancePotions)
+            factory.InitPotions();
+
+        if (sPlayerbotAIConfig.altMaintenanceTalentTree)
+            factory.InitTalentsTree(true);
+
+        if (sPlayerbotAIConfig.altMaintenancePet)
+            factory.InitPet();
+
+        if (sPlayerbotAIConfig.altMaintenancePetTalents)
+            factory.InitPetTalents();
+
+        if (sPlayerbotAIConfig.altMaintenanceSkills)
+            factory.InitSkills();
+
+        if (sPlayerbotAIConfig.altMaintenanceClassSpells)
+            factory.InitClassSpells();
+
+        if (sPlayerbotAIConfig.altMaintenanceAvailableSpells)
+            factory.InitAvailableSpells();
+
+        if (sPlayerbotAIConfig.altMaintenanceReputation)
+            factory.InitReputation();
+
+        if (sPlayerbotAIConfig.altMaintenanceSpecialSpells)
+            factory.InitSpecialSpells();
+
+        if (sPlayerbotAIConfig.altMaintenanceMounts)
+            factory.InitMounts();
+
+        if (sPlayerbotAIConfig.altMaintenanceGlyphs)
+            factory.InitGlyphs(false);
+
+        if (sPlayerbotAIConfig.altMaintenanceKeyring)
+            factory.InitKeyring();
+
+        if (sPlayerbotAIConfig.altMaintenanceGemsEnchants &&
+            bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)
+            factory.ApplyEnchantAndGemsNew();
     }
 
-    this->bot->DurabilityRepairAll(false, 1.0f, false);
-    this->bot->SendTalentsInfoData(false);
+    bot->DurabilityRepairAll(false, 1.0f, false);
+    bot->SendTalentsInfoData(false);
+
+    return true;
 }
 
 bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
@@ -385,23 +289,10 @@ bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
 
     // Wipe all equipped slots so autogear gears from scratch at the requested ilvl
     // (avoids old high-tier items surviving the incremental 1.2x threshold).
-    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
-    {
-        if (slot == EQUIPMENT_SLOT_TABARD || slot == EQUIPMENT_SLOT_BODY)
-            continue;
-        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
-    }
+    PlayerbotFactory::DestroyEquippedGear(bot);
 
-    uint32 gs = effectiveIlvl == 0
-                    ? 0
-                    : PlayerbotFactory::CalcMixedGearScore(effectiveIlvl, uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit));
-    PlayerbotFactory factory(bot, bot->GetLevel(), uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit), gs);
-    factory.InitEquipment(false, sPlayerbotAIConfig.twoRoundsGearInit);
-    factory.InitAmmo();
-    if (bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)
-        factory.ApplyEnchantAndGemsNew();
-    bot->DurabilityRepairAll(false, 1.0f, false);
+    PlayerbotFactory::AutoGear(bot, sPlayerbotAIConfig.autoGearQualityLimit, effectiveIlvl, /*incremental*/ false,
+                               sPlayerbotAIConfig.twoRoundsGearInit);
     return true;
 }
 
@@ -519,13 +410,7 @@ bool BisGearAction::Execute(Event event)
 
     // 1. Wipe everything currently equipped so autogear starts from a clean slate.
     //    Old items linger in inventory otherwise and autogear leaves slots empty on bag conflicts.
-    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
-    {
-        if (slot == EQUIPMENT_SLOT_TABARD || slot == EQUIPMENT_SLOT_BODY)
-            continue;
-        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
-    }
+    PlayerbotFactory::DestroyEquippedGear(bot);
 
     // Wipe equippable items from bags too. Autogear can shove old equipped items into bags
     // (HandleAutoStoreBagItemOpcode), and a unique-equipped duplicate stuck in a bag blocks
@@ -547,23 +432,17 @@ bool BisGearAction::Execute(Event event)
     {
         if (Bag* container = bot->GetBagByPos(bag))
             for (uint32 slot = 0; slot < container->GetBagSize(); ++slot)
-                destroyIfEquippable(bag, uint8_t(slot));
+                destroyIfEquippable(bag, slot);
     }
 
     // 2. Run full autogear on the empty bot so every slot gets a best-available pick.
     //    Uncovered slots will keep the autogear pick; BiS overwrites the rest below.
     if (sPlayerbotAIConfig.autoGearCommand)
-    {
-        uint32 fillGs = ilvl == 0
-                            ? 0
-                            : PlayerbotFactory::CalcMixedGearScore(ilvl, uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit));
-        PlayerbotFactory fillFactory(bot, bot->GetLevel(), uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit), fillGs);
-        fillFactory.InitEquipment(false, PlayerbotAIConfig::instance().twoRoundsGearInit);
-    }
+        PlayerbotFactory::AutoGear(bot, sPlayerbotAIConfig.autoGearQualityLimit, ilvl, /*incremental*/ false,
+                                   sPlayerbotAIConfig.twoRoundsGearInit, /*applyFinishers*/ false);
 
-    // 2b. Pre-destroy autogear picks that would conflict with any BiS item by entry.
-    //     Autogear may have placed the exact item BiS wants into trinket2/finger2 (or vice versa);
-    //     unique-equipped enforcement would then make BiS's equip silently drop one copy.
+    // Autogear may have placed the exact item BiS wants into trinket2/finger2 (or vice versa);
+    // unique-equipped enforcement would then make BiS's equip silently drop one copy.
     std::set<uint32> bisEntries;
     for (auto const& kv : bisMap)
         bisEntries.insert(kv.second);
@@ -593,7 +472,7 @@ bool BisGearAction::Execute(Event event)
                 {
                     int32 standing = ReputationMgr::ReputationRankToStanding(
                                          static_cast<ReputationRank>(requiredRank - 1)) + 1;
-                    bot->GetReputationMgr().SetReputation(fac, float(standing));
+                    bot->GetReputationMgr().SetReputation(fac, standing);
                 }
             }
         }
@@ -649,102 +528,192 @@ bool RemoveGlyphAction::Execute(Event /*event*/)
 {
     for (uint32 slotIndex = 0; slotIndex < MAX_GLYPH_SLOT_INDEX; ++slotIndex)
     {
-        bot->SetGlyph(uint8_t(slotIndex), 0, true);
+        bot->SetGlyph(slotIndex, 0, true);
     }
     bot->SendTalentsInfoData(false);
     return true;
 }
 
-bool AutoGearAction::Execute(Event /*event*/)
+static uint32 GetWornItemLevelAverage(Player* player)
+{
+    uint32 sumLevel = 0;
+    uint32 count = 0;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
+        if (slot == EQUIPMENT_SLOT_BODY || slot == EQUIPMENT_SLOT_TABARD)
+            continue;
+
+        if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
+            sumLevel += item->GetTemplate()->ItemLevel;
+            ++count;
+        }
+    }
+
+    return count ? sumLevel / count : 0;
+}
+
+bool AutoGearAction::Execute(Event event)
 {
     if (!sPlayerbotAIConfig.autoGearCommand)
     {
-        botAI->TellError("autogear command is not allowed, please check the configuration.");
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "autogear_command_disabled_error", "autogear command is not allowed, please check the configuration.", {}));
         return false;
     }
 
     if (!sPlayerbotAIConfig.autoGearCommandAltBots &&
         !sPlayerbotAIConfig.IsInRandomAccountList(bot->GetSession()->GetAccountId()))
     {
-        botAI->TellError("You cannot use autogear on alt bots.");
+        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault("autogear_altbot_refused_error",
+                                                                          "You cannot use autogear on alt bots.", {}));
         return false;
     }
 
-    botAI->TellMaster("I'm auto gearing");
-    uint32 gs = sPlayerbotAIConfig.autoGearScoreLimit == 0
-                    ? 0
-                    : PlayerbotFactory::CalcMixedGearScore(uint32_t(PlayerbotAIConfig::instance().autoGearScoreLimit),
-                                                           uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit));
-    PlayerbotFactory factory(bot, bot->GetLevel(), uint32_t(PlayerbotAIConfig::instance().autoGearQualityLimit), gs);
-    factory.InitEquipment(true);
-    factory.InitAmmo();
-    if (bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)
+    uint32 const qualityCap = static_cast<uint32>(sPlayerbotAIConfig.autoGearQualityLimit);
+    uint32 const ilvlCap = static_cast<uint32>(sPlayerbotAIConfig.autoGearScoreLimit);  // 0 == no limit
+
+    uint32 quality = qualityCap;
+    uint32 ilvl = ilvlCap;
+
+    // get optional chat quality
+    std::string param = event.getParam();
+    std::transform(param.begin(), param.end(), param.begin(), [](unsigned char c) { return std::tolower(c); });
+    size_t const first = param.find_first_not_of(" \t");
+    if (first == std::string::npos)
+        param.clear();
+    else
+        param = param.substr(first, param.find_last_not_of(" \t") - first + 1);
+
+    // 'reset' erases all equipped gear and regears from scratch instead of upgrading incrementally.
+    // It can be combined with a quality/ilvl argument: 'autogear reset green', 'autogear reset 200'.
+    bool reset = false;
+    if (param == "reset" || param.rfind("reset ", 0) == 0)
     {
-        factory.ApplyEnchantAndGemsNew();
+        reset = true;
+        param = param.size() > 5 ? param.substr(6) : "";
+        size_t const start = param.find_first_not_of(" \t");
+        param = start == std::string::npos ? "" : param.substr(start);
     }
 
-    this->bot->DurabilityRepairAll(false, 1.0f, false);
-    this->bot->SendTalentsInfoData(false);
-
-    return true;
-}
-
-void MaintenanceAction::performRandomBotMaintenance()
-{
-    const PlayerbotAIConfig& configuration = PlayerbotAIConfig::instance();
-    PlayerbotFactory factory{this->bot, this->bot->GetLevel()};
-
-    factory.InitAttunementQuests();
-    factory.InitBags(false);
-    factory.InitAmmo();
-    factory.InitFood();
-    factory.InitReagents();
-    factory.InitConsumables();
-    factory.InitPotions();
-    factory.InitTalentsTree(true);
-    factory.InitPet();
-    factory.InitPetTalents();
-    factory.InitSkills();
-    factory.InitClassSpells();
-    factory.InitAvailableSpells();
-    factory.InitReputation();
-    factory.InitSpecialSpells();
-    factory.InitMounts();
-    factory.InitGlyphs(false);
-    factory.InitKeyring();
-
-    if (bot->GetLevel() >= configuration.minEnchantingBotLevel)
+    if (!param.empty())
     {
-        factory.ApplyEnchantAndGemsNew();
+        if (param == "match")
+        {
+            Player* master = GetMaster();
+            if (!master)
+            {
+                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_no_master_error", "I have no master to match gear with.", {}));
+                return false;
+            }
+
+            uint32 const requestedIlvl = GetWornItemLevelAverage(master);
+            if (requestedIlvl == 0)
+            {
+                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_master_no_gear_error", "You have no gear equipped for me to match.", {}));
+                return false;
+            }
+
+            ilvl = (ilvlCap == 0) ? requestedIlvl : std::min(requestedIlvl, ilvlCap);
+            if (ilvlCap != 0 && requestedIlvl > ilvlCap)
+            {
+                std::map<std::string, std::string> phs;
+                phs["%limit"] = std::to_string(ilvlCap);
+                phs["%requested"] = std::to_string(requestedIlvl);
+                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_ilvl_capped_msg",
+                    "Config caps item level at %limit, gearing to that instead of %requested.", phs));
+            }
+        }
+        else if (ChatHelper::parseItemQuality(param) != MAX_ITEM_QUALITY)
+        {
+
+            uint32 const requestedQuality = std::max<uint32>(ChatHelper::parseItemQuality(param), ITEM_QUALITY_NORMAL);
+
+            quality = std::min(requestedQuality, qualityCap);
+            if (requestedQuality > qualityCap)
+            {
+                std::map<std::string, std::string> phs;
+                phs["%quality"] = ChatHelper::FormatItemQuality(qualityCap);
+                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_quality_capped_msg", "Config limits me to %quality quality, gearing to that.", phs));
+            }
+        }
+        else
+        {
+            // Handle negative numbers, garbage, and numbers that are too large to fit in a uint32.
+            constexpr size_t MAX_ILVL_DIGITS = 5;
+            bool const digitsOnly = !param.empty() && param.size() <= MAX_ILVL_DIGITS &&
+                                    param.find_first_not_of("0123456789") == std::string::npos;
+            uint32 const requestedIlvl = digitsOnly ? static_cast<uint32>(std::stoul(param)) : 0;
+
+            if (!requestedIlvl)
+            {
+                std::map<std::string, std::string> phs;
+                phs["%param"] = param;
+                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_invalid_arg_error",
+                    "Unknown autogear option '%param'. Use bis, reset, match, a quality "
+                    "(white, green, blue, purple, orange) or a positive item level number.",
+                    phs));
+                return false;
+            }
+
+            if (requestedIlvl <= ITEM_QUALITY_LEGENDARY)
+            {
+                std::map<std::string, std::string> phs;
+                phs["%param"] = param;
+                botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_quality_as_number_error",
+                    "'%param' looks like a quality. Numbers are item levels (e.g. 200); use a colour word "
+                    "for quality: white, green, blue, purple, orange.",
+                    phs));
+                return false;
+            }
+
+            ilvl = (ilvlCap == 0) ? requestedIlvl : std::min(requestedIlvl, ilvlCap);
+            if (ilvlCap != 0 && requestedIlvl > ilvlCap)
+            {
+                std::map<std::string, std::string> phs;
+                phs["%limit"] = std::to_string(ilvlCap);
+                phs["%requested"] = std::to_string(requestedIlvl);
+                botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                    "autogear_ilvl_capped_msg",
+                    "Config caps item level at %limit, gearing to that instead of %requested.", phs));
+            }
+        }
     }
 
-    this->bot->DurabilityRepairAll(false, 1.0f, false);
-    this->bot->SendTalentsInfoData(false);
-}
+    std::map<std::string, std::string> announcePhs;
+    announcePhs["%quality"] = ChatHelper::FormatItemQuality(quality);
+    announcePhs["%ilvl"] = std::to_string(ilvl);
+    if (reset)
+        botAI->TellMaster(
+            ilvl != 0
+                ? PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                      "autogear_reset_start_msg",
+                      "I'm erasing my gear and regearing from scratch (%quality, up to item level %ilvl).", announcePhs)
+                : PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                      "autogear_reset_start_any_ilvl_msg", "I'm erasing my gear and regearing from scratch (%quality).",
+                      announcePhs));
+    else
+        botAI->TellMaster(
+            ilvl != 0 ? PlayerbotTextMgr::instance().GetBotTextOrDefault(
+                            "autogear_start_msg", "I'm auto gearing (%quality, up to item level %ilvl).", announcePhs)
+                      : PlayerbotTextMgr::instance().GetBotTextOrDefault("autogear_start_any_ilvl_msg",
+                                                                         "I'm auto gearing (%quality).", announcePhs));
 
-bool MaintenanceAction::Execute(Event)
-{
-    const PlayerbotAIConfig& configuration = PlayerbotAIConfig::instance();
-
-    if (!configuration.maintenanceCommand)
+    if (reset)
     {
-        this->botAI->TellError("maintenance command is not allowed, please check the configuration.");
-
-        return false;
+        // Wipe everything equipped first so old high-tier items can't survive; then gear every
+        // slot from scratch instead of only upgrading past the incremental threshold.
+        PlayerbotFactory::DestroyEquippedGear(bot);
+        PlayerbotFactory::AutoGear(bot, quality, ilvl, /*incremental*/ false, sPlayerbotAIConfig.twoRoundsGearInit);
     }
-
-    this->botAI->TellMaster("I'm maintaining");
-
-    PlayerbotFactory factory{this->bot, this->bot->GetLevel()};
-
-    if (this->botAI->IsAltBot())
-    {
-        this->performAltMaintenance();
-
-        return true;
-    }
-
-    this->performRandomBotMaintenance();
+    else
+        PlayerbotFactory::AutoGear(bot, quality, ilvl, /*incremental*/ true);
 
     return true;
 }

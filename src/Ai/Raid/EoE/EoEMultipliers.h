@@ -4,8 +4,7 @@
  * or (at your option) any later version.
  */
 
-#ifndef _PLAYERRBOT_RAIDEOEMULTIPLIERS_H
-#define _PLAYERRBOT_RAIDEOEMULTIPLIERS_H
+#pragma once
 
 #include "Multiplier.h"
 
@@ -15,7 +14,5 @@ public:
     MalygosMultiplier(PlayerbotAI* ai) : Multiplier(ai, "malygos") {}
 
 public:
-    virtual float GetValue(Action& action);
+    float GetValue(Action& action) override;
 };
-
-#endif

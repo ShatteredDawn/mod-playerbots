@@ -6,14 +6,13 @@
 #ifndef _PLAYERBOT_GUILDTASKMGR_H
 #define _PLAYERBOT_GUILDTASKMGR_H
 
+#include "Chat.h"
+#include "DatabaseEnvFwd.h"
+#include "Player.h"
+#include "Unit.h"
+#include <cstdint>
 #include <map>
 #include <vector>
-#include <cstdint>
-
-#include "DatabaseEnvFwd.h"
-#include "Unit.h"
-#include "Player.h"
-#include "Chat.h"
 
 class GuildTaskMgr
 {

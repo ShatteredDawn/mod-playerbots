@@ -4,7 +4,6 @@
  */
 
 #include "CombatStrategy.h"
-
 #include "Strategy.h"
 #include "CreateNextAction.h"
 #include "ReachTargetActions.h"

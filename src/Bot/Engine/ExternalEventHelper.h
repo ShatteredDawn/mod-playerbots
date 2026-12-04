@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_EXTERNALEVENTHELPER_H
 #define _PLAYERBOT_EXTERNALEVENTHELPER_H
 
-#include <map>
-
 #include "Common.h"
+#include <map>
 
 class AiObjectContext;
 class Player;

@@ -417,15 +417,6 @@ void RaidSSCStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "lady vashj need to reset core passing trackers",
-            {
-                CreateNextAction<LadyVashjEraseCorePassingTrackersAction>(ACTION_EMERGENCY + 10.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
             "lady vashj adds spawn in phase 2 and phase 3",
             {
                 CreateNextAction<LadyVashjAssignPhase2AndPhase3DpsPriorityAction>(ACTION_RAID + 1.0f)

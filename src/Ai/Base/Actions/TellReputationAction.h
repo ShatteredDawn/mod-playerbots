@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_TELLREPUTATIONACTION_H
 #define _PLAYERBOT_TELLREPUTATIONACTION_H
 
-#include <string>
-
 #include "Action.h"
+#include <string>
 
 struct FactionEntry;
 class PlayerbotAI;

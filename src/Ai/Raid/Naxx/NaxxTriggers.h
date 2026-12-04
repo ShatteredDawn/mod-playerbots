@@ -7,6 +7,7 @@
 
 #include "GenericTriggers.h"
 #include "NaxxBossHelper.h"
+#include "PlayerbotAIConfig.h"
 #include "Trigger.h"
 
 class MutatingInjectionTrigger : public HasAuraTrigger

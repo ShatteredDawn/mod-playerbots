@@ -4,7 +4,6 @@
  */
 
 #include "MailAction.h"
-
 #include "ChatHelper.h"
 #include "Event.h"
 #include "Mail.h"

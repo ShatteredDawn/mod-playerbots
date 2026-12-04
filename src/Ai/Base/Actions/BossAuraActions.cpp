@@ -3,15 +3,13 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#include <HunterBuffStrategies.h>
-#include <PaladinBuffStrategies.h>
-#include <PlayerbotAI.h>
-
 #include "BossAuraActions.h"
 #include "BossAuraTriggers.h"
 #include "HunterActions.h"
+#include "HunterBuffStrategies.h"
 #include "PaladinActions.h"
 #include "CreateNextAction.h"
+#include "PaladinBuffStrategies.h"
 
 const std::string ADD_STRATEGY_CHAR = "+";
 

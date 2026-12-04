@@ -4,7 +4,6 @@
  */
 
 #include "LeastHpTargetValue.h"
-
 #include "AttackersValue.h"
 
 class FindLeastHpTargetStrategy : public FindNonCcTargetStrategy

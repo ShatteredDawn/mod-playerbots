@@ -4,7 +4,6 @@
  */
 
 #include "ThreatStrategy.h"
-
 #include "GenericSpellActions.h"
 #include "Playerbots.h"
 

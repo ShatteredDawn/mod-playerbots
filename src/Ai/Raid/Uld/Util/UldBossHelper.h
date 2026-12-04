@@ -6,10 +6,6 @@
 
 #pragma once
 
-#include <string>
-#include <unordered_map>
-#include <vector>
-
 #include "AiObject.h"
 #include "AiObjectContext.h"
 #include "EventMap.h"
@@ -18,6 +14,9 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "ScriptedCreature.h"
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 constexpr uint32 ULDUAR_MAP_ID = 603;
 

@@ -25,6 +25,8 @@
 #include "ServerFacade.h"
 #include "TravelMgr.h"
 #include "WaitForAttackStrategy.h"
+#include <algorithm>
+#include <cctype>
 
 WorldPosition WaitForAttackKeepSafeDistanceAction::GetBestPoint(
     AiObjectContext& context,

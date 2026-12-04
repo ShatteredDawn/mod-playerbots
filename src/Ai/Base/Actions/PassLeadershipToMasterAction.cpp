@@ -4,7 +4,6 @@
  */
 
 #include "PassLeadershipToMasterAction.h"
-
 #include "Event.h"
 #include "PlayerbotOperations.h"
 #include "PlayerbotWorldThreadProcessor.h"
@@ -49,5 +48,5 @@ bool PassLeadershipToMasterAction::isUseful()
 
 bool GiveLeaderAction::isUseful()
 {
-    return this->botAI->HasActivePlayerMaster() && this->bot->GetGroup() && this->bot->GetGroup()->IsLeader(this->bot->GetGUID());
+    return IsRealPlayer(botAI->GetMaster()) && bot->GetGroup() && bot->GetGroup()->IsLeader(bot->GetGUID());
 }

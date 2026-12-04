@@ -4,7 +4,6 @@
  */
 
 #include "TellTargetStrategy.h"
-
 #include "Playerbots.h"
 #include "CreateNextAction.h"
 #include "TellTargetAction.h"

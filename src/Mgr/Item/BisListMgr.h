@@ -7,7 +7,6 @@
 #define _PLAYERBOT_BISLISTMGR_H
 
 #include "Define.h"
-
 #include <map>
 
 class BisListMgr

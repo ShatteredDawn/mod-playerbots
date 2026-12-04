@@ -6,14 +6,12 @@
  *   Sebastiaan Keek (mostlikely4r) <sebastiaan.keek@gmail.com>
  */
 
-#ifndef PLAYERBOTS_PERFMONITOR_H
-#define PLAYERBOTS_PERFMONITOR_H
+#pragma once
 
 #include <chrono>
 #include <map>
 #include <mutex>
 #include <vector>
-#include <cstdint>
 
 typedef std::vector<std::string> PerformanceStack;
 
@@ -78,5 +76,3 @@ private:
 };
 
 #define sPerfMonitor PerfMonitor::instance()
-
-#endif

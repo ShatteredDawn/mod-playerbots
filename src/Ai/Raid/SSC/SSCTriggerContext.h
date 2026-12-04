@@ -1,8 +1,8 @@
 #ifndef _PLAYERBOT_RAIDSSCTRIGGERCONTEXT_H
 #define _PLAYERBOT_RAIDSSCTRIGGERCONTEXT_H
 
-#include "SSCTriggers.h"
 #include "NamedObjectContext.h"
+#include "SSCTriggers.h"
 
 class RaidSSCTriggerContext : public NamedObjectContext<Trigger>
 {

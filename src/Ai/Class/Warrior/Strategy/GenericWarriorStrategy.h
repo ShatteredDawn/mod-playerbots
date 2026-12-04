@@ -6,6 +6,7 @@
 #ifndef _PLAYERBOT_GENERICWARRIORSTRATEGY_H
 #define _PLAYERBOT_GENERICWARRIORSTRATEGY_H
 
+#include "Action.h"
 #include "CombatStrategy.h"
 #include "CreateNextAction.h"
 #include "WarriorActions.h"

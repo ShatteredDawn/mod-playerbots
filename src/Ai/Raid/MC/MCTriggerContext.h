@@ -7,8 +7,8 @@
 #pragma once
 
 #include "BossAuraTriggers.h"
-#include "NamedObjectContext.h"
 #include "MCTriggers.h"
+#include "NamedObjectContext.h"
 
 class RaidMcTriggerContext : public NamedObjectContext<Trigger>
 {

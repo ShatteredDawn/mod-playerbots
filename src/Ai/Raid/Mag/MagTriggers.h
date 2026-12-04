@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Trigger.h"
 #include "PlayerbotAI.h"
+#include "Trigger.h"
 
 class MagtheridonFirstThreeChannelersEngagedByMainTankTrigger : public Trigger
 {

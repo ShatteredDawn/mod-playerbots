@@ -6,8 +6,8 @@
 #ifndef _PLAYERBOT_SURVIVALHUNTERSTRATEGY_H
 #define _PLAYERBOT_SURVIVALHUNTERSTRATEGY_H
 
-#include "GenericHunterStrategy.h"
 #include "CombatStrategy.h"
+#include "GenericHunterStrategy.h"
 
 class PlayerbotAI;
 

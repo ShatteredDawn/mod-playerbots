@@ -3,8 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_PALADINGREATERBLESSINGACTION_H
-#define _PLAYERBOT_PALADINGREATERBLESSINGACTION_H
+#pragma once
 
 #include <string>
 #include <vector>
@@ -14,6 +13,8 @@
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "SharedDefines.h"
+#include <string>
+#include <vector>
 
 class UntypedValue;
 
@@ -263,5 +264,3 @@ private:
         ai::gbless::GreaterBlessingPlayerAssignment& outAssignment,
         std::string& outSpellName);
 };
-
-#endif

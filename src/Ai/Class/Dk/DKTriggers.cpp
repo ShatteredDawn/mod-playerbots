@@ -4,9 +4,6 @@
  */
 
 #include "DKTriggers.h"
-
-#include <string>
-
 #include "GenericTriggers.h"
 #include "Playerbots.h"
 

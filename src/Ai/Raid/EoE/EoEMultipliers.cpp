@@ -5,9 +5,11 @@
  */
 
 #include "EoEMultipliers.h"
-
 #include "ChooseTargetActions.h"
 #include "DruidActions.h"
+#include "DruidBearActions.h"
+#include "EoEActions.h"
+#include "EoETriggers.h"
 #include "FollowActions.h"
 #include "GenericSpellActions.h"
 #include "MovementActions.h"

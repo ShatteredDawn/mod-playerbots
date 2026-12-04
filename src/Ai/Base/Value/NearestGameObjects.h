@@ -6,9 +6,9 @@
 #ifndef _PLAYERBOT_NEARESTGAMEOBJECTS_H
 #define _PLAYERBOT_NEARESTGAMEOBJECTS_H
 
+#include "GameObject.h"
 #include "PlayerbotAIConfig.h"
 #include "Value.h"
-#include "GameObject.h"
 
 class PlayerbotAI;
 

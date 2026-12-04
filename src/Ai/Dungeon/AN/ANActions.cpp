@@ -4,9 +4,9 @@
  * or (at your option) any later version.
  */
 
+#include "ANActions.h"
 #include "ANTriggers.h"
 #include "Playerbots.h"
-#include "ANActions.h"
 
 
 bool AttackWebWrapAction::isUseful() { return !botAI->IsHeal(bot); }

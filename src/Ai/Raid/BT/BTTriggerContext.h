@@ -6,8 +6,8 @@
 #ifndef _PLAYERBOT_RAIDBLACKTEMPLETRIGGERCONTEXT_H
 #define _PLAYERBOT_RAIDBLACKTEMPLETRIGGERCONTEXT_H
 
-#include "NamedObjectContext.h"
 #include "BTTriggers.h"
+#include "NamedObjectContext.h"
 
 class RaidBlackTempleTriggerContext : public NamedObjectContext<Trigger>
 {

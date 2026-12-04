@@ -4,10 +4,9 @@
  */
 
 #include "BTTriggers.h"
-
 #include "AiFactory.h"
-#include "Playerbots.h"
 #include "BTHelpers.h"
+#include "Playerbots.h"
 #include "RaidBossHelpers.h"
 #include "SharedDefines.h"
 

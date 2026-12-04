@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "NaxxActions.h"
 #include "ObjectGuid.h"
 #include "NaxxActions.h"
 

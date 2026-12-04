@@ -5,9 +5,9 @@
  */
 
 #include "CoSMultipliers.h"
+#include "Action.h"
 #include "GenericSpellActions.h"
 #include "MovementActions.h"
-#include "Action.h"
 #include "Playerbots.h"
 
 float EpochMultiplier::GetValue(Action& action)

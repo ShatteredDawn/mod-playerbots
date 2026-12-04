@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "Trigger.h"
-#include "GenericTriggers.h"
 #include "DungeonStrategyUtils.h"
+#include "GenericTriggers.h"
+#include "Trigger.h"
 
 enum class AuchenaiCryptsIDs : uint32
 {

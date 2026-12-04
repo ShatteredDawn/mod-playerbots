@@ -4,7 +4,6 @@
  */
 
 #include "PartyMemberToHeal.h"
-
 #include "Playerbots.h"
 #include "ServerFacade.h"
 

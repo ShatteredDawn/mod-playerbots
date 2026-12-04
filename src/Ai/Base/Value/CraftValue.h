@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_CRAFTVALUE_H
 #define _PLAYERBOT_CRAFTVALUE_H
 
-#include <map>
-
 #include "Value.h"
+#include <map>
 
 class PlayerbotAI;
 

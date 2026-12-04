@@ -6,9 +6,9 @@
 #ifndef _PLAYERBOT_FISHVALUES_H
 #define _PLAYERBOT_FISHVALUES_H
 
-#include "Value.h"
-#include "TravelMgr.h"
 #include "NamedObjectContext.h"
+#include "TravelMgr.h"
+#include "Value.h"
 
 class PlayerbotAI;
 

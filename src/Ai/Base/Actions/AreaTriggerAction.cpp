@@ -4,7 +4,6 @@
  */
 
 #include "AreaTriggerAction.h"
-
 #include "Event.h"
 #include "LastMovementValue.h"
 #include "PlayerbotTextMgr.h"
@@ -13,7 +12,7 @@
 
 bool ReachAreaTriggerAction::Execute(Event event)
 {
-    if (botAI->IsRealPlayer())  // Do not trigger own area trigger.
+    if (IsSelfBot(bot))  // Selfbots reach their own area triggers through the client.
         return false;
 
     uint32 triggerId;

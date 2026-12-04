@@ -13,12 +13,15 @@
 #include "Event.h"
 #include "Formations.h"
 #include "LastMovementValue.h"
+#include "Map.h"
 #include "MotionMaster.h"
 #include "PlayerbotAI.h"
 #include "Position.h"
 #include "ServerFacade.h"
 #include "Transport.h"
-#include "Map.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
 
 Transport* FollowAction::getTransportForPosTolerant(Map& map, WorldObject& ref, uint32_t phaseMask, float x, float y, float z)
 {

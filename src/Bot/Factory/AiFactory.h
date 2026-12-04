@@ -3,12 +3,12 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_AIFACTORY_H
-#define _PLAYERBOT_AIFACTORY_H
+#pragma once
 
 #include <cstdint>
 #include <map>
 #include <string>
+#include <map>
 
 class AiObjectContext;
 class Engine;
@@ -33,5 +33,3 @@ public:
     static BotRoles GetPlayerRoles(Player* player);
     static std::string GetPlayerSpecName(Player* player);
 };
-
-#endif

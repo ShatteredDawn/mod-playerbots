@@ -5,16 +5,12 @@
  */
 
 #include "RSMultipliers.h"
-
-#include "FollowActions.h"
 #include "ChooseTargetActions.h"
-#include "MovementActions.h"
-#include "NearestNpcsValue.h"
-#include "Playerbots.h"
 #include "DKActions.h"
 #include "DruidActions.h"
 #include "DruidBearActions.h"
 #include "DruidCatActions.h"
+#include "FollowActions.h"
 #include "GenericActions.h"
 #include "GenericSpellActions.h"
 #include "HunterActions.h"
@@ -29,6 +25,20 @@
 #include "WarriorActions.h"
 #include "RSActions.h"
 #include "RSTriggers.h"
+#include "MageActions.h"
+#include "MovementActions.h"
+#include "NearestNpcsValue.h"
+#include "PaladinActions.h"
+#include "Playerbots.h"
+#include "PriestActions.h"
+#include "RSActions.h"
+#include "RSTriggers.h"
+#include "ReachTargetActions.h"
+#include "RogueActions.h"
+#include "ShamanActions.h"
+#include "UseMeetingStoneAction.h"
+#include "WarlockActions.h"
+#include "WarriorActions.h"
 
 namespace
 {

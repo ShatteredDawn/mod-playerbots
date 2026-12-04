@@ -1,8 +1,8 @@
 #include "TKTriggers.h"
-#include "TKHelpers.h"
-#include "TKKaelthasBossAI.h"
 #include "Playerbots.h"
 #include "RaidBossHelpers.h"
+#include "TKHelpers.h"
+#include "TKKaelthasBossAI.h"
 
 using namespace TempestKeepHelpers;
 

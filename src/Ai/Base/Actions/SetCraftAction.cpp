@@ -4,7 +4,6 @@
  */
 
 #include "SetCraftAction.h"
-
 #include "ChatHelper.h"
 #include "CraftValue.h"
 #include "DBCStructure.h"

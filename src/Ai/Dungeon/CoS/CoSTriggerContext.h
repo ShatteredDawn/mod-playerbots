@@ -6,9 +6,8 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
-#include "AiObjectContext.h"
 #include "CoSTriggers.h"
+#include "NamedObjectContext.h"
 
 class WotlkDungeonCoSTriggerContext : public NamedObjectContext<Trigger>
 {

@@ -8,7 +8,6 @@
 
 #include "CreateNextAction.h"
 #include "ICCActions.h"
-#include "combat/UniversalTauntAction.h"
 #include "ICCMultipliers.h"
 
 void RaidIccStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

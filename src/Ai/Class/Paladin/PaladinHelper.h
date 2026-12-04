@@ -3,15 +3,13 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_PALADINHELPER_H
-#define _PLAYERBOT_PALADINHELPER_H
+#pragma once
 
 #include <initializer_list>
 
 #include "Player.h"
 #include "Unit.h"
-
-class Player;
+#include <initializer_list>
 
 namespace ai::paladin
 {
@@ -42,5 +40,3 @@ inline bool HasAnyPaladinHandFromCaster(Unit* target, Player* caster)
         { SPELL_HAND_OF_PROTECTION, SPELL_HAND_OF_SALVATION, SPELL_HAND_OF_FREEDOM, SPELL_HAND_OF_SACRIFICE });
 }
 }
-
-#endif

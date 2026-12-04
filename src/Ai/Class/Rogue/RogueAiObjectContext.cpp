@@ -4,7 +4,6 @@
  */
 
 #include "RogueAiObjectContext.h"
-
 #include "AiObjectContext.h"
 #include "AssassinationRogueStrategy.h"
 #include "CreateNextAction.h"

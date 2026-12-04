@@ -5,7 +5,7 @@
  */
 
 #include "NaxxActions.h"
-
+#include "NaxxSpellIds.h"
 #include "PlayerbotAIConfig.h"
 #include "NaxxSpellIds.h"
 

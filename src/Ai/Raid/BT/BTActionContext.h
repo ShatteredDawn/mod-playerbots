@@ -6,8 +6,8 @@
 #ifndef _PLAYERBOT_RAIDBLACKTEMPLEACTIONCONTEXT_H
 #define _PLAYERBOT_RAIDBLACKTEMPLEACTIONCONTEXT_H
 
-#include "NamedObjectContext.h"
 #include "BTActions.h"
+#include "NamedObjectContext.h"
 
 class RaidBlackTempleActionContext : public NamedObjectContext<Action>
 {

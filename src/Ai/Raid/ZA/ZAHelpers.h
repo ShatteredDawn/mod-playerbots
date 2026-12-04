@@ -6,11 +6,10 @@
 #ifndef _PLAYERBOT_RAIDZULAMANHELPERS_H_
 #define _PLAYERBOT_RAIDZULAMANHELPERS_H_
 
-#include <unordered_map>
-
 #include "AiObject.h"
 #include "Position.h"
 #include "Unit.h"
+#include <unordered_map>
 
 namespace ZulAmanHelpers
 {

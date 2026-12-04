@@ -1,10 +1,10 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
  */
 
-#ifndef _PLAYERBOT_TRAINERACTION_H
-#define _PLAYERBOT_TRAINERACTION_H
+#pragma once
 
 #include "Action.h"
 #include "ChatHelper.h"
@@ -25,11 +25,11 @@ public:
     Unit* GetTarget() override;
 
 private:
-    [[nodiscard]] Creature* getCreatureTarget() noexcept;
-    void iterate(const Creature* const creature, const bool learnSpells, const uint32_t spellId);
-    [[nodiscard]] const std::string learn(const SpellInfo& spellInfo, const uint32_t cost);
-    void tellHeader(const Creature* const creature) const;
-    void tellFooter(const uint32_t totalCost);
+    Creature* GetCreatureTarget();
+    void Iterate(Creature* creature, bool learnSpells, uint32 spellId);
+    void Learn(SpellInfo const* spellInfo, uint32 cost, std::ostringstream& out);
+    void TellHeader(Creature* creature);
+    void TellFooter(uint32 totalCost);
 };
 
 class MaintenanceAction : public Action
@@ -37,10 +37,6 @@ class MaintenanceAction : public Action
 public:
     MaintenanceAction(PlayerbotAI* botAI) : Action(botAI, "maintenance") {}
     bool Execute(Event event) override;
-
-private:
-    void performAltMaintenance();
-    void performRandomBotMaintenance();
 };
 
 class RemoveGlyphAction : public Action
@@ -66,5 +62,3 @@ public:
 private:
     bool RunAutogearFallback(uint16 effectiveIlvl);
 };
-
-#endif

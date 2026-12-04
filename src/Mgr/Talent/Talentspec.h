@@ -6,9 +6,9 @@
 #ifndef _PLAYERBOT_TALENTSPEC_H
 #define _PLAYERBOT_TALENTSPEC_H
 
+#include "Player.h"
 #include <cstdint>
 #include <string>
-#include "Player.h"
 
 struct TalentEntry;
 struct TalentTabEntry;

@@ -4,7 +4,6 @@
  */
 
 #include "LootValues.h"
-
 #include "Playerbots.h"
 
 LootTemplateAccess const* DropMapValue::GetLootTemplate(ObjectGuid guid, LootType type)

@@ -6,10 +6,9 @@
 #ifndef _PLAYERBOT_HEALTHTRIGGERS_H
 #define _PLAYERBOT_HEALTHTRIGGERS_H
 
-#include <stdexcept>
-
 #include "PlayerbotAIConfig.h"
 #include "Trigger.h"
+#include <stdexcept>
 
 class PlayerbotAI;
 

@@ -4,7 +4,6 @@
  */
 
 #include "RpgTriggers.h"
-
 #include "BudgetValues.h"
 #include "GuildCreateActions.h"
 #include "Playerbots.h"
@@ -53,7 +52,7 @@ bool RpgTaxiTrigger::IsActive()
         return false;
 
     uint32 node =
-        sObjectMgr->GetNearestTaxiNode(guidP.getX(), guidP.getY(), guidP.getZ(), guidP.getMapId(), bot->GetTeamId());
+        sObjectMgr->GetNearestTaxiNode(guidP.GetPositionX(), guidP.GetPositionY(), guidP.GetPositionZ(), guidP.GetMapId(), bot->GetTeamId());
 
     if (!node)
         return false;
@@ -75,7 +74,7 @@ bool RpgDiscoverTrigger::IsActive()
         return false;
 
     uint32 node =
-        sObjectMgr->GetNearestTaxiNode(guidP.getX(), guidP.getY(), guidP.getZ(), guidP.getMapId(), bot->GetTeamId());
+        sObjectMgr->GetNearestTaxiNode(guidP.GetPositionX(), guidP.GetPositionY(), guidP.GetPositionZ(), guidP.GetMapId(), bot->GetTeamId());
 
     if (bot->m_taxi.IsTaximaskNodeKnown(node))
         return false;
@@ -394,7 +393,7 @@ bool RpgDuelTrigger::IsActive()
     if (bot->GetLevel() < 3)
         return false;
 
-    if (botAI->HasRealPlayerMaster())
+    if (botAI->HasGameClientMaster())
     {
         // do not auto duel if master is not afk
         if (botAI->GetMaster() && !botAI->GetMaster()->isAFK())

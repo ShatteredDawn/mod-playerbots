@@ -5,7 +5,6 @@
  */
 
 #include "NaxxTriggers.h"
-
 #include "NaxxSpellIds.h"
 #include "Timer.h"
 #include "Trigger.h"

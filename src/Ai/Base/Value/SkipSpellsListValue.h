@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_SKIPSPELLSLISTVALUE_H
 #define _PLAYERBOT_SKIPSPELLSLISTVALUE_H
 
-#include <set>
-
 #include "Value.h"
+#include <set>
 
 class PlayerbotAI;
 

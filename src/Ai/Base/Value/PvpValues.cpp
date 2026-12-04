@@ -4,7 +4,6 @@
  */
 
 #include "PvpValues.h"
-
 #include "BattlegroundMgr.h"
 #include "AreaDefines.h"
 #include "Playerbots.h"

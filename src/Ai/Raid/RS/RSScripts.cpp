@@ -15,7 +15,6 @@
 #include "Vehicle.h"
 #include <cmath>
 #include <mutex>
-#include <set>
 
 namespace RubySanctumHelpers
 {

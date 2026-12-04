@@ -5,11 +5,11 @@
  */
 
 #include "ANMultipliers.h"
-#include "GenericSpellActions.h"
-#include "ChooseTargetActions.h"
-#include "MovementActions.h"
 #include "ANTriggers.h"
 #include "Action.h"
+#include "ChooseTargetActions.h"
+#include "GenericSpellActions.h"
+#include "MovementActions.h"
 #include "Playerbots.h"
 
 float KrikthirMultiplier::GetValue(Action& action)

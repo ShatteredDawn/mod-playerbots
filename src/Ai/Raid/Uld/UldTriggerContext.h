@@ -6,9 +6,9 @@
 #ifndef _PLAYERBOT_RAIDULDUARTRIGGERCONTEXT_H
 #define _PLAYERBOT_RAIDULDUARTRIGGERCONTEXT_H
 
+#include "BossAuraTriggers.h"
 #include "NamedObjectContext.h"
 #include "UldTriggers.h"
-#include "BossAuraTriggers.h"
 
 class RaidUlduarTriggerContext : public NamedObjectContext<Trigger>
 {

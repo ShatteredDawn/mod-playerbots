@@ -6,9 +6,8 @@
 #ifndef _PLAYERBOT_CUSTOMSTRATEGY_H
 #define _PLAYERBOT_CUSTOMSTRATEGY_H
 
-#include <map>
-
 #include "Strategy.h"
+#include <map>
 
 class PlayerbotAI;
 

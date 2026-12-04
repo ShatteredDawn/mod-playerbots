@@ -5,7 +5,6 @@
  */
 
 #include "NaxxActions.h"
-
 #include "NaxxBossHelper.h"
 #include "NaxxSpellIds.h"
 

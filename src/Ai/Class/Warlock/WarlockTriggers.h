@@ -6,11 +6,11 @@
 #ifndef _PLAYERBOT_WARLOCKTRIGGERS_H
 #define _PLAYERBOT_WARLOCKTRIGGERS_H
 
+#include "CureTriggers.h"
 #include "GenericTriggers.h"
 #include "PlayerbotAI.h"
-#include "RtiTriggers.h"
 #include "Playerbots.h"
-#include "CureTriggers.h"
+#include "RtiTriggers.h"
 #include "Trigger.h"
 #include <set>
 

@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
 #include "EoETriggers.h"
+#include "NamedObjectContext.h"
 
 class RaidEoETriggerContext : public NamedObjectContext<Trigger>
 {

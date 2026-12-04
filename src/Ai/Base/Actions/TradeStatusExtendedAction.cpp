@@ -12,6 +12,7 @@
 #include "UnlockTradedItemAction.h"
 #include "WorldPacket.h"
 #include "TradeData.h"
+#include "WorldPacket.h"
 
 bool TradeStatusExtendedAction::Execute(Event event)
 {

@@ -4,7 +4,6 @@
  */
 
 #include "NearestCorpsesValue.h"
-
 #include "GridNotifiers.h"
 // Required due to a poor implementation by Azerothcore
 #include "CellImpl.h"

@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "NamedObjectContext.h"
 #include "ICCTriggers.h"
+#include "NamedObjectContext.h"
 
 class RaidIccTriggerContext : public NamedObjectContext<Trigger>
 {

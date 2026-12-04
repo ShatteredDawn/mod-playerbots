@@ -4,9 +4,9 @@
  * or (at your option) any later version.
  */
 
+#include "NexActions.h"
 #include "NexTriggers.h"
 #include "Playerbots.h"
-#include "NexActions.h"
 
 bool MoveFromWhirlwindAction::Execute(Event)
 {

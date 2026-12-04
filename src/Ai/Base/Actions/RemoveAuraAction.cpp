@@ -4,7 +4,6 @@
  */
 
 #include "RemoveAuraAction.h"
-
 #include "Event.h"
 #include "PlayerbotAI.h"
 

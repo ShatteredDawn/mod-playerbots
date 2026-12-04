@@ -34,7 +34,7 @@
 
 void RpgHelper::onExecute(std::string nextAction)
 {
-    if (botAI->HasRealPlayerMaster() && nextAction == "rpg")
+    if (botAI->HasGameClientMaster() && nextAction == "rpg")
         nextAction = "rpg cancel";
 
     SET_AI_VALUE(std::string, "next rpg action", nextAction);
@@ -112,7 +112,7 @@ void RpgHelper::setFacing(GuidPosition guidPosition)
 
 void RpgHelper::setDelay(bool waitForGroup)
 {
-    if (!botAI->HasRealPlayerMaster() || (waitForGroup && botAI->GetGroupLeader() == bot && bot->GetGroup()))
+    if (!botAI->HasGameClientMaster() || (waitForGroup && botAI->GetGroupLeader() == bot && bot->GetGroup()))
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.rpgDelay);
     else
         botAI->SetNextCheckDelay(sPlayerbotAIConfig.rpgDelay / 5);
@@ -150,7 +150,7 @@ Event RpgSubAction::ActionEvent(Event event)
 
 bool RpgStayAction::isUseful()
 {
-    return this->rpg->InRange() && !this->botAI->HasRealPlayerMaster();
+    return this->rpg->InRange() && !this->botAI->HasGameClientMaster();
 }
 
 bool RpgStayAction::Execute(Event)
@@ -164,7 +164,7 @@ bool RpgStayAction::Execute(Event)
 
 bool RpgWorkAction::isUseful()
 {
-    return this->rpg->InRange() && !this->botAI->HasRealPlayerMaster();
+    return this->rpg->InRange() && !this->botAI->HasGameClientMaster();
 }
 
 bool RpgWorkAction::Execute(Event)
@@ -176,7 +176,7 @@ bool RpgWorkAction::Execute(Event)
 
 bool RpgEmoteAction::isUseful()
 {
-    return this->rpg->InRange() && !this->botAI->HasRealPlayerMaster();
+    return this->rpg->InRange() && !this->botAI->HasGameClientMaster();
 }
 
 bool RpgEmoteAction::Execute(Event)
@@ -202,7 +202,7 @@ bool RpgCancelAction::Execute(Event)
 
 bool RpgTaxiAction::isUseful()
 {
-    return this->rpg->InRange() && !this->botAI->HasRealPlayerMaster();
+    return this->rpg->InRange() && !this->botAI->HasGameClientMaster();
 }
 
 bool RpgTaxiAction::Execute(Event)
@@ -213,7 +213,7 @@ bool RpgTaxiAction::Execute(Event)
     bot->GetSession()->HandleCancelMountAuraOpcode(emptyPacket);
 
     uint32 node =
-        sObjectMgr->GetNearestTaxiNode(guidP.getX(), guidP.getY(), guidP.getZ(), guidP.getMapId(), bot->GetTeamId());
+        sObjectMgr->GetNearestTaxiNode(guidP.GetPositionX(), guidP.GetPositionY(), guidP.GetPositionZ(), guidP.GetMapId(), bot->GetTeamId());
 
     std::vector<uint32> nodes;
     for (uint32 i = 0; i < sTaxiPathStore.GetNumRows(); ++i)
@@ -271,7 +271,7 @@ bool RpgDiscoverAction::Execute(Event)
     GuidPosition guidP = this->rpg->guidP();
 
     uint32 node =
-        sObjectMgr->GetNearestTaxiNode(guidP.getX(), guidP.getY(), guidP.getZ(), guidP.getMapId(), bot->GetTeamId());
+        sObjectMgr->GetNearestTaxiNode(guidP.GetPositionX(), guidP.GetPositionY(), guidP.GetPositionZ(), guidP.GetMapId(), bot->GetTeamId());
 
     if (!node)
         return false;
@@ -360,9 +360,9 @@ bool RpgTrainAction::isUseful()
 
 bool RpgTrainAction::isPossible()
 {
-    const GuidPosition gp = this->rpg->guidP();
+    GuidPosition gp = this->rpg->guidP();
 
-    const CreatureTemplate* const cinfo = gp.GetCreatureTemplate();
+    const CreatureTemplate* cinfo = gp.GetCreatureTemplate();
 
     if (cinfo == nullptr)
     {
@@ -510,7 +510,7 @@ std::vector<Item*> RpgTradeUsefulAction::CanGiveItems(GuidPosition guidPosition)
 
     std::vector<Item*> giveItems;
 
-    if (botAI->HasActivePlayerMaster() || !GET_PLAYERBOT_AI(player))
+    if (IsRealPlayer(botAI->GetMaster()) || !GET_PLAYERBOT_AI(player))
         return giveItems;
 
     std::vector<ItemUsage> myUsages = {ITEM_USAGE_NONE, ITEM_USAGE_VENDOR, ITEM_USAGE_AH, ITEM_USAGE_DISENCHANT};
@@ -567,7 +567,7 @@ bool RpgTradeUsefulAction::Execute(Event)
     {
         if (bot->GetTradeData() && bot->GetTradeData()->HasItem(item->GetGUID()))
         {
-            if (bot->GetGroup() && bot->GetGroup()->IsMember(guidP) && botAI->HasRealPlayerMaster())
+            if (bot->GetGroup() && bot->GetGroup()->IsMember(guidP) && botAI->HasGameClientMaster())
                 botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
                     "rpg_item_better_for_player",
                     "You can use this %item better than me, %player.",

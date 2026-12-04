@@ -5,7 +5,7 @@
  */
 
 #include "MCActions.h"
-
+#include "MCHelpers.h"
 #include "Playerbots.h"
 #include "RtiTargetValue.h"
 #include "MCHelpers.h"

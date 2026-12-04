@@ -1,9 +1,9 @@
 #pragma once
 
-#include "TKKaelthasBossAI.h"
 #include "Action.h"
 #include "AttackAction.h"
 #include "MovementActions.h"
+#include "TKKaelthasBossAI.h"
 
 // Trash
 

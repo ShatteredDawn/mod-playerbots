@@ -4,7 +4,6 @@
  */
 
 #include "MoveToTravelTargetAction.h"
-
 #include "ChooseRpgTargetAction.h"
 #include "LootObjectStack.h"
 #include "Playerbots.h"
@@ -47,7 +46,7 @@ bool MoveToTravelTargetAction::Execute(Event)
 
             // float memberAngle = botLocation.getAngleBetween(targetPos, memberPos);
 
-            // if (botLocation.getMapId() == targetPos.getMapId() && botLocation.getMapId() == memberPos.getMapId() &&
+            // if (botLocation.GetMapId() == targetPos.GetMapId() && botLocation.GetMapId() == memberPos.GetMapId() &&
             // memberAngle < static_cast<float>(M_PI) / 2) //We are heading that direction anyway.
             //     continue;
 

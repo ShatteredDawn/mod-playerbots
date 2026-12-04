@@ -1,7 +1,7 @@
 #pragma once
 
-#include "TKTriggers.h"
 #include "NamedObjectContext.h"
+#include "TKTriggers.h"
 
 class RaidTempestKeepTriggerContext : public NamedObjectContext<Trigger>
 {

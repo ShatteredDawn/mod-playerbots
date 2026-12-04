@@ -6,8 +6,8 @@
 #ifndef _PLAYERBOT_DESTRUCTIONWARLOCKSTRATEGY_H
 #define _PLAYERBOT_DESTRUCTIONWARLOCKSTRATEGY_H
 
-#include "GenericWarlockStrategy.h"
 #include "CombatStrategy.h"
+#include "GenericWarlockStrategy.h"
 
 class PlayerbotAI;
 

@@ -7,7 +7,6 @@
 #pragma once
 
 #include "Multiplier.h"
-#include "AiObjectContext.h"
 #include "Strategy.h"
 
 class WotlkDungeonOccStrategy : public Strategy

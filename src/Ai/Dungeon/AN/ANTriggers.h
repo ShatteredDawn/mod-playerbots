@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "Trigger.h"
 #include "GenericTriggers.h"
+#include "Trigger.h"
 
 enum AzjolNerubIDs
 {

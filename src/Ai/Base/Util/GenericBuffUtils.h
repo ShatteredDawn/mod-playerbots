@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common.h"
 #include <string>
 #include <cstdint>
 #include <unordered_map>

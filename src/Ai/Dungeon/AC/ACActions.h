@@ -6,9 +6,9 @@
 
 #pragma once
 
+#include "ACTriggers.h"
 #include "AttackAction.h"
 #include "MovementActions.h"
-#include "ACTriggers.h"
 
 // Shirrak the Dead Watcher
 

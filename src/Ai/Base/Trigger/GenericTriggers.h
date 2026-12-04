@@ -6,12 +6,11 @@
 #ifndef _PLAYERBOT_GENERICTRIGGERS_H
 #define _PLAYERBOT_GENERICTRIGGERS_H
 
-#include <utility>
-
 #include "HealthTriggers.h"
+#include "Player.h"
 #include "RangeTriggers.h"
 #include "Trigger.h"
-#include "Player.h"
+#include <utility>
 
 class PlayerbotAI;
 class Unit;
