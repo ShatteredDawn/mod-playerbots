@@ -20,6 +20,7 @@
 #include "WorldPacket.h"
 #include <unordered_set>
 
+using ai::buff::BuffBelowRefreshTarget;
 using ai::buff::MakeAuraQualifierForBuff;
 using ai::spell::HasSpellOrCategoryCooldown;
 
@@ -288,21 +289,9 @@ bool CastAuraSpellAction::isUseful()
         return false;
     }
 
-    const Aura* const aura = botAI->GetAura(this->spell, target, this->isOwner, this->checkDuration);
+    Aura* const aura = botAI->GetAura(this->spell, target, this->isOwner, this->checkDuration);
 
-    if (aura == nullptr)
-    {
-        return true;
-    }
-
-    const int64_t& signedBeforeDuration = this->beforeDuration;
-
-    if (signedBeforeDuration > 0 && aura->GetDuration() < signedBeforeDuration)
-    {
-        return true;
-    }
-
-    return false;
+    return BuffBelowRefreshTarget(this->botAI, aura, this->beforeDuration);
 }
 
 bool CastBuffSpellAction::isUseful()
@@ -312,11 +301,14 @@ bool CastBuffSpellAction::isUseful()
         return false;
 
     Aura* aura = botAI->GetAura(spell, target, isOwner, checkDuration);
-    return !aura || (beforeDuration && aura->GetDuration() < int32_t(beforeDuration));
+
+    return BuffBelowRefreshTarget(this->botAI, aura, this->beforeDuration);
 }
 
 bool CastBuffSpellAction::Execute(Event /*event*/)
 {
+    botAI->forceRebuff.NoteBuffWork();
+
     return botAI->CastSpell(spell, GetTarget());
 }
 
@@ -329,19 +321,20 @@ bool GroupBuffSpellAction::isUseful()
     if (ai::buff::IsGroupVariantEnabled(bot, spell))
     {
         std::string const groupVariant = ai::buff::GroupVariantFor(spell);
-        if (!groupVariant.empty() && botAI->HasAura(groupVariant, target, false, isOwner, -1, checkDuration))
+        if (!groupVariant.empty() && !BuffBelowRefreshTarget(
+                botAI, botAI->GetAura(groupVariant, target, isOwner, checkDuration), beforeDuration))
             return false;
     }
 
     Aura* aura = botAI->GetAura(spell, target, isOwner, checkDuration);
-    if (!aura || (beforeDuration && aura->GetDuration() < int32_t(beforeDuration)))
-        return true;
 
-    return false;
+    return BuffBelowRefreshTarget(this->botAI, aura, this->beforeDuration);
 }
 
 bool GroupBuffSpellAction::Execute(Event /*event*/)
 {
+    botAI->forceRebuff.NoteBuffWork();
+
     std::string missingReagentGroupName;
     std::string const castName = ai::buff::UpgradeToGroupIfAppropriate(
         bot, botAI, spell, &missingReagentGroupName);

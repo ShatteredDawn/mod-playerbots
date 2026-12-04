@@ -1,6 +1,7 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
  */
 
 #include "ReadyCheckAction.h"
@@ -10,32 +11,27 @@
 #include <mutex>
 #include <vector>
 
-std::string_view getColorForThreshold(const float threshold)
+static void SendReadyConfirm(Player* bot)
 {
-    if (threshold > 75.0f)
-    {
-        return "|cff00ff00";
-    }
-
-    if (threshold > 50.0f)
-    {
-        return "|cffffff00";
-    }
-
-    return "|cffff0000";
+    WorldPacket packet(MSG_RAID_READY_CHECK);
+    packet << bot->GetGUID();
+    packet << uint8(1);
+    bot->GetSession()->HandleRaidReadyCheckOpcode(packet);
 }
 
-std::string formatPercent(const std::string& name, const uint32_t value, const float threshold)
+std::string const formatPercent(std::string const name, uint8 value, float percent)
 {
     std::ostringstream out;
 
-    out << "|cffffffff["
-        << name
-        << "]"
-        << getColorForThreshold(threshold)
-        << "x"
-        << value;
+    std::string color;
+    if (percent > 75)
+        color = "|cff00ff00";
+    else if (percent > 50)
+        color = "|cffffff00";
+    else
+        color = "|cffff0000";
 
+    out << "|cffffffff[" << name << "]" << color << "x" << (int)value;
     return out.str();
 }
 
@@ -57,7 +53,7 @@ std::once_flag ReadyChecker::initFlag;
 class HealthChecker : public ReadyChecker
 {
 public:
-    bool Check(PlayerbotAI*, AiObjectContext* context) override
+    bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return AI_VALUE2(uint8, "health", "self target") > sPlayerbotAIConfig.almostFullHealth;
     }
@@ -68,7 +64,7 @@ public:
 class ManaChecker : public ReadyChecker
 {
 public:
-    bool Check(PlayerbotAI*, AiObjectContext* context) override
+    bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return !AI_VALUE2(bool, "has mana", "self target") ||
                AI_VALUE2(uint8, "mana", "self target") > sPlayerbotAIConfig.mediumHealth;
@@ -80,7 +76,7 @@ public:
 class DistanceChecker : public ReadyChecker
 {
 public:
-    bool Check(PlayerbotAI* botAI, AiObjectContext*) override
+    bool Check(PlayerbotAI* botAI, AiObjectContext* /*context*/) override
     {
         Player* bot = botAI->GetBot();
         if (Player* master = botAI->GetMaster())
@@ -102,7 +98,7 @@ public:
 class HunterChecker : public ReadyChecker
 {
 public:
-    bool Check(PlayerbotAI* botAI, AiObjectContext*) override
+    bool Check(PlayerbotAI* botAI, AiObjectContext* /*context*/) override
     {
         Player* bot = botAI->GetBot();
         if (bot->getClass() == CLASS_HUNTER)
@@ -138,7 +134,7 @@ class ItemCountChecker : public ReadyChecker
 public:
     ItemCountChecker(std::string const item, std::string const name) : item(item), name(name) {}
 
-    bool Check(PlayerbotAI*, AiObjectContext* context) override
+    bool Check(PlayerbotAI* /*botAI*/, AiObjectContext* context) override
     {
         return AI_VALUE2(uint32, "item count", item) > 0;
     }
@@ -171,12 +167,21 @@ bool ReadyCheckAction::Execute(Event event)
         p >> player;
         if (player == bot->GetGUID())
             return false;
+
+        // Defer the ready reply until buffs are topped off.
+        if (sPlayerbotAIConfig.forceRebuffOnReadyCheck && !bot->IsInCombat() &&
+            botAI->HasStrategy("force rebuff", BOT_STATE_NON_COMBAT))
+        {
+            ReportReadinessToMaster();
+            botAI->forceRebuff.Begin(true);
+            return true;
+        }
     }
 
     return ReadyCheck();
 }
 
-bool ReadyCheckAction::ReadyCheck()
+void ReadyCheckAction::ReportReadinessToMaster()
 {
     std::call_once(
         ReadyChecker::initFlag,
@@ -226,15 +231,46 @@ bool ReadyCheckAction::ReadyCheck()
     }
 
     botAI->TellMaster(out);
+}
 
-    WorldPacket packet(MSG_RAID_READY_CHECK);
-    packet << bot->GetGUID();
-    packet << uint8(1);
-    bot->GetSession()->HandleRaidReadyCheckOpcode(packet);
+bool ReadyCheckAction::ReadyCheck()
+{
+    ReportReadinessToMaster();
+
+    SendReadyConfirm(bot);
+
+    botAI->forceRebuff.End();
 
     botAI->ChangeStrategy("-ready check", BOT_STATE_NON_COMBAT);
 
     return true;
 }
 
-bool FinishReadyCheckAction::Execute(Event) { return ReadyCheck(); }
+bool FinishReadyCheckAction::Execute(Event /*event*/) { return ReadyCheck(); }
+
+// Manual "rebuff" command: opens a rebuff window with no ready check to answer.
+bool ForceRebuffAction::Execute(Event /*event*/)
+{
+    if (bot->IsInCombat() || !botAI->HasStrategy("force rebuff", BOT_STATE_NON_COMBAT))
+        return false;
+
+    botAI->forceRebuff.Begin(false);
+    return true;
+}
+
+bool ReadyReplyAction::isUseful()
+{
+    ForceRebuffState const& rebuff = botAI->forceRebuff;
+    return rebuff.IsPending() && !rebuff.IsOnGlobalCooldown() &&
+           !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) && !bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) &&
+           !rebuff.IsBuffPendingThisCycle();
+}
+
+bool ReadyReplyAction::Execute(Event /*event*/)
+{
+    if (botAI->forceRebuff.ShouldReplyToReadyCheck())
+        SendReadyConfirm(bot);
+
+    botAI->forceRebuff.End();
+    return true;
+}

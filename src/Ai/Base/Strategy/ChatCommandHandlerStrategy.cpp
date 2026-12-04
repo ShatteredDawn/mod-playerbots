@@ -366,6 +366,14 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     );
     triggers.push_back(
         new TriggerNode(
+            "force rebuff",
+            {
+                CreateNextAction<ForceRebuffAction>(relevance)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "naxx",
             {
                 CreateNextAction<NaxxChatShortcutAction>(relevance)

@@ -8,15 +8,16 @@
 #include "ChooseTargetActions.h"
 #include "DKActions.h"
 #include "DruidBearActions.h"
+#include "EncounterHelpers.h"
 #include "HunterActions.h"
 #include "HyjalActions.h"
 #include "HyjalHelpers.h"
 #include "PaladinActions.h"
-#include "RaidBossHelpers.h"
 #include "ReachTargetActions.h"
 #include "ShamanActions.h"
 
 using namespace HyjalSummitHelpers;
+using namespace EncounterHelpers;
 
 // Without this multiplier, Bloodlust/Heroism will not be available for
 // bosses because it will be used on cooldown during trash waves
@@ -263,7 +264,7 @@ float AzgalorMeleeDpsControlAvoidanceMultiplier::GetValue(Action& action)
             return 0.0f;
     }
 
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (!mainTank || !GET_PLAYERBOT_AI(mainTank))
         return 1.0f;
 

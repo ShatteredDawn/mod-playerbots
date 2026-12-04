@@ -3,7 +3,7 @@
 #include "HakkarTheSoulflayer/definition/enum/PoisonousCloudEnum.h"
 #include "HakkarTheSoulflayer/definition/enum/SonOfHakkarEnum.h"
 #include "PlayerbotAI.h"
-#include "RaidBossHelpers.h"
+#include "EncounterHelpers.h"
 #include "Unit.h"
 #include "Player.h"
 #include "Spell.h"
@@ -79,7 +79,7 @@ public:
                 continue;
             }
 
-            MarkTargetWithTriangle(player, player);
+            EncounterHelpers::MarkTargetWithTriangle(player, player);
             this->memory.setSonOfHakkarDesignatedPuller(player);
 
             PlayerbotAI* const botAI = PlayerbotsMgr::instance().GetPlayerbotAI(player);
@@ -98,13 +98,13 @@ public:
 
         this->memory.setLeftSonOfHakkar(leftSonOfHakkar);
 
-        MarkTargetWithCross(&player, leftSonOfHakkar);
+        EncounterHelpers::MarkTargetWithCross(&player, leftSonOfHakkar);
 
         Creature* const rightSonOfHakkar = this->findSonOfHakkar(player, uint32_t(SonOfHakkarEnum::RIGHT_SON_OF_HAKKAR_GUID));
 
         this->memory.setRightSonOfHakkar(rightSonOfHakkar);
 
-        MarkTargetWithStar(&player, rightSonOfHakkar);
+        EncounterHelpers::MarkTargetWithStar(&player, rightSonOfHakkar);
     }
 
     [[nodiscard]] Creature* findSonOfHakkar(Player& player, uint32_t dbGuid) const

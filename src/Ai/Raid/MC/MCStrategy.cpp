@@ -5,11 +5,15 @@
  */
 
 #include "MCStrategy.h"
+#include "MCHelpers.h"
 
 #include "CreateNextAction.h"
 #include "MCActions.h"
 #include "MCMultipliers.h"
+#include "Playerbots.h"
 #include "Strategy.h"
+
+using namespace MoltenCoreHelpers;
 #include "MCActions.h"
 
 void RaidMcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
@@ -135,6 +139,22 @@ void RaidMcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+    triggers.push_back(
+        new TriggerNode(
+            "mc golemagg magma splash",
+            {
+                CreateNextAction<McGolemaggBackOffAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "mc golemagg is healer",
+            {
+                CreateNextAction<McGolemaggHealerPositionAction>(ACTION_RAID)
+            }
+        )
+    );
 
     // Majordomo Executus
     triggers.push_back(
@@ -165,6 +185,16 @@ void RaidMcStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    // Anywhere in MC: escaping a lava pool outranks everything else.
+    triggers.push_back(
+        new TriggerNode(
+            "mc in lava",
+            {
+                CreateNextAction<McMoveFromLavaAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
 }
 
 void RaidMcStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
@@ -172,4 +202,26 @@ void RaidMcStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
     multipliers.push_back(new GarrDisableDpsAoeMultiplier(botAI));
     multipliers.push_back(new BaronGeddonAbilityMultiplier(botAI));
     multipliers.push_back(new GolemaggMultiplier(botAI));
+}
+
+void RaidMcStrategy::AppendTargetExclusions(GuidSet& exclusions, TargetValueExclusionType type)
+{
+    if (type != TargetValueExclusionType::Dps && type != TargetValueExclusionType::Attacker)
+        return;
+
+    // Damage into these is wasted: Core Ragers are unkillable while Golemagg
+    // lives (full heal at 50%), and Majordomo reflects and cannot die; his
+    // encounter ends when the eight adds are dead. Tanks still pick them up
+    // through their own target selection.
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    bool const golemaggAlive = AI_VALUE2(Unit*, "find target", "golemagg the incinerator") != nullptr;
+    for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+    {
+        Unit* unit = botAI->GetUnit(guid);
+        if (!unit)
+            continue;
+
+        if ((golemaggAlive && unit->GetEntry() == NPC_CORE_RAGER) || unit->GetEntry() == NPC_MAJORDOMO_EXECUTUS)
+            exclusions.insert(guid);
+    }
 }

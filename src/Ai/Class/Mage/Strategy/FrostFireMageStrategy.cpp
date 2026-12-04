@@ -54,4 +54,21 @@ void FrostFireMageStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
+
+    triggers.push_back(
+        new TriggerNode(
+            "enemy too close for spell",
+            {
+                CreateNextAction<CastDragonsBreathAction>(ACTION_INTERRUPT + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "enemy is close",
+            {
+                CreateNextAction<CastBlastWaveAction>(ACTION_INTERRUPT)
+            }
+        )
+    );
 }

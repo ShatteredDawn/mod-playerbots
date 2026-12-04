@@ -11,10 +11,12 @@
 #include "Group.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
-#include "RaidBossHelpers.h"
 #include "Spell.h"
+#include "EncounterHelpers.h"
 #include "Timer.h"
 #include <algorithm>
+
+using namespace EncounterHelpers;
 
 namespace HyjalSummitHelpers
 {
@@ -169,9 +171,9 @@ const Position KAZROGAL_TANK_FINAL_POSITION =      { 5511.514f, -2662.466f, 1480
 std::unordered_map<ObjectGuid, TankPositionState> kazrogalTankStep;
 std::unordered_map<ObjectGuid, bool> isBelowManaThreshold;
 
-TankPositionState GetKazrogalTankPositionState(PlayerbotAI* botAI, Player* bot)
+TankPositionState GetKazrogalTankPositionState(PlayerbotAI*, Player* bot)
 {
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (!mainTank)
         return TankPositionState::Unknown;
 
@@ -210,9 +212,9 @@ RainOfFireData* GetActiveAzgalorRainOfFire(uint32 instanceId)
     return &instanceIt->second;
 }
 
-TankPositionState GetAzgalorTankPositionState(PlayerbotAI* botAI, Player* bot)
+TankPositionState GetAzgalorTankPositionState(PlayerbotAI*, Player* bot)
 {
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (!mainTank)
         return TankPositionState::Unknown;
 

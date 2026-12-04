@@ -86,6 +86,32 @@ void RaidBwlStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
+            "bwl broodlord fire resistance",
+            {
+                CreateNextAction<BossFireResistanceAction>(ACTION_RAID)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "bwl firemaw fire resistance",
+            {
+                CreateNextAction<BossFireResistanceAction>(ACTION_RAID)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "bwl flamegor fire resistance",
+            {
+                CreateNextAction<BossFireResistanceAction>(ACTION_RAID)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
             "bwl affliction bronze",
             {
                 CreateNextAction<BwlUseHourglassSandAction>(ACTION_RAID)

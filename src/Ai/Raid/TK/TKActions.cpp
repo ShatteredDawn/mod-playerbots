@@ -6,18 +6,19 @@
 
 #include "TKActions.h"
 #include "AiFactory.h"
+#include "EncounterHelpers.h"
 #include "EquipAction.h"
 #include "LootAction.h"
 #include "LootObjectStack.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
-#include "RaidBossHelpers.h"
 #include "UniversalTauntAction.h"
 #include "CreateNextAction.h"
 #include "TKHelpers.h"
 #include "TKKaelthasBossAI.h"
 
 using namespace TempestKeepHelpers;
+using namespace EncounterHelpers;
 
 // Trash
 
@@ -50,7 +51,7 @@ bool AlarMisdirectBossToMainTankAction::Execute(Event /*event*/)
     if (!alar)
         return false;
 
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (mainTank && botAI->CanCastSpell("misdirection", mainTank))
         return botAI->CastSpell("misdirection", mainTank);
 
@@ -72,7 +73,7 @@ bool AlarBossTanksMoveBetweenPlatformsAction::Execute(Event /*event*/)
     if (MarkTargetWithStar(bot, alar))
         return true;
 
-    SetRtiTarget(botAI, "star", alar);
+    SetRtiTarget(botAI, "star");
 
     int8 locationIndex = GetAlarCurrentLocationIndex(alar);
     if (locationIndex == LOCATION_NONE)
@@ -142,7 +143,7 @@ bool AlarMeleeDpsMoveBetweenPlatformsAction::Execute(Event /*event*/)
     if (!alar)
         return false;
 
-    SetRtiTarget(botAI, "star", alar);
+    SetRtiTarget(botAI, "star");
 
     int8 locationIndex = GetAlarCurrentLocationIndex(alar);
     if (locationIndex == LOCATION_NONE)
@@ -237,7 +238,7 @@ bool AlarAssistTanksPickUpEmbersAction::HandlePhase1Embers(Unit* alar)
         if (MarkTargetWithSquare(bot, ember))
             return true;
 
-        SetRtiTarget(botAI, "square", ember);
+        SetRtiTarget(botAI, "square");
 
         if (bot->GetTarget() != ember->GetGUID())
             return Attack(ember);
@@ -296,7 +297,7 @@ bool AlarAssistTanksPickUpEmbersAction::HandlePhase2Embers(Unit*)
         if (MarkTargetWithSquare(bot, firstEmber))
             return true;
 
-        SetRtiTarget(botAI, "square", firstEmber);
+        SetRtiTarget(botAI, "square");
 
         if (firstEmber->GetVictim() != bot)
         {
@@ -312,12 +313,12 @@ bool AlarAssistTanksPickUpEmbersAction::HandlePhase2Embers(Unit*)
                 return MoveFromGroup(safeDistance);
         }
     }
-    else if (GetSecondEmberTank(botAI) == bot && secondEmber)
+    else if (GetSecondEmberTank(bot) == bot && secondEmber)
     {
         if (MarkTargetWithCircle(bot, secondEmber))
             return true;
 
-        SetRtiTarget(botAI, "circle", secondEmber);
+        SetRtiTarget(botAI, "circle");
 
         if (secondEmber->GetVictim() != bot)
         {
@@ -351,7 +352,7 @@ bool AlarRangedDpsPrioritizeEmbersAction::Execute(Event /*event*/)
             return MoveAway(firstEmber, safeDistance - bot->GetDistance2d(firstEmber));
         }
 
-        SetRtiTarget(botAI, "square", firstEmber);
+        SetRtiTarget(botAI, "square");
         if (bot->GetTarget() != firstEmber->GetGUID())
             return Attack(firstEmber);
     }
@@ -364,13 +365,13 @@ bool AlarRangedDpsPrioritizeEmbersAction::Execute(Event /*event*/)
             return MoveAway(secondEmber, safeDistance - bot->GetDistance2d(secondEmber));
         }
 
-        SetRtiTarget(botAI, "circle", secondEmber);
+        SetRtiTarget(botAI, "circle");
         if (bot->GetTarget() != secondEmber->GetGUID())
             return Attack(secondEmber);
     }
     else if (Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar"))
     {
-        SetRtiTarget(botAI, "star", alar);
+        SetRtiTarget(botAI, "star");
         if (bot->GetTarget() != alar->GetGUID())
             return Attack(alar);
     }
@@ -484,15 +485,15 @@ bool AlarSwapTanksOnBossAction::Execute(Event /*event*/)
 
     if (alar->GetHealth() == alar->GetMaxHealth())
     {
-        SetRtiTarget(botAI, "star", alar);
+        SetRtiTarget(botAI, "star");
         if (bot->GetTarget() != alar->GetGUID())
             return Attack(alar);
     }
 
-    Player* secondEmberTank = GetSecondEmberTank(botAI);
+    Player* secondEmberTank = GetSecondEmberTank(bot);
     if (secondEmberTank && secondEmberTank != bot)
     {
-        SetRtiTarget(botAI, "star", alar);
+        SetRtiTarget(botAI, "star");
         if (bot->GetTarget() != alar->GetGUID())
             return Attack(alar);
         else if (alar->GetVictim() != bot)
@@ -897,14 +898,14 @@ bool HighAstromancerSolarianTargetSolariumPriestsAction::Execute(Event /*event*/
         if (MarkTargetWithSquare(bot, targetPriest))
             return true;
 
-        SetRtiTarget(botAI, "square", targetPriest);
+        SetRtiTarget(botAI, "square");
     }
     else
     {
         if (MarkTargetWithStar(bot, targetPriest))
             return true;
 
-        SetRtiTarget(botAI, "star", targetPriest);
+        SetRtiTarget(botAI, "star");
     }
 
     if (bot->GetTarget() != targetPriest->GetGUID())
@@ -974,7 +975,7 @@ Unit* HighAstromancerSolarianTargetSolariumPriestsAction::AssignSolariumPriestsT
 
 bool HighAstromancerSolarianCastFearWardOnMainTankAction::Execute(Event /*event*/)
 {
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (mainTank && botAI->CanCastSpell("fear ward", mainTank))
         return botAI->CastSpell("fear ward", mainTank);
 
@@ -1037,7 +1038,7 @@ bool KaelthasSunstriderMisdirectAdvisorsToTanksAction::Execute(Event /*event*/)
     else if (hunterIndex == 1)
     {
         advisorTarget = AI_VALUE2(Unit*, "find target", "master engineer telonicus");
-        tankTarget = GetGroupAssistTank(botAI, bot, 0);
+        tankTarget = GetGroupAssistTank(bot, 0);
     }
 
     if (!advisorTarget ||
@@ -1067,7 +1068,7 @@ bool KaelthasSunstriderMainTankPositionSanguinarAction::Execute(Event /*event*/)
     if (MarkTargetWithStar(bot, sanguinar))
         return true;
 
-    SetRtiTarget(botAI, "star", sanguinar);
+    SetRtiTarget(botAI, "star");
 
     if (bot->GetTarget() != sanguinar->GetGUID())
         return Attack(sanguinar);
@@ -1096,7 +1097,7 @@ bool KaelthasSunstriderMainTankPositionSanguinarAction::Execute(Event /*event*/)
 
 bool KaelthasSunstriderCastFearWardOnSanguinarTankAction::Execute(Event /*event*/)
 {
-    Player* mainTank = GetGroupMainTank(botAI, bot);
+    Player* mainTank = GetGroupMainTank(bot);
     if (mainTank && botAI->CanCastSpell("fear ward", mainTank))
         return botAI->CastSpell("fear ward", mainTank);
 
@@ -1112,7 +1113,7 @@ bool KaelthasSunstriderWarlockTankPositionCapernianAction::Execute(Event /*event
     if (MarkTargetWithCircle(bot, capernian))
         return true;
 
-    SetRtiTarget(botAI, "circle", capernian);
+    SetRtiTarget(botAI, "circle");
 
     if (bot->GetTarget() != capernian->GetGUID() &&
         botAI->CanCastSpell("searing pain", capernian) &&
@@ -1275,7 +1276,7 @@ bool KaelthasSunstriderFirstAssistTankPositionTelonicusAction::Execute(Event /*e
     if (MarkTargetWithTriangle(bot, telonicus))
         return true;
 
-    SetRtiTarget(botAI, "triangle", telonicus);
+    SetRtiTarget(botAI, "triangle");
 
     if (bot->GetTarget() != telonicus->GetGUID())
         return Attack(telonicus);
@@ -1357,7 +1358,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
         if (MarkTargetWithSquare(bot, thaladred))
             return true;
 
-        SetRtiTarget(botAI, "square", thaladred);
+        SetRtiTarget(botAI, "square");
 
         if (bot->GetTarget() != thaladred->GetGUID())
             return Attack(thaladred);
@@ -1372,7 +1373,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
         capernian && !capernian->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE) &&
         !capernian->HasAura(SPELL_PERMANENT_FEIGN_DEATH))
     {
-        SetRtiTarget(botAI, "circle", capernian);
+        SetRtiTarget(botAI, "circle");
 
         if (bot->GetTarget() != capernian->GetGUID())
             return Attack(capernian);
@@ -1386,7 +1387,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     if (sanguinar && !sanguinar->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE) &&
         !sanguinar->HasAura(SPELL_PERMANENT_FEIGN_DEATH))
     {
-        SetRtiTarget(botAI, "star", sanguinar);
+        SetRtiTarget(botAI, "star");
 
         if (bot->GetTarget() != sanguinar->GetGUID())
             return Attack(sanguinar);
@@ -1400,7 +1401,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     if (telonicus && !telonicus->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE) &&
         !telonicus->HasAura(SPELL_PERMANENT_FEIGN_DEATH))
     {
-        SetRtiTarget(botAI, "triangle", telonicus);
+        SetRtiTarget(botAI, "triangle");
         if (bot->GetTarget() != telonicus->GetGUID())
             return Attack(telonicus);
 
@@ -1457,7 +1458,7 @@ bool KaelthasSunstriderManageAdvisorDpsTimerAction::Execute(Event /*event*/)
 bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*event*/)
 {
     if (botAI->IsAssistTank(bot))
-        SetRtiTarget(botAI, "moon", nullptr);
+        SetRtiTarget(botAI, "moon");
 
     // Priority 0: Everybody other than the main tank needs to stay away from the axe
     // But this applies to assist tanks only after they get aggro on the mace, dagger, or sword
@@ -1489,7 +1490,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, staff))
                 return true;
 
-            SetRtiTarget(botAI, "skull", staff);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != staff->GetGUID())
                 return Attack(staff);
@@ -1500,7 +1501,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, mace))
                 return true;
 
-            SetRtiTarget(botAI, "skull", mace);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != mace->GetGUID())
                 return Attack(mace);
@@ -1511,7 +1512,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, sword))
                 return true;
 
-            SetRtiTarget(botAI, "skull", sword);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != sword->GetGUID())
                 return Attack(sword);
@@ -1522,7 +1523,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, dagger))
                 return true;
 
-            SetRtiTarget(botAI, "skull", dagger);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != dagger->GetGUID())
                 return Attack(dagger);
@@ -1530,7 +1531,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
         // Priority 5: Devastation - ranged only (Diamond--marked in other method by main tank)
         else if (axe && botAI->IsRangedDps(bot))
         {
-            SetRtiTarget(botAI, "diamond", axe);
+            SetRtiTarget(botAI, "diamond");
 
             if (bot->GetTarget() != axe->GetGUID())
                 return Attack(axe);
@@ -1541,7 +1542,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, longbow))
                 return true;
 
-            SetRtiTarget(botAI, "skull", longbow);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != longbow->GetGUID())
                 return Attack(longbow);
@@ -1552,7 +1553,7 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
             if (MarkTargetWithSkull(bot, shield))
                 return true;
 
-            SetRtiTarget(botAI, "skull", shield);
+            SetRtiTarget(botAI, "skull");
 
             if (bot->GetTarget() != shield->GetGUID())
                 return Attack(shield);
@@ -1571,7 +1572,7 @@ bool KaelthasSunstriderMoveDevastationAwayAction::Execute(Event /*event*/)
     if (MarkTargetWithDiamond(bot, axe))
         return true;
 
-    SetRtiTarget(botAI, "diamond", axe);
+    SetRtiTarget(botAI, "diamond");
 
     if (bot->GetTarget() != axe->GetGUID())
         return Attack(axe);
@@ -1807,7 +1808,7 @@ bool KaelthasSunstriderMainTankPositionBossAction::Execute(Event /*event*/)
     if (MarkTargetWithStar(bot, kaelthas))
         return true;
 
-    SetRtiTarget(botAI, "star", kaelthas);
+    SetRtiTarget(botAI, "star");
 
     if (bot->GetTarget() != kaelthas->GetGUID())
         return Attack(kaelthas);
@@ -1898,7 +1899,7 @@ bool KaelthasSunstriderHandlePhoenixesAndEggsAction::AssistTanksPickUpPhoenixes(
         if (MarkTargetWithSquare(bot, targetPhoenix))
             return true;
 
-        SetRtiTarget(botAI, "square", targetPhoenix);
+        SetRtiTarget(botAI, "square");
     }
     else if (botAI->IsAssistTankOfIndex(bot, 1, true) && phoenixes.size() >= 2)
     {
@@ -1907,7 +1908,7 @@ bool KaelthasSunstriderHandlePhoenixesAndEggsAction::AssistTanksPickUpPhoenixes(
         if (MarkTargetWithCircle(bot, targetPhoenix))
             return true;
 
-        SetRtiTarget(botAI, "circle", targetPhoenix);
+        SetRtiTarget(botAI, "circle");
     }
 
     if (!targetPhoenix)
@@ -1937,7 +1938,7 @@ bool KaelthasSunstriderHandlePhoenixesAndEggsAction::NonTanksDestroyEggsAndAvoid
             if (MarkTargetWithDiamond(bot, phoenixEgg))
                 return true;
 
-            SetRtiTarget(botAI, "diamond", phoenixEgg);
+            SetRtiTarget(botAI, "diamond");
 
             if (bot->GetTarget() != phoenixEgg->GetGUID())
                 return Attack(phoenixEgg);
@@ -2046,7 +2047,7 @@ bool KaelthasSunstriderBreakThroughShockBarrierAction::Execute(Event /*event*/)
     }
     else if (bot->GetTarget() != kaelthas->GetGUID())
     {
-        SetRtiTarget(botAI, "star", kaelthas);
+        SetRtiTarget(botAI, "star");
         return Attack(kaelthas);
     }
 

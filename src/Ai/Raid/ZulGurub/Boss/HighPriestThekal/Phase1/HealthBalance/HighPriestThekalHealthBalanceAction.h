@@ -5,6 +5,7 @@
 #include "AiObjectContext.h"
 #include "AttackAction.h"
 #include "PlayerbotAI.h"
+#include "EncounterHelpers.h"
 
 #include "raid/leader/RaidLeaderRegistry.h"
 
@@ -36,7 +37,7 @@ public:
             return false;
         }
 
-        MarkTargetWithSkull(this->bot, bosses[0]);
+        EncounterHelpers::MarkTargetWithSkull(this->bot, bosses[0]);
 
         rtiTargetValue->Set(bosses[0]);
 
