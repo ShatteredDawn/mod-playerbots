@@ -4,8 +4,7 @@
  * or (at your option) any later version.
  */
 
-#ifndef PLAYERBOTS_ICCSHARED_H
-#define PLAYERBOTS_ICCSHARED_H
+#pragma once
 
 #include <cmath>
 #include <cstddef>
@@ -97,5 +96,3 @@ bool IccAnyBloodPrincePresent(PlayerbotAI* botAI);
 std::optional<bool> IccValithriaShouldHealRaid(Player* bot, PlayerbotAI* botAI);
 std::vector<Creature*> IccGetCreaturesByEntries(WorldObject* searcher, std::initializer_list<uint32> entries,
                                                 float range);
-
-#endif
