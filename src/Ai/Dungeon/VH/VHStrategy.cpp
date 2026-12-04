@@ -5,10 +5,13 @@
  */
 
 #include "VHStrategy.h"
+#include "CreateNextAction.h"
 #include "VHActions.h"
+#include "ChooseTargetActions.h"
+#include "MovementActions.h"
 #include "VHMultipliers.h"
 
-void WotlkDungeonVHStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
+void WotlkDungeonVHStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // Erekem
     // This boss has many purgable buffs, purging/dispels could be merged into generic strats though
@@ -45,7 +48,7 @@ void WotlkDungeonVHStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
         new TriggerNode(
             "shroud of darkness",
             {
-                CreateNextAction<StopAttackAction>(ACTION_HIGH + 5.0f)
+                CreateNextAction<DropTargetAction>(ACTION_HIGH + 5.0f)
             }
         )
     );
@@ -69,7 +72,7 @@ void WotlkDungeonVHStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
     );
 }
 
-void WotlkDungeonVHStrategy::InitMultipliers(std::vector<Multiplier*> &multipliers)
+void WotlkDungeonVHStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(new ErekemMultiplier(botAI));
     multipliers.push_back(new IchoronMultiplier(botAI));

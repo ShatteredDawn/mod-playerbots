@@ -9,7 +9,7 @@
 #include "HoLActions.h"
 #include "HoLMultipliers.h"
 
-void WotlkDungeonHoLStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
+void WotlkDungeonHoLStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // General Bjarngrim
     triggers.push_back(
@@ -93,7 +93,7 @@ void WotlkDungeonHoLStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
     );
 }
 
-void WotlkDungeonHoLStrategy::InitMultipliers(std::vector<Multiplier*> &multipliers)
+void WotlkDungeonHoLStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(new BjarngrimMultiplier(botAI));
     multipliers.push_back(new VolkhanMultiplier(botAI));

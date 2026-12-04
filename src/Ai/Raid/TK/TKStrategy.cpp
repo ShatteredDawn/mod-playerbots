@@ -11,12 +11,31 @@
 
 void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // General
+    triggers.push_back(
+        new TriggerNode(
+            "tempest keep no encounter in progress",
+            {
+                CreateNextAction<TempestKeepResetEncounterStatesAction>(ACTION_EMERGENCY + 10.0f)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "tempest keep stuck falling",
+            {
+                CreateNextAction<TempestKeepClearStaleFallingFlagAction>(ACTION_EMERGENCY + 10.0f)
+            }
+        )
+    );
+
     // Trash
     triggers.push_back(
         new TriggerNode(
-            "crimson hand centurion casts arcane volley",
+            "crimson hand centurion casts arcane flurry",
             {
-                CreateNextAction<CrimsonHandCenturionCastPolymorphAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<CrimsonHandCenturionCastPolymorphAction>(ACTION_RAID)
             }
         )
     );
@@ -33,29 +52,29 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "al'ar boss is flying between platforms",
+            "al'ar flies between platforms",
             {
-                CreateNextAction<AlarBossTanksMoveBetweenPlatformsAction>(ACTION_RAID + 1.0f),
-                CreateNextAction<AlarMeleeDpsMoveBetweenPlatformsAction>(ACTION_RAID + 1.0f),
-                CreateNextAction<AlarRangedAndEmberTankMoveUnderPlatformsAction>(ACTION_RAID + 4.0f)
+                CreateNextAction<AlarBossTanksMoveBetweenPlatformsAction>(ACTION_RAID),
+                CreateNextAction<AlarMeleeDpsMoveBetweenPlatformsAction>(ACTION_RAID),
+                CreateNextAction<AlarRangedAndEmberTankMoveUnderPlatformsAction>(ACTION_RAID + 3.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "al'ar embers of al'ar explode upon death",
+            "al'ar embers explode upon death",
             {
-                CreateNextAction<AlarAssistTanksPickUpEmbersAction>(ACTION_RAID + 3.0f)
+                CreateNextAction<AlarAssistTanksPickUpEmbersAction>(ACTION_RAID + 2.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "al'ar killing embers of al'ar damages boss",
+            "al'ar should assign non-tank target",
             {
-                CreateNextAction<AlarRangedDpsPrioritizeEmbersAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<AlarAssignNonTankTargetAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -80,7 +99,7 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "al'ar everything is on fire in phase 2",
+            "al'ar in phase 2",
             {
                 CreateNextAction<AlarSwapTanksOnBossAction>(ACTION_EMERGENCY + 2.0f),
                 CreateNextAction<AlarAvoidFlamePatchesAndDiveBombsAction>(ACTION_EMERGENCY + 1.0f)
@@ -90,16 +109,7 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "al'ar phase 2 encounter is at room center",
-            {
-                CreateNextAction<AlarReturnToRoomCenterAction>(ACTION_RAID + 1.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "al'ar strategy changes between phases",
+            "al'ar should manage phase tracker",
             {
                 CreateNextAction<AlarManagePhaseTrackerAction>(ACTION_EMERGENCY + 10.0f)
             }
@@ -109,16 +119,16 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Void Reaver
     triggers.push_back(
         new TriggerNode(
-            "void reaver boss casts pounding",
+            "void reaver should be tanked",
             {
-                CreateNextAction<VoidReaverTanksPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<VoidReaverTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "void reaver knock away reduces tank aggro",
+            "void reaver knock away pulls aggro to non-tanks",
             {
                 CreateNextAction<VoidReaverUseAggroDumpAbilityAction>(ACTION_EMERGENCY + 6.0f)
             }
@@ -127,9 +137,9 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "void reaver boss launches arcane orbs",
+            "void reaver ranged should stand back",
             {
-                CreateNextAction<VoidReaverSpreadRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<VoidReaverRangedBackOffAndSpreadAction>(ACTION_RAID)
             }
         )
     );
@@ -143,39 +153,20 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
-    triggers.push_back(
-        new TriggerNode(
-            "void reaver bot is not in combat",
-            {
-                CreateNextAction<VoidReaverEraseTrackersAction>(ACTION_EMERGENCY + 11.0f)
-            }
-        )
-    );
-
     // High Astromancer Solarian
     triggers.push_back(
         new TriggerNode(
-            "high astromancer solarian boss casts wrath of the astromancer",
+            "high astromancer solarian should be tanked",
             {
-                CreateNextAction<HighAstromancerSolarianRangedLeaveSpaceForMeleeAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HighAstromancerSolarianMainTankPickUpBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
-        new TriggerNode(
-            "high astromancer solarian bot has wrath of the astromancer",
+        new TriggerNode("high astromancer solarian wrath of the astromancer",
             {
                 CreateNextAction<HighAstromancerSolarianMoveAwayFromGroupAction>(ACTION_EMERGENCY + 6.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "high astromancer solarian boss has vanished",
-            {
-                CreateNextAction<HighAstromancerSolarianStackForAoeAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -189,19 +180,10 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
-    triggers.push_back(
-        new TriggerNode(
-            "high astromancer solarian boss casts psychic scream",
-            {
-                CreateNextAction<HighAstromancerSolarianCastFearWardOnMainTankAction>(ACTION_RAID + 2.0f)
-            }
-        )
-    );
-
     // Kael'thas Sunstrider <Lord of the Blood Elves>
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider thaladred is fixated on bot",
+            "kael'thas sunstrider chased by thaladred",
             {
                 CreateNextAction<KaelthasSunstriderKiteThaladredAction>(ACTION_EMERGENCY + 6.0f)
             }
@@ -219,54 +201,36 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider sanguinar engaged by main tank",
+            "kael'thas sunstrider sanguinar or telonicus should be tanked",
             {
-                CreateNextAction<KaelthasSunstriderMainTankPositionSanguinarAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<KaelthasSunstriderMeleeTanksPositionAdvisorsAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider sanguinar casts bellowing roar",
+            "kael'thas sunstrider capernian should be tanked by warlock",
             {
-                CreateNextAction<KaelthasSunstriderCastFearWardOnSanguinarTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<KaelthasSunstriderWarlockTankPositionCapernianAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider capernian should be tanked by a warlock",
+            "kael'thas sunstrider should stand back from capernian",
             {
-                CreateNextAction<KaelthasSunstriderWarlockTankPositionCapernianAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<KaelthasSunstriderSpreadAndMoveAwayFromCapernianAction>(ACTION_RAID + 2)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider capernian casts arcane burst and conflagration",
+            "kael'thas sunstrider should hold phase 3 positions",
             {
-                CreateNextAction<KaelthasSunstriderSpreadAndMoveAwayFromCapernianAction>(ACTION_RAID + 3.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "kael'thas sunstrider telonicus engaged by first assist tank",
-            {
-                CreateNextAction<KaelthasSunstriderFirstAssistTankPositionTelonicusAction>(ACTION_RAID + 1.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "kael'thas sunstrider bots have specific roles in phase 3",
-            {
-                CreateNextAction<KaelthasSunstriderHandleAdvisorRolesInPhase3Action>(ACTION_RAID + 2.0f)
+                CreateNextAction<KaelthasSunstriderHandleAdvisorRolesInPhase3Action>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -275,14 +239,14 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kael'thas sunstrider determining advisor kill order",
             {
-                CreateNextAction<KaelthasSunstriderAssignAdvisorDpsPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<KaelthasSunstriderAssignAdvisorDpsPriorityAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider waiting for tanks to get aggro on advisors",
+            "kael'thas sunstrider should manage advisor dps timer",
             {
                 CreateNextAction<KaelthasSunstriderManageAdvisorDpsTimerAction>(ACTION_EMERGENCY + 10.0f)
             }
@@ -293,7 +257,7 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "kael'thas sunstrider legendary weapons are alive",
             {
-                CreateNextAction<KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction>(ACTION_RAID)
             }
         )
     );
@@ -309,9 +273,9 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider legendary weapons are dead and lootable",
+            "kael'thas sunstrider legendary weapons are dead",
             {
-                CreateNextAction<KaelthasSunstriderLootLegendaryWeaponsAction>(ACTION_RAID)
+                CreateNextAction<KaelthasSunstriderLootLegendaryWeaponsAction>(ACTION_NORMAL)
             }
         )
     );
@@ -336,9 +300,9 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider boss has entered the fight",
+            "kael'thas sunstrider has entered the fight",
             {
-                CreateNextAction<KaelthasSunstriderMainTankPositionBossAction>(ACTION_RAID + 1.0f),
+                CreateNextAction<KaelthasSunstriderTanksPositionBossAction>(ACTION_RAID),
                 CreateNextAction<KaelthasSunstriderAvoidFlameStrikeAction>(ACTION_EMERGENCY + 8.0f)
             }
         )
@@ -346,9 +310,9 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider phoenixes and eggs are spawning",
+            "kael'thas sunstrider should assign final phase target",
             {
-                CreateNextAction<KaelthasSunstriderHandlePhoenixesAndEggsAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<KaelthasSunstriderAssignFinalPhaseTargetAction>(ACTION_RAID)
             }
         )
     );
@@ -364,18 +328,9 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "kael'thas sunstrider boss is casting pyroblast",
+            "kael'thas sunstrider in gravity lapse phase",
             {
-                CreateNextAction<KaelthasSunstriderBreakThroughShockBarrierAction>(ACTION_EMERGENCY + 7.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "kael'thas sunstrider boss is manipulating gravity",
-            {
-                CreateNextAction<KaelthasSunstriderSpreadOutInMidairAction>(ACTION_EMERGENCY + 1.0f)
+                CreateNextAction<KaelthasSunstriderSpreadOutInMidairAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -384,27 +339,30 @@ void RaidTempestKeepStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void RaidTempestKeepStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     // Alar <Phoenix God>
-    multipliers.push_back(new AlarMoveBetweenPlatformsMultiplier(botAI));
-    multipliers.push_back(new AlarDisableDisperseMultiplier(botAI));
-    multipliers.push_back(new AlarDisableTankAssistMultiplier(botAI));
+    multipliers.push_back(new AlarSuppressGapClosersMultiplier(botAI));
+    multipliers.push_back(new AlarControlMovementMultiplier(botAI));
+    multipliers.push_back(new AlarDisableAutomaticTargetingMultiplier(botAI));
     multipliers.push_back(new AlarStayAwayFromRebirthMultiplier(botAI));
-    multipliers.push_back(new AlarPhase2NoTankingIfArmorMeltedMultiplier(botAI));
+    multipliers.push_back(new AlarControlTauntingMultiplier(botAI));
 
     // Void Reaver
     multipliers.push_back(new VoidReaverMaintainPositionsMultiplier(botAI));
 
     // High Astromancer Solarian
-    multipliers.push_back(new HighAstromancerSolarianDisableTankAssistMultiplier(botAI));
-    multipliers.push_back(new HighAstromancerSolarianMaintainPositionMultiplier(botAI));
+    multipliers.push_back(new HighAstromancerSolarianDisableMeleeTargetingMultiplier(botAI));
+    multipliers.push_back(new HighAstromancerSolarianWrathStayAwayMultiplier(botAI));
 
     // Kael'thas Sunstrider <Lord of the Blood Elves>
     multipliers.push_back(new KaelthasSunstriderWaitForDpsMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderKiteThaladredMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderControlMisdirectionMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderKeepDistanceFromCapernianMultiplier(botAI));
+    // multipliers.push_back(new KaelthasSunstriderDisableWarlockTankSoulshatterMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderManageWeaponTankingMultiplier(botAI));
-    multipliers.push_back(new KaelthasSunstriderDisableAdvisorTankAssistMultiplier(botAI));
+    multipliers.push_back(new KaelthasSunstriderSuppressEquipUpgradeMultiplier(botAI));
+    multipliers.push_back(new KaelthasSunstriderManageAutomaticTargetingMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderDisableDisperseMultiplier(botAI));
+    multipliers.push_back(new KaelthasSunstriderPrepareForPhase3Multiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderDelayCooldownsMultiplier(botAI));
     multipliers.push_back(new KaelthasSunstriderStaySpreadDuringGravityLapseMultiplier(botAI));
 }

@@ -8,7 +8,7 @@
 #include "CreateNextAction.h"
 #include "TOCActions.h"
 
-void WotlkDungeonToCStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
+void WotlkDungeonToCStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
         new TriggerNode(

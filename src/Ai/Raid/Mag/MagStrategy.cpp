@@ -13,27 +13,27 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     triggers.push_back(
         new TriggerNode(
-            "magtheridon first three channelers engaged by main tank",
+            "magtheridon no encounter in progress",
             {
-                CreateNextAction<MagtheridonMainTankAttackFirstThreeChannelersAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MagtheridonResetEncounterStatesAction>(ACTION_EMERGENCY + 10.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "magtheridon nw channeler engaged by first assist tank",
+            "magtheridon main tank should tank channelers",
             {
-                CreateNextAction<MagtheridonFirstAssistTankAttackNWChannelerAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MagtheridonMainTankAttackFirstThreeChannelersAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "magtheridon ne channeler engaged by second assist tank",
+            "magtheridon assist tanks should tank channelers",
             {
-                CreateNextAction<MagtheridonSecondAssistTankAttackNEChannelerAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MagtheridonAssistTanksAttackLastTwoChannelersAction>(ACTION_RAID)
             }
         )
     );
@@ -42,7 +42,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon pulling west and east channelers",
             {
-                CreateNextAction<MagtheridonMisdirectHellfireChannelersToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<MagtheridonMisdirectHellfireChannelersToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -51,7 +51,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon determining kill order",
             {
-                CreateNextAction<MagtheridonAssignDpsPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MagtheridonAssignDpsPriorityAction>(ACTION_RAID)
             }
         )
     );
@@ -60,25 +60,25 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon burning abyssal spawned",
             {
-                CreateNextAction<MagtheridonWarlockCcBurningAbyssalAction>(ACTION_RAID + 3.0f)
+                CreateNextAction<MagtheridonWarlockCcBurningAbyssalAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "magtheridon boss engaged by main tank",
+            "magtheridon should be tanked",
             {
-                CreateNextAction<MagtheridonMainTankPositionBossAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<MagtheridonMainTankPositionBossAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "magtheridon boss engaged by ranged",
+            "magtheridon should spread ranged",
             {
-                CreateNextAction<MagtheridonSpreadRangedAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<MagtheridonSpreadRangedAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -87,7 +87,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon standing in debris",
             {
-                CreateNextAction<MagtheridonMoveOutOfDebrisAction>(ACTION_EMERGENCY + 10.0f)
+                CreateNextAction<MagtheridonMoveOutOfDebrisAction>(ACTION_EMERGENCY + 7.0f)
             }
         )
     );
@@ -96,7 +96,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon incoming blast nova",
             {
-                CreateNextAction<MagtheridonUseManticronCubeAction>(ACTION_EMERGENCY + 9.0f)
+                CreateNextAction<MagtheridonUseManticronCubeAction>(ACTION_EMERGENCY + 6.0f)
             }
         )
     );
@@ -105,16 +105,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon need to manage timers and assignments",
             {
-                CreateNextAction<MagtheridonManageTimersAndAssignmentsAction>(ACTION_EMERGENCY + 11.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "magtheridon bot is not in combat",
-            {
-                CreateNextAction<MagtheridonEraseTimersAndTrackersAction>(ACTION_EMERGENCY + 12.0f)
+                CreateNextAction<MagtheridonUpdateTimersAndAssignmentsAction>(ACTION_EMERGENCY + 10.0f)
             }
         )
     );
@@ -123,7 +114,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 void RaidMagtheridonStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(new MagtheridonUseManticronCubeMultiplier(botAI));
-    multipliers.push_back(new MagtheridonWaitToAttackMultiplier(botAI));
+    multipliers.push_back(new MagtheridonHoldDpsMultiplier(botAI));
     multipliers.push_back(new MagtheridonControlTankActionsMultiplier(botAI));
-    multipliers.push_back(new MagtheridonDebrisDangerMultiplier(botAI));
+    multipliers.push_back(new MagtheridonAvoidDebrisDangerMultiplier(botAI));
 }

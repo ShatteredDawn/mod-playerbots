@@ -5,13 +5,13 @@
  */
 
 #include "UPMultipliers.h"
+#include "AttackAction.h"
 #include "UPActions.h"
 #include "GenericSpellActions.h"
 #include "MovementActions.h"
 #include "UPTriggers.h"
-#include "Action.h"
-#include "GenericSpellActions.h"
 #include "MovementActions.h"
+#include "Playerbots.h"
 #include "UPActions.h"
 #include "UPTriggers.h"
 

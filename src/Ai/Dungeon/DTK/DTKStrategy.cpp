@@ -8,7 +8,7 @@
 #include "DTKActions.h"
 #include "DTKMultipliers.h"
 
-void WotlkDungeonDTKStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
+void WotlkDungeonDTKStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     // Trollgore
     triggers.push_back(
@@ -94,7 +94,7 @@ void WotlkDungeonDTKStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
     );
 }
 
-void WotlkDungeonDTKStrategy::InitMultipliers(std::vector<Multiplier*> &multipliers)
+void WotlkDungeonDTKStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(new NovosMultiplier(botAI));
     multipliers.push_back(new TharonjaMultiplier(botAI));

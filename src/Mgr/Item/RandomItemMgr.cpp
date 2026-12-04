@@ -5,6 +5,7 @@
 
 #include "RandomItemMgr.h"
 #include "SpellMgr.h"
+#include "PlayerbotsDatabase.h"
 #include "DBCStores.h"
 #include "ItemTemplate.h"
 

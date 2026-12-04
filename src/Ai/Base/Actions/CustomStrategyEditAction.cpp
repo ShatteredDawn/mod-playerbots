@@ -6,6 +6,7 @@
 #include "CustomStrategyEditAction.h"
 
 #include "AiObjectContext.h"
+#include "PlayerbotsDatabase.h"
 #include "CustomStrategy.h"
 #include "Event.h"
 #include "PlayerbotAI.h"

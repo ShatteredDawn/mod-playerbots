@@ -5,6 +5,7 @@
  */
 
 #include "MgTStrategy.h"
+#include "AiObjectContext.h"
 #include "CreateNextAction.h"
 #include "MgT/MgTActions.h"
 #include "MgTMultipliers.h"

@@ -6,15 +6,14 @@
 
 #pragma once
 
-#include "Multiplier.h"
+
 #include "Strategy.h"
 
 class WotlkDungeonFoSStrategy : public Strategy
 {
 public:
     WotlkDungeonFoSStrategy(PlayerbotAI* ai) : Strategy(ai) {}
-    std::string const getName() override { return "forge of souls"; }
-    void InitTriggers(std::vector<TriggerNode*> &triggers) override;
-    void InitMultipliers(std::vector<Multiplier*> &multipliers) override;
-
+    std::string const getName() override { return "wotlk-fos"; }
+    void InitTriggers(std::vector<TriggerNode*>& triggers) override;
+    void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
 };
