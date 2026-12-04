@@ -46,7 +46,14 @@ void GenericPriestStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             }
         )
     );
-
+    triggers.push_back(
+        new TriggerNode(
+            "fear ward on main tank",
+            {
+                CreateNextAction<CastFearWardOnMainTankAction>(ACTION_HIGH + 3.0f)
+            }
+        )
+    );
     triggers.push_back(
         new TriggerNode(
             "low health",

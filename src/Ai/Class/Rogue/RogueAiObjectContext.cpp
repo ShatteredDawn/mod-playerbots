@@ -74,9 +74,12 @@ public:
         creators["no stealth"] = &RogueTriggerFactoryInternal::no_stealth;
         creators["stealth"] = &RogueTriggerFactoryInternal::stealth;
         creators["sprint"] = &RogueTriggerFactoryInternal::sprint;
-        creators["main hand weapon no enchant"] = &RogueTriggerFactoryInternal::main_hand_weapon_no_enchant;
-        creators["off hand weapon no enchant"] = &RogueTriggerFactoryInternal::off_hand_weapon_no_enchant;
-        creators["tricks of the trade on main tank"] = &RogueTriggerFactoryInternal::tricks_of_the_trade_on_main_tank;
+        creators["main hand weapon no enchant"] =
+            &RogueTriggerFactoryInternal::main_hand_weapon_no_enchant;
+        creators["off hand weapon no enchant"] =
+            &RogueTriggerFactoryInternal::off_hand_weapon_no_enchant;
+        creators["tricks of the trade on main tank"] =
+            &RogueTriggerFactoryInternal::tricks_of_the_trade_on_main_tank;
         creators["adrenaline rush"] = &RogueTriggerFactoryInternal::adrenaline_rush;
         creators["blade flurry"] = &RogueTriggerFactoryInternal::blade_flurry;
     }
@@ -88,18 +91,27 @@ private:
     static Trigger* slice_and_dice(PlayerbotAI* botAI) { return new SliceAndDiceTrigger(botAI); }
     static Trigger* hunger_for_blood(PlayerbotAI* botAI) { return new HungerForBloodTrigger(botAI); }
     static Trigger* expose_armor(PlayerbotAI* botAI) { return new ExposeArmorTrigger(botAI); }
-    static Trigger* kick_on_enemy_healer(PlayerbotAI* botAI) { return new KickInterruptEnemyHealerSpellTrigger(botAI); }
+    static Trigger* kick_on_enemy_healer(PlayerbotAI* botAI)
+    {
+        return new KickInterruptEnemyHealerSpellTrigger(botAI);
+    }
     static Trigger* unstealth(PlayerbotAI* botAI) { return new UnstealthTrigger(botAI); }
     static Trigger* sap(PlayerbotAI* botAI) { return new SapTrigger(botAI); }
     static Trigger* in_stealth(PlayerbotAI* botAI) { return new InStealthTrigger(botAI); }
     static Trigger* no_stealth(PlayerbotAI* botAI) { return new NoStealthTrigger(botAI); }
     static Trigger* stealth(PlayerbotAI* botAI) { return new StealthTrigger(botAI); }
     static Trigger* sprint(PlayerbotAI* botAI) { return new SprintTrigger(botAI); }
-    static Trigger* main_hand_weapon_no_enchant(PlayerbotAI* ai) { return new MainHandWeaponNoEnchantTrigger(ai); }
-    static Trigger* off_hand_weapon_no_enchant(PlayerbotAI* ai) { return new OffHandWeaponNoEnchantTrigger(ai); }
-    static Trigger* tricks_of_the_trade_on_main_tank(PlayerbotAI* ai)
+    static Trigger* main_hand_weapon_no_enchant(PlayerbotAI* botAI)
     {
-        return new TricksOfTheTradeOnMainTankTrigger(ai);
+        return new MainHandWeaponNoEnchantTrigger(botAI);
+    }
+    static Trigger* off_hand_weapon_no_enchant(PlayerbotAI* botAI)
+    {
+        return new OffHandWeaponNoEnchantTrigger(botAI);
+    }
+    static Trigger* tricks_of_the_trade_on_main_tank(PlayerbotAI* botAI)
+    {
+        return new TricksOfTheTradeOnMainTankTrigger(botAI);
     }
     static Trigger* adrenaline_rush(PlayerbotAI* botAI) { return new AdrenalineRushTrigger(botAI); }
     static Trigger* blade_flurry(PlayerbotAI* botAI) { return new BladeFlurryTrigger(botAI); }
@@ -122,7 +134,8 @@ void RogueAiObjectContext::BuildSharedContexts()
     BuildSharedValueContexts(sharedValueContexts);
 }
 
-void RogueAiObjectContext::BuildSharedStrategyContexts(SharedNamedObjectContextList<Strategy>& strategyContexts)
+void RogueAiObjectContext::BuildSharedStrategyContexts(
+    SharedNamedObjectContextList<Strategy>& strategyContexts)
 {
     AiObjectContext::BuildSharedStrategyContexts(strategyContexts);
     strategyContexts.Add(new RogueStrategyFactoryInternal());
@@ -135,7 +148,8 @@ void RogueAiObjectContext::BuildSharedTriggerContexts(SharedNamedObjectContextLi
     triggerContexts.Add(new RogueTriggerFactoryInternal());
 }
 
-void RogueAiObjectContext::BuildSharedValueContexts(SharedNamedObjectContextList<UntypedValue>& valueContexts)
+void RogueAiObjectContext::BuildSharedValueContexts(
+    SharedNamedObjectContextList<UntypedValue>& valueContexts)
 {
     AiObjectContext::BuildSharedValueContexts(valueContexts);
 }

@@ -16,7 +16,9 @@ bool WipeAction::Execute(Event event)
         return false;
     }
 
-    this->bot->Kill(this->bot, this->bot);
+    if (!bot->IsAlive())
+        return false;
 
+    bot->Kill(bot, bot);
     return true;
 }

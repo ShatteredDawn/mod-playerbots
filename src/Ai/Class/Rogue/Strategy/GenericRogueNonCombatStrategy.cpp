@@ -20,7 +20,7 @@ private:
     {
         return new ActionNode(
             /*P*/ {},
-            /*A*/ { CreateNextAction<UseInstantPoisonOffHandAction>(1.0f) },
+            /*A*/ { CreateNextAction<UseDeadlyPoisonAction>(1.0f) },
             /*C*/ {}
         );
     }

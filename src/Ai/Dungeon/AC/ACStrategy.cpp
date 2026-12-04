@@ -16,7 +16,7 @@ void TbcDungeonAuchenaiCryptsStrategy::InitTriggers(std::vector<TriggerNode*>& t
         new TriggerNode(
             "shirrak tank position boss",
             {
-                CreateNextAction<ShirrakTankPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<ShirrakTankPositionBossAction>(ACTION_RAID)
             }
         )
     );
@@ -34,7 +34,7 @@ void TbcDungeonAuchenaiCryptsStrategy::InitTriggers(std::vector<TriggerNode*>& t
         new TriggerNode(
             "shirrak ranged keep distance",
             {
-                CreateNextAction<ShirrakRangedKeepDistanceAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<ShirrakRangedKeepDistanceAction>(ACTION_RAID)
             }
         )
     );

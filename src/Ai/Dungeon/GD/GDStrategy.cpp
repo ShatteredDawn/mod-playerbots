@@ -34,6 +34,22 @@ void WotlkDungeonGDStrategy::InitTriggers(std::vector<TriggerNode*> &triggers)
             }
         )
     );
+    triggers.push_back(
+        new TriggerNode(
+            "slad'ran stack on tank",
+            {
+                CreateNextAction<SladranStackOnTankAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
+            "slad'ran tank hold",
+            {
+                CreateNextAction<SladranTankHoldAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
 
     // Gal'darah
     triggers.push_back(
