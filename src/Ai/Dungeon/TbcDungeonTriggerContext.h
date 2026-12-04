@@ -5,3 +5,7 @@
  */
 
 #pragma once
+
+#include "ACTriggerContext.h"
+#include "MechTriggerContext.h"
+#include "SethTriggerContext.h"

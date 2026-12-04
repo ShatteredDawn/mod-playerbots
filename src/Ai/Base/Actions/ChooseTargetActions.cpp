@@ -115,6 +115,15 @@ bool DropTargetAction::Execute(Event)
 bool AttackAnythingAction::Execute(Event event)
 {
     bool result = AttackAction::Execute(event);
+    if (result)
+    {
+        if (Unit* grindTarget = GetTarget())
+        {
+            context->GetValue<ObjectGuid>("pull target")->Set(grindTarget->GetGUID());
+            bot->GetMotionMaster()->Clear();
+            // bot->StopMoving();
+        }
+    }
 
     if (!result)
     {

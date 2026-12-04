@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Strategy.h"
+#include <string>
+#include <vector>
 
 class RaidKarazhanStrategy : public Strategy
 {

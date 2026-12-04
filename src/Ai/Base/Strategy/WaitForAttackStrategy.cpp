@@ -77,7 +77,7 @@ bool WaitForAttackStrategy::ShouldWait(PlayerbotAI& botAI)
 
     time_t combatStartTime = combatStartTimeValue->Get();
 
-    if (bot->IsInCombat())
+    if (botAI.GetState() == BOT_STATE_COMBAT)
     {
         if (combatStartTime == 0)
         {

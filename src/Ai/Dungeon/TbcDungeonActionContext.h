@@ -3,5 +3,8 @@
  * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
  * or (at your option) any later version.
  */
-
 #pragma once
+
+#include "ACActionContext.h"
+#include "MechActionContext.h"
+#include "SethActionContext.h"

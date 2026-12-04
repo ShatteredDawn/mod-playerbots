@@ -5,11 +5,20 @@
  */
 
 #include "KaraActions.h"
+#include "CreateNextAction.h"
 #include "KaraHelpers.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "RaidBossHelpers.h"
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <ctime>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <string>
 
 using namespace KaraHelpers;
 
@@ -41,15 +50,13 @@ bool KarazhanResetEncounterStatesAction::Execute(Event /*event*/)
 
     if (!AI_VALUE2(Unit*, "find target", "the big bad wolf"))
     {
-        // Disabled code since it is already outdated
+        const std::unique_ptr<Action> wolfAction = CreateNextAction<BigBadWolfLittleRedRidingHoodRunAwayAction>(1.0f).factory(this->botAI);
 
-        // Action* wolfAction = botAI->GetAiObjectContext()->GetAction(
-        //     "big bad wolf little red riding hood run away");
-        // if (wolfAction &&
-        //     static_cast<BigBadWolfLittleRedRidingHoodRunAwayAction*>(wolfAction)->ResetRunIndex())
-        // {
-        //     reset = true;
-        // }
+        if (wolfAction &&
+            static_cast<BigBadWolfLittleRedRidingHoodRunAwayAction*>(&(*wolfAction))->ResetRunIndex())
+        {
+            reset = true;
+        }
     }
 
     if (!AI_VALUE2(Unit*, "find target", "netherspite"))
@@ -57,31 +64,29 @@ bool KarazhanResetEncounterStatesAction::Execute(Event /*event*/)
         if (isMechanicTracker && netherspiteDpsWaitTimer.erase(instanceId) > 0)
             reset = true;
 
-        // Disabled code since it is already outdated
+        const std::unique_ptr<Action> redAction = CreateNextAction<NetherspiteBlockRedBeamAction>(1.0f).factory(this->botAI);
 
-        // Action* redAction = botAI->GetAiObjectContext()->GetAction(
-        //     "netherspite block red beam");
-        // if (redAction &&
-        //     static_cast<NetherspiteBlockRedBeamAction*>(redAction)->ResetRedBeamState())
-        // {
-        //     reset = true;
-        // }
+        if (redAction &&
+            static_cast<NetherspiteBlockRedBeamAction*>(&(*redAction))->ResetRedBeamState())
+        {
+            reset = true;
+        }
 
-        // Action* blueAction = botAI->GetAiObjectContext()->GetAction(
-        //     "netherspite block blue beam");
-        // if (blueAction &&
-        //     static_cast<NetherspiteBlockBlueBeamAction*>(blueAction)->ResetBlueBeamState())
-        // {
-        //     reset = true;
-        // }
+        const std::unique_ptr<Action> blueAction = CreateNextAction<NetherspiteBlockBlueBeamAction>(1.0f).factory(this->botAI);
 
-        // Action* greenAction = botAI->GetAiObjectContext()->GetAction(
-        //     "netherspite block green beam");
-        // if (greenAction &&
-        //     static_cast<NetherspiteBlockGreenBeamAction*>(greenAction)->ResetGreenBeamState())
-        // {
-        //     reset = true;
-        // }
+        if (blueAction &&
+            static_cast<NetherspiteBlockBlueBeamAction*>(&(*blueAction))->ResetBlueBeamState())
+        {
+            reset = true;
+        }
+
+        const std::unique_ptr<Action> greenAction = CreateNextAction<NetherspiteBlockGreenBeamAction>(1.0f).factory(this->botAI);
+
+        if (greenAction &&
+            static_cast<NetherspiteBlockGreenBeamAction*>(&(*greenAction))->ResetGreenBeamState())
+        {
+            reset = true;
+        }
 
         if (currentRedBlocker.erase(instanceId) > 0)
             reset = true;
@@ -953,7 +958,7 @@ bool NetherspiteAvoidBeamAndVoidZoneAction::Execute(Event /*event*/)
 }
 
 bool NetherspiteAvoidBeamAndVoidZoneAction::IsAwayFromBeams(
-     float x, float y, float botX, float botY, const std::vector<BeamAvoid>& beams)
+     float x, float y, float botX, float botY, std::vector<BeamAvoid> const& beams)
 {
     for (auto const& beam : beams)
     {
@@ -1011,29 +1016,29 @@ bool NetherspiteManageTimersAndTrackersAction::Execute(Event /*event*/)
         if (isMechanicTracker && netherspiteDpsWaitTimer.erase(instanceId) > 0)
             didSomething = true;
 
-        // Disabled code since it is already outdated.
+        const std::unique_ptr<Action> redAction = CreateNextAction<NetherspiteBlockRedBeamAction>(1.0f).factory(this->botAI);
 
-        // Action* redAction = botAI->GetAiObjectContext()->GetAction("netherspite block red beam");
+        if (redAction &&
+            static_cast<NetherspiteBlockRedBeamAction*>(&(*redAction))->ResetRedBeamState())
+        {
+            didSomething = true;
+        }
 
-        // if (redAction &&
-        //     static_cast<NetherspiteBlockRedBeamAction*>(redAction)->ResetRedBeamState())
-        // {
-        //     didSomething = true;
-        // }
+        const std::unique_ptr<Action> blueAction = CreateNextAction<NetherspiteBlockBlueBeamAction>(1.0f).factory(this->botAI);
 
-        // Action* blueAction = botAI->GetAiObjectContext()->GetAction("netherspite block blue beam");
-        // if (blueAction &&
-        //     static_cast<NetherspiteBlockBlueBeamAction*>(blueAction)->ResetBlueBeamState())
-        // {
-        //     didSomething = true;
-        // }
+        if (blueAction &&
+            static_cast<NetherspiteBlockBlueBeamAction*>(&(*blueAction))->ResetBlueBeamState())
+        {
+            didSomething = true;
+        }
 
-        // Action* greenAction = botAI->GetAiObjectContext()->GetAction("netherspite block green beam");
-        // if (greenAction &&
-        //     static_cast<NetherspiteBlockGreenBeamAction*>(greenAction)->ResetGreenBeamState())
-        // {
-        //     didSomething = true;
-        // }
+        const std::unique_ptr<Action> greenAction = CreateNextAction<NetherspiteBlockGreenBeamAction>(1.0f).factory(this->botAI);
+
+        if (greenAction &&
+            static_cast<NetherspiteBlockGreenBeamAction*>(&(*greenAction))->ResetGreenBeamState())
+        {
+            didSomething = true;
+        }
     }
     else if (isMechanicTracker && netherspiteDpsWaitTimer.try_emplace(instanceId, now).second)
     {
@@ -1549,15 +1554,13 @@ bool NightbaneManageTimersAndTrackersAction::Execute(Event /*event*/)
 
     if (nightbane->GetPositionZ() <= NIGHTBANE_FLIGHT_Z)
     {
-        // Disabled code since it is already outdated
+        const std::unique_ptr<Action> action = CreateNextAction<NightbaneFlightPhaseStackAndMoveAction>(1.0f).factory(this->botAI);
 
-        // Action* action = botAI->GetAiObjectContext()->GetAction(
-        //     "nightbane flight phase stack and move");
-        // if (action &&
-        //     static_cast<NightbaneFlightPhaseStackAndMoveAction*>(action)->ResetRainOfBonesHit())
-        // {
-        //     didSomething = true;
-        // }
+        if (action &&
+            static_cast<NightbaneFlightPhaseStackAndMoveAction*>(&(*action))->ResetRainOfBonesHit())
+        {
+            didSomething = true;
+        }
 
         if (isMechanicTracker)
         {
