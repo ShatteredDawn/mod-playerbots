@@ -143,13 +143,12 @@ public:
     bool isUseful() override;
 };
 
-class CastVigilanceAction : public BuffOnPartyAction
+class CastVigilanceAction : public CastBuffSpellAction
 {
 public:
-    CastVigilanceAction(PlayerbotAI* botAI) : BuffOnPartyAction(botAI, "vigilance") {}
+    CastVigilanceAction(PlayerbotAI* botAI) : CastBuffSpellAction(botAI, "vigilance") {}
 
     Unit* GetTarget() override;
-    bool Execute(Event event) override;
 };
 
 class CastRetaliationAction : public CastBuffSpellAction

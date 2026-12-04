@@ -43,6 +43,14 @@ void GenericWarriorNonCombatStrategy::InitTriggers(std::vector<TriggerNode*>& tr
     );
     triggers.push_back(
         new TriggerNode(
+            "vigilance",
+            {
+                CreateNextAction<CastVigilanceAction>(10.0f)
+            }
+        )
+    );
+    triggers.push_back(
+        new TriggerNode(
             "fear sleep sap",
             {
                 CreateNextAction<CastBerserkerRageAction>(ACTION_EMERGENCY + 1.0f)

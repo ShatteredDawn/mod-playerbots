@@ -11,37 +11,29 @@
 
 void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // General
+    triggers.push_back(
+        new TriggerNode(
+            "gruul's lair no encounter in progress",
+            {
+                CreateNextAction<GruulsLairResetEncounterStatesAction>(ACTION_EMERGENCY + 10.0f)
+            }
+        )
+    );
+
     // High King Maulgar
     triggers.push_back(
         new TriggerNode(
-            "high king maulgar boss engaged by main tank",
+            "high king maulgar three ogres need melee tanks",
             {
-                CreateNextAction<HighKingMaulgarMainTankAttackMaulgarAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HighKingMaulgarMeleeTanksPositionBossesAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "high king maulgar olm engaged by first assist tank",
-            {
-                CreateNextAction<HighKingMaulgarFirstAssistTankAttackOlmAction>(ACTION_RAID + 1.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "high king maulgar blindeye engaged by second assist tank",
-            {
-                CreateNextAction<HighKingMaulgarSecondAssistTankAttackBlindeyeAction>(ACTION_RAID + 1.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "high king maulgar krosh engaged by mage tank",
+            "high king maulgar krosh needs mage tank",
             {
                 CreateNextAction<HighKingMaulgarMageTankAttackKroshAction>(ACTION_RAID + 1.0f)
             }
@@ -50,7 +42,7 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "high king maulgar kiggler engaged by moonkin tank",
+            "high king maulgar kiggler needs moonkin tank",
             {
                 CreateNextAction<HighKingMaulgarMoonkinTankAttackKigglerAction>(ACTION_RAID + 1.0f)
             }
@@ -61,25 +53,25 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high king maulgar determining kill order",
             {
-                CreateNextAction<HighKingMaulgarAssignDPSPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HighKingMaulgarAssignDpsPriorityAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "high king maulgar boss channeling whirlwind",
+            "high king maulgar channeling whirlwind",
             {
-                CreateNextAction<HighKingMaulgarRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 7.0f)
+                CreateNextAction<HighKingMaulgarRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 6.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "high king maulgar krosh casts blast wave",
+            "high king maulgar should stand back from krosh",
             {
-                CreateNextAction<HighKingMaulgarMoveAwayFromBlastNovaDangerAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<HighKingMaulgarBackAwayFromKroshAction>(ACTION_RAID + 3.0f)
             }
         )
     );
@@ -88,7 +80,7 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high king maulgar wild fel stalker spawned",
             {
-                CreateNextAction<HighKingMaulgarBanishFelStalkerAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<HighKingMaulgarBanishFelStalkerAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -97,7 +89,7 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "high king maulgar pulling ogre council",
             {
-                CreateNextAction<HighKingMaulgarMisdirectOgresToTanksAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<HighKingMaulgarMisdirectOgresToTanksAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -105,18 +97,27 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Gruul the Dragonkiller
     triggers.push_back(
         new TriggerNode(
-            "gruul the dragonkiller boss engaged by main tank",
+            "gruul the dragonkiller should be tanked",
             {
-                CreateNextAction<GruulTheDragonkillerTanksPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<GruulTheDragonkillerTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "gruul the dragonkiller boss engaged by range",
+            "gruul the dragonkiller ranged should spread",
             {
-                CreateNextAction<GruulTheDragonkillerSpreadRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<GruulTheDragonkillerSpreadRangedAction>(ACTION_RAID)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "gruul the dragonkiller in cave in",
+            {
+                CreateNextAction<GruulTheDragonkillerGetOutOfCaveInAction>(ACTION_EMERGENCY + 7.0f)
             }
         )
     );
@@ -133,15 +134,20 @@ void RaidGruulsLairStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
 void RaidGruulsLairStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
+    // General
+    multipliers.push_back(new GruulsLairDelayDpsCooldownsMultiplier(botAI));
+
     // High King Maulgar
-    multipliers.push_back(new HighKingMaulgarDelayBloodlustAndHeroismMultiplier(botAI));
     multipliers.push_back(new HighKingMaulgarControlTankActionsMultiplier(botAI));
+    multipliers.push_back(new HighKingMaulgarRestrictTauntingMultiplier(botAI));
+    multipliers.push_back(new HighKingMaulgarDisableDpsAssistMultiplier(botAI));
     multipliers.push_back(new HighKingMaulgarAvoidWhirlwindMultiplier(botAI));
-    multipliers.push_back(new HighKingMaulgarDisableArcaneShotOnKroshMultiplier(botAI));
-    multipliers.push_back(new HighKingMaulgarDisableMageTankAoeMultiplier(botAI));
+    multipliers.push_back(new HighKingMaulgarControlHunterActionsMultiplier(botAI));
+    multipliers.push_back(new HighKingMaulgarControlMageTankActionsMultiplier(botAI));
 
     // Gruul the Dragonkiller
-    multipliers.push_back(new GruulTheDragonkillerDelayBloodlustAndHeroismMultiplier(botAI));
     multipliers.push_back(new GruulTheDragonkillerControlTankMovementMultiplier(botAI));
     multipliers.push_back(new GruulTheDragonkillerStaySpreadForShatterMultiplier(botAI));
+    multipliers.push_back(new GruulTheDragonkillerControlAvoidanceMultiplier(botAI));
+    multipliers.push_back(new GruulTheDragonkillerHoldWhileSnaredMultiplier(botAI));
 }

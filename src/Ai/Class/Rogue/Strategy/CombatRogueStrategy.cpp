@@ -3,7 +3,6 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#include "DpsRogueStrategy.h"
 #include "CreateNextAction.h"
 #include "AttackAction.h"
 #include "ReachTargetActions.h"
@@ -11,11 +10,12 @@
 #include "RogueComboActions.h"
 #include "RogueFinishingActions.h"
 #include "RogueOpeningActions.h"
+#include "CombatRogueStrategy.h"
 
-class DpsRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
+class CombatRogueStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {
 public:
-    DpsRogueStrategyActionNodeFactory()
+    CombatRogueStrategyActionNodeFactory()
     {
         creators["sinister strike"] = &sinister_strike;
         creators["kick"] = &kick;
@@ -58,12 +58,12 @@ private:
     }
 };
 
-DpsRogueStrategy::DpsRogueStrategy(PlayerbotAI* botAI) : GenericRogueStrategy(botAI)
+CombatRogueStrategy::CombatRogueStrategy(PlayerbotAI* botAI) : GenericRogueStrategy(botAI)
 {
-    actionNodeFactories.Add(new DpsRogueStrategyActionNodeFactory());
+    actionNodeFactories.Add(new CombatRogueStrategyActionNodeFactory());
 }
 
-std::vector<NextAction> DpsRogueStrategy::getDefaultActions()
+std::vector<NextAction> CombatRogueStrategy::getDefaultActions()
 {
     return {
         CreateNextAction<CastKillingSpreeAction>(ACTION_DEFAULT + 0.1f),
@@ -71,7 +71,7 @@ std::vector<NextAction> DpsRogueStrategy::getDefaultActions()
     };
 }
 
-void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+void CombatRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericRogueStrategy::InitTriggers(triggers);
 

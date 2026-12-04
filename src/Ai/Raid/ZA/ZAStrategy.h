@@ -7,12 +7,13 @@
 #define _PLAYERBOT_RAIDZULAMANSTRATEGY_H_
 
 #include "Strategy.h"
+#include <string>
+#include <vector>
 
 class RaidZulAmanStrategy : public Strategy
 {
 public:
     RaidZulAmanStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
-
     std::string const getName() override { return "zulaman"; }
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;

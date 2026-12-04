@@ -3,20 +3,19 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#ifndef _PLAYERBOT_DPSROGUESTRATEGY_H
-#define _PLAYERBOT_DPSROGUESTRATEGY_H
+#pragma once
 
 #include "GenericRogueStrategy.h"
 
 class PlayerbotAI;
 
-class DpsRogueStrategy : public GenericRogueStrategy
+class CombatRogueStrategy : public GenericRogueStrategy
 {
 public:
-    DpsRogueStrategy(PlayerbotAI* botAI);
+    CombatRogueStrategy(PlayerbotAI* botAI);
 
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
-    std::string const getName() override { return "dps"; }
+    std::string const getName() override { return "combat"; }
     std::vector<NextAction> getDefaultActions() override;
 };
 
@@ -66,5 +65,3 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "cc"; }
 };
-
-#endif

@@ -382,6 +382,9 @@ bool NewRpgWanderRandomAction::Execute(Event)
 
 bool NewRpgWanderNpcAction::Execute(Event)
 {
+    if (SearchQuestGiverAndAcceptOrReward())
+        return true;
+
     NewRpgInfo& info = this->botAI->rpgInfo;
 
     NewRpgInfo::WanderNpc* const dataPtr = std::get_if<NewRpgInfo::WanderNpc>(&info.data);

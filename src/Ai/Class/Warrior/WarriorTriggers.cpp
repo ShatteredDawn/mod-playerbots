@@ -36,63 +36,19 @@ bool VigilanceTrigger::IsActive()
         return false;
     }
 
-    Player* currentVigilanceTarget = nullptr;
-    Player* mainTank = nullptr;
-    Player* assistTank1 = nullptr;
-    Player* assistTank2 = nullptr;
-    Player* highestGearScorePlayer = nullptr;
-    uint32 highestGearScore = 0;
-
-    // Iterate once through the group to gather all necessary information
     for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
     {
         Player* member = ref->GetSource();
         if (!member || member == bot || !member->IsAlive())
             continue;
 
-        // Check if member has Vigilance applied by the bot
-        if (!currentVigilanceTarget && botAI->HasAura("vigilance", member, false, true))
-        {
-            currentVigilanceTarget = member;
-        }
-
-        // Identify Main Tank
-        if (!mainTank && botAI->IsMainTank(member))
-        {
-            mainTank = member;
-        }
-
-        // Identify Assist Tanks
-        if (assistTank1 == nullptr && botAI->IsAssistTankOfIndex(member, 0))
-        {
-            assistTank1 = member;
-        }
-        else if (assistTank2 == nullptr && botAI->IsAssistTankOfIndex(member, 1))
-        {
-            assistTank2 = member;
-        }
-
-        // Determine Highest Gear Score
-        uint32 gearScore = botAI->GetEquipGearScore(member/*, false, false*/);
-        if (gearScore > highestGearScore)
-        {
-            highestGearScore = gearScore;
-            highestGearScorePlayer = member;
-        }
+        // The action casts Vigilance on dps, but the trigger fails if any party member has
+        // Vigilance from the bot (so the player can have a bot cast Vigilance on any group member).
+        if (member->HasAura(SPELL_VIGILANCE, bot->GetGUID()))
+            return false;
     }
 
-    // Determine the highest-priority target
-    Player* highestPriorityTarget = mainTank ? mainTank :
-                                      (assistTank1 ? assistTank1 :
-                                      (assistTank2 ? assistTank2 : highestGearScorePlayer));
-
-    // Trigger if no Vigilance is active or the current target is not the highest-priority target
-    if (!currentVigilanceTarget || currentVigilanceTarget != highestPriorityTarget)
-    {
-        return true;
-    }
-
-    return false; // No need to reassign Vigilance
+    return true;
 }
 
 bool ShatteringThrowTrigger::IsActive()

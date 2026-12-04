@@ -10,12 +10,22 @@
 
 void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    // General
+    triggers.push_back(
+        new TriggerNode(
+            "zul'aman no encounter in progress",
+            {
+                CreateNextAction<ZulAmanResetEncounterStatesAction>(ACTION_EMERGENCY + 10.0f)
+            }
+        )
+    );
+
     // Trash
     triggers.push_back(
         new TriggerNode(
             "amani'shi medicine man summoned ward",
             {
-                CreateNextAction<AmanishiMedicineManMarkWardAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<AmanishiMedicineManMarkWardAction>(ACTION_RAID)
             }
         )
     );
@@ -25,25 +35,25 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "akil'zon pulling boss",
             {
-                CreateNextAction<AkilzonMisdirectBossToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<AkilzonMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "akil'zon boss engaged by main tank",
+            "akil'zon should be tanked",
             {
-                CreateNextAction<AkilzonTanksPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<AzilzonTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "akil'zon boss casts static disruption",
+            "akil'zon spread for static disruption",
             {
-                CreateNextAction<AkilzonSpreadRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<AkilzonSpreadRangedAction>(ACTION_RAID)
             }
         )
     );
@@ -59,9 +69,9 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "akil'zon bots need to prepare for electrical storm",
+            "akil'zon should track electrical storm",
             {
-                CreateNextAction<AkilzonManageElectricalStormTimerAction>(ACTION_EMERGENCY + 10.0f)
+                CreateNextAction<AkilzonStartElectricalStormTimerAction>(ACTION_EMERGENCY + 10.0f)
             }
         )
     );
@@ -71,14 +81,14 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "nalorakk pulling boss",
             {
-                CreateNextAction<NalorakkMisdirectBossToMainTankAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<NalorakkMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "nalorakk boss switches forms",
+            "nalorakk both forms should be tanked",
             {
                 CreateNextAction<NalorakkTanksPositionBossAction>(ACTION_EMERGENCY + 1.0f)
             }
@@ -87,9 +97,9 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "nalorakk boss casts surge",
+            "nalorakk spread for surge",
             {
-                CreateNextAction<NalorakkSpreadRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<NalorakkSpreadRangedAction>(ACTION_RAID)
             }
         )
     );
@@ -99,32 +109,32 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "jan'alai pulling boss",
             {
-                CreateNextAction<JanalaiMisdirectBossToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<JanalaiMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "jan'alai boss engaged by main tank",
+            "jan'alai should be tanked",
             {
-                CreateNextAction<JanalaiTanksPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<JanalaiTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "jan'alai boss casts flame breath",
+            "jan'alai spread for flame breath",
             {
-                CreateNextAction<JanalaiSpreadRangedInCircleAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<JanalaiSpreadRangedInCircleAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "jan'alai boss summoning fire bombs",
+            "jan'alai is fire bombing",
             {
                 CreateNextAction<JanalaiAvoidFireBombsAction>(ACTION_EMERGENCY + 6.0f)
             }
@@ -135,7 +145,7 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "jan'alai amani'shi hatchers spawned",
             {
-                CreateNextAction<JanalaiMarkAmanishiHatchersAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<JanalaiMarkAmanishiHatchersAction>(ACTION_RAID + 1.0f)
             }
         )
     );
@@ -145,34 +155,34 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "halazzi pulling boss",
             {
-                CreateNextAction<HalazziMisdirectBossToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<HalazziMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "halazzi boss engaged by main tank",
+            "halazzi should be tanked",
             {
-                CreateNextAction<HalazziMainTankPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HalazziTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "halazzi boss summons spirit lynx",
+            "halazzi spirit lynx has appeared",
             {
-                CreateNextAction<HalazziFirstAssistTankAttackSpiritLynxAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HalazziFirstAssistTankAttackSpiritLynxAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "halazzi determining dps target",
+            "halazzi should focus dps",
             {
-                CreateNextAction<HalazziAssignDpsPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HalazziDpsAttackTotemAndBossAction>(ACTION_RAID)
             }
         )
     );
@@ -182,41 +192,32 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hex lord malacrass pulling boss",
             {
-                CreateNextAction<HexLordMalacrassMisdirectBossToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<HexLordMalacrassMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "hex lord malacrass determining kill order",
+            "hex lord malacrass should prioritize adds",
             {
-                CreateNextAction<HexLordMalacrassAssignDpsPriorityAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<HexLordMalacrassAssignDpsPriorityAction>(ACTION_EMERGENCY)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "hex lord malacrass boss is channeling whirlwind",
+            "hex lord malacrass channeling whirlwind",
             {
-                CreateNextAction<HexLordMalacrassRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<HexLordMalacrassRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "hex lord malacrass boss has spell reflection",
-            {
-                CreateNextAction<HexLordMalacrassCastersStopAttackingAction>(ACTION_EMERGENCY + 6.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "hex lord malacrass boss placed freezing trap",
+            "hex lord malacrass freezing trap placed",
             {
                 CreateNextAction<HexLordMalacrassMoveAwayFromFreezingTrapAction>(ACTION_EMERGENCY + 1.0f)
             }
@@ -226,45 +227,54 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
     // Zul'jin
     triggers.push_back(
         new TriggerNode(
-            "zul'jin main tank needs aggro upon pull or phase change",
+            "zul'jin pulling boss",
             {
-                CreateNextAction<ZuljinMisdirectBossToMainTankAction>(ACTION_RAID + 2.0f)
+                CreateNextAction<ZuljinMisdirectionToMainTankAction>(ACTION_RAID + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "zul'jin boss engaged by main tank",
+            "zul'jin should be tanked",
             {
-                CreateNextAction<ZuljinTanksPositionBossAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<ZuljinTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "zul'jin boss is channeling whirlwind in troll form",
+            "zul'jin channeling whirlwind in troll form",
             {
-                CreateNextAction<ZuljinRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 6.0f)
+                CreateNextAction<ZuljinRunAwayFromWhirlwindAction>(ACTION_EMERGENCY + 1.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "zul'jin boss is summoning cyclones in eagle form",
+            "zul'jin creeping paralysis in bear form",
             {
-                CreateNextAction<ZuljinAvoidCyclonesAction>(ACTION_EMERGENCY + 1.0f)
+                CreateNextAction<ZuljinMassDispelCreepingParalysisAction>(ACTION_EMERGENCY + 6.0f)
             }
         )
     );
 
     triggers.push_back(
         new TriggerNode(
-            "zul'jin boss casts aoe abilities in dragonhawk form",
+            "zul'jin summoning cyclones in eagle form",
             {
-                CreateNextAction<ZuljinSpreadRangedAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<ZuljinPositionRangedForCyclonesAction>(ACTION_RAID)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "zul'jin spread for dragonhawk aoe",
+            {
+                CreateNextAction<ZuljinSpreadRangedAction>(ACTION_RAID)
             }
         )
     );
@@ -272,33 +282,29 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
 void RaidZulAmanStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
+    // General
+    multipliers.push_back(new ZulAmanDelayDpsCooldownsMultiplier(botAI));
+    multipliers.push_back(new ZulAmanDisableTankActionsMultiplier(botAI));
+    multipliers.push_back(new ZulAmanControlMisdirectionMultiplier(botAI));
+    multipliers.push_back(new ZulAmanDisableCombatFormationMoveMultiplier(botAI));
+    multipliers.push_back(new ZulAmanAvoidWhirlwindMultiplier(botAI));
+
     // Akil'zon <Eagle Avatar>
-    multipliers.push_back(new AkilzonDisableCombatFormationMoveMultiplier(this->botAI));
     multipliers.push_back(new AkilzonStayInEyeOfTheStormMultiplier(this->botAI));
 
-    // Nalorakk <Bear Avatar>
-    multipliers.push_back(new NalorakkDisableTankActionsMultiplier(this->botAI));
-    multipliers.push_back(new NalorakkControlMisdirectionMultiplier(this->botAI));
-
     // Jan'alai <Dragonhawk Avatar>
-    multipliers.push_back(new JanalaiDisableTankActionsMultiplier(this->botAI));
-    multipliers.push_back(new JanalaiDisableCombatFormationMoveMultiplier(this->botAI));
     multipliers.push_back(new JanalaiStayAwayFromFireBombsMultiplier(this->botAI));
     multipliers.push_back(new JanalaiDoNotCrowdControlHatchersMultiplier(this->botAI));
-    multipliers.push_back(new JanalaiDelayBloodlustAndHeroismMultiplier(this->botAI));
 
     // Halazzi <Lynx Avatar>
-    multipliers.push_back(new HalazziDisableTankActionsMultiplier(this->botAI));
-    multipliers.push_back(new HalazziControlMisdirectionMultiplier(this->botAI));
+    multipliers.push_back(new HalazziDisableAutoDpsTargetingMultiplier(botAI));
 
     // Hex Lord Malacrass
-    multipliers.push_back(new HexLordMalacrassAvoidWhirlwindMultiplier(this->botAI));
-    multipliers.push_back(new HexLordMalacrassStopAttackingDuringSpellReflectionMultiplier(this->botAI));
-    multipliers.push_back(new HexLordMalacrassDoNotDispelUnstableAfflictionMultiplier(this->botAI));
+    multipliers.push_back(new HexLordMalacrassUnstableAfflictionMultiplier(botAI));
+    multipliers.push_back(new HexLordMalacrassSpellReflectionMultiplier(botAI));
+    multipliers.push_back(new HexLordMalacrassStayAwayFromFreezingTrapMultiplier(botAI));
 
     // Zul'jin
-    multipliers.push_back(new ZuljinDisableTankFaceMultiplier(this->botAI));
-    multipliers.push_back(new ZuljinAvoidWhirlwindMultiplier(this->botAI));
-    multipliers.push_back(new ZuljinDisableAvoidAoeMultiplier(this->botAI));
-    multipliers.push_back(new ZuljinDelayBloodlustAndHeroismMultiplier(this->botAI));
+    multipliers.push_back(new ZuljinStopAttackingDuringPhaseChangeMultiplier(botAI));
+    multipliers.push_back(new ZuljinEagleDisableAvoidAoeMultiplier(botAI));
 }
