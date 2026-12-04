@@ -4,8 +4,9 @@
  */
 
 #include "FrostMageStrategy.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "MageActions.h"
+#include "PetsAction.h"
 
 FrostMageStrategy::FrostMageStrategy(PlayerbotAI* botAI) : GenericMageStrategy(botAI)
 {

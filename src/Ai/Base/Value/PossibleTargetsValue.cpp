@@ -111,7 +111,7 @@ bool PossibleTargetsValue::AcceptUnit(Unit* unit)
 
     // Level difference check
     const int8_t levelDifference = unit->GetLevel() - bot->GetLevel();
-    const uint8_t absLevelDifference = std::abs<uint8_t>(levelDifference);
+    const int8_t absLevelDifference = std::abs<int8_t>(levelDifference);
 
     // Extreme difference - do not attack
     if (levelDifference >= EXTREME_LEVEL_DIFF)

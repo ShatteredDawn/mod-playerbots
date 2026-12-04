@@ -5,9 +5,10 @@
 
 #include "GenericHunterNonCombatStrategy.h"
 #include "EquipAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "HunterActions.h"
 #include "ImbueAction.h"
+#include "PetsAction.h"
 
 GenericHunterNonCombatStrategy::GenericHunterNonCombatStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)
 {

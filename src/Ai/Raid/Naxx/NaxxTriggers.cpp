@@ -142,6 +142,16 @@ bool GrobbulusCloudTrigger::IsActive()
     return true;
 }
 
+bool HeiganMeleeTrigger::IsActive()
+{
+    return PlayerbotAI::IsMelee(bot) && helper.UpdateBossAI();
+}
+
+bool HeiganRangedTrigger::IsActive()
+{
+    return PlayerbotAI::IsRanged(bot) && helper.UpdateBossAI();
+}
+
 bool RazuviousTankTrigger::IsActive()
 {
     const Difficulty diff = this->bot->GetRaidDifficulty();

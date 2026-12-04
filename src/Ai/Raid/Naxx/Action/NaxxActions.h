@@ -8,7 +8,6 @@
 
 #include "Action.h"
 #include "AttackAction.h"
-#include "GenericActions.h"
 #include "MovementActions.h"
 #include "NaxxBossHelper.h"
 #include "PlayerbotAI.h"
@@ -67,6 +66,42 @@ public:
 
 private:
     float distance;
+};
+
+class HeiganDanceAction : public MovementAction
+{
+public:
+    HeiganDanceAction(PlayerbotAI* ai, std::string name)
+        : MovementAction(ai, name), helper(ai)
+    {
+    }
+
+protected:
+    bool MoveToWaypoint(uint32 index, float distance);
+    bool MoveToPlatform(float distance);
+
+    HeiganBossHelper helper;
+    int32 lastWaypoint = -1;
+};
+
+class HeiganMeleeDanceAction : public HeiganDanceAction
+{
+public:
+    HeiganMeleeDanceAction(PlayerbotAI* ai)
+        : HeiganDanceAction(ai, "heigan dance melee")
+    {
+    }
+    bool Execute(Event event) override;
+};
+
+class HeiganRangedDanceAction : public HeiganDanceAction
+{
+public:
+    HeiganRangedDanceAction(PlayerbotAI* ai)
+        : HeiganDanceAction(ai, "heigan dance ranged")
+    {
+    }
+    bool Execute(Event event) override;
 };
 
 class ThaddiusAttackNearestPetAction : public AttackAction

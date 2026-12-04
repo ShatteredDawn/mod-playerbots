@@ -7,7 +7,7 @@
 #include "CancelChannelAction.h"
 #include "CreateNextAction.h"
 #include "EquipAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "HunterActions.h"
 
 class GenericHunterStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>

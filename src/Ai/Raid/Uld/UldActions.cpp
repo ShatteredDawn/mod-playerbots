@@ -123,7 +123,7 @@ bool FlameLeviathanVehicleAction::MoveAvoidChasing(Unit* target)
         if (bot->GetExactDist(corners[avoidChaseIdx]) < 5.0f && target->GetExactDist(bot) < 50.0f)
             avoidChaseIdx = (avoidChaseIdx + 1) % corners.size();
     }
-    const Position& to = corners[avoidChaseIdx];
+    Position const& to = corners[avoidChaseIdx];
     return MoveTo(bot->GetMap()->GetId(), to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), false, false, false,
                   false, MovementPriority::MOVEMENT_COMBAT);
 }
@@ -994,7 +994,7 @@ bool RazorscaleHarpoonAction::Execute(Event)
         return false;
 
     // Retrieve harpoon data from the helper
-    const std::vector<RazorscaleBossHelper::HarpoonData>& harpoonData = razorscaleHelper.GetHarpoonData();
+    std::vector<RazorscaleBossHelper::HarpoonData> const& harpoonData = razorscaleHelper.GetHarpoonData();
 
     GameObject* closestHarpoon = nullptr;
     float minDistance = std::numeric_limits<float>::max();
@@ -1084,7 +1084,7 @@ bool RazorscaleHarpoonAction::isUseful()
     if (!boss || !boss->IsAlive())
         return false;
 
-    const std::vector<RazorscaleBossHelper::HarpoonData>& harpoonData = razorscaleHelper.GetHarpoonData();
+    std::vector<RazorscaleBossHelper::HarpoonData> const& harpoonData = razorscaleHelper.GetHarpoonData();
 
     for (auto const& harpoon : harpoonData)
     {
@@ -2625,7 +2625,7 @@ bool MimironPhase4MarkDpsAction::Execute(Event)
 bool MimironCheatAction::Execute(Event)
 {
     GuidVector targets = AI_VALUE(GuidVector, "nearest npcs");
-    for (const ObjectGuid& guid : targets)
+    for (ObjectGuid const& guid : targets)
     {
         Unit* unit = botAI->GetUnit(guid);
         if (!unit || !unit->IsAlive())
@@ -2815,7 +2815,7 @@ bool YoggSaronMarkTargetAction::Execute(Event)
 
         uint64_t lowestHealth = std::numeric_limits<uint64_t>::max();
         Unit* lowestHealthUnit = nullptr;
-        for (const ObjectGuid& guid : targets)
+        for (ObjectGuid const& guid : targets)
         {
             Unit* unit = botAI->GetUnit(guid);
             if (!unit || !unit->IsAlive())

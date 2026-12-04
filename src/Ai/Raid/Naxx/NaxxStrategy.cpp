@@ -50,6 +50,24 @@ void RaidNaxxStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         )
     );
 
+    // Heigan the Unclean
+    triggers.push_back(
+        new TriggerNode(
+            "heigan melee",
+            {
+                CreateNextAction<HeiganMeleeDanceAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "heigan ranged",
+            {
+                CreateNextAction<HeiganRangedDanceAction>(ACTION_RAID + 1.0f)
+            }
+        )
+    );
     // Kel'Thuzad
     triggers.push_back(
         new TriggerNode(
@@ -221,6 +239,9 @@ void RaidNaxxStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(
         new GrobbulusMultiplier(this->botAI)
+    );
+    multipliers.push_back(
+        new HeiganDanceMultiplier(this->botAI)
     );
     multipliers.push_back(
         new LoathebGenericMultiplier(this->botAI)

@@ -63,7 +63,7 @@ public:
         this->bot->ClearUnitState(UNIT_STATE_CHASE);
         this->bot->ClearUnitState(UNIT_STATE_FOLLOW);
 
-        this->botAI->InterruptSpell();
+        this->bot->CastStop();
 
         if (this->bot->isMoving())
             this->bot->StopMoving();

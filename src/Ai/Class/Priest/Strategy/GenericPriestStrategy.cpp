@@ -5,12 +5,13 @@
 
 #include "GenericPriestStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "GenericPriestStrategyActionNodeFactory.h"
 #include "HealPriestStrategy.h"
 #include "ImbueAction.h"
 #include "MovementActions.h"
 #include "PriestActions.h"
+#include "PetsAction.h"
 
 GenericPriestStrategy::GenericPriestStrategy(PlayerbotAI* botAI) : RangedCombatStrategy(botAI)
 {

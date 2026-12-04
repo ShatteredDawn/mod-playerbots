@@ -6,8 +6,9 @@
 #include "GenericWarlockNonCombatStrategy.h"
 #include "AiFactory.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "WarlockActions.h"
+#include "PetsAction.h"
 
 class GenericWarlockNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

@@ -5,7 +5,7 @@
 
 #include "DpsPaladinStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "PaladinActions.h"
 #include "ReachTargetActions.h"
 

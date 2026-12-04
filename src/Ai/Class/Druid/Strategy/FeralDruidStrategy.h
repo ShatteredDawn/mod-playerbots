@@ -7,7 +7,7 @@
 
 #include "DruidActions.h"
 #include "DruidShapeshiftActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "GenericDruidStrategy.h"
 
 constexpr uint32 SPELL_CAT_FORM  = 768;

@@ -7,7 +7,7 @@
 
 #include "CreateNextAction.h"
 #include "DKActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 
 class FrostDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

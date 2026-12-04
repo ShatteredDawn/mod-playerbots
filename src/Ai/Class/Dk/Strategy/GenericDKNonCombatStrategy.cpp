@@ -6,7 +6,7 @@
 #include "GenericDKNonCombatStrategy.h"
 #include "CreateNextAction.h"
 #include "DKActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ImbueAction.h"
 
 GenericDKNonCombatStrategy::GenericDKNonCombatStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)

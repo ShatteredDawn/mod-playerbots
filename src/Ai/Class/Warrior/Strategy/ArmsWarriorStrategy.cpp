@@ -5,7 +5,7 @@
 
 #include "ArmsWarriorStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ReachTargetActions.h"
 #include "WarriorActions.h"
 

@@ -6,9 +6,10 @@
 #include "ShamanNonCombatStrategy.h"
 #include "AiFactory.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ShamanActions.h"
 #include "Strategy.h"
+#include "PetsAction.h"
 
 class ShamanNonCombatStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

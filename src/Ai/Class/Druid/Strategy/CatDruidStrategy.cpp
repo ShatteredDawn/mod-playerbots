@@ -9,7 +9,7 @@
 #include "DruidActions.h"
 #include "DruidCatActions.h"
 #include "DruidShapeshiftActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ReachTargetActions.h"
 
 class CatDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>

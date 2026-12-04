@@ -5,7 +5,7 @@
 
 #include "FuryWarriorStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "WarriorActions.h"
 
 class FuryWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>

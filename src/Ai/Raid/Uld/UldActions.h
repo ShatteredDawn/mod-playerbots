@@ -9,7 +9,7 @@
 #include "Action.h"
 #include "AttackAction.h"
 #include "BossAuraActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "GenericSpellActions.h"
 #include "MovementActions.h"
 #include "PlayerbotAI.h"

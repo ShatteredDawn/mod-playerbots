@@ -10,10 +10,11 @@
 #include "DruidActions.h"
 #include "DruidCatActions.h"
 #include "DruidShapeshiftActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "AiFactory.h"
 #include "FeralDruidStrategy.h"
 #include "MageActions.h"
+#include "PetsAction.h"
 
 class GenericDruidStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

@@ -4,7 +4,7 @@
  */
 
 #include "TankWarriorStrategy.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 
 class TankWarriorStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

@@ -5,7 +5,7 @@
 
 #include "DpsRogueStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ReachTargetActions.h"
 #include "RogueActions.h"
 #include "RogueComboActions.h"
@@ -98,7 +98,16 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "slice and dice",
             {
-                CreateNextAction<CastSliceAndDiceAction>(ACTION_HIGH + 2.0f)
+                CreateNextAction<CastSliceAndDiceAction>(ACTION_HIGH + 5.0f)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "riposte",
+            {
+                CreateNextAction<CastRiposteAction>(ACTION_HIGH + 4.0f)
             }
         )
     );
@@ -164,24 +173,6 @@ void DpsRogueStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "kick on enemy healer",
             {
                 CreateNextAction<CastKickOnEnemyHealerAction>(ACTION_INTERRUPT + 1.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "light aoe",
-            {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 3.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "blade flurry",
-                {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 2.0f)
             }
         )
     );
@@ -356,7 +347,7 @@ void RogueAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "light aoe",
             {
-                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH)
+                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 4.0f)
             }
         )
     );
@@ -377,6 +368,15 @@ void RogueBoostStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
             "adrenaline rush",
             {
                 CreateNextAction<CastAdrenalineRushAction>(ACTION_HIGH + 2.0f)
+            }
+        )
+    );
+
+    triggers.push_back(
+        new TriggerNode(
+            "blade flurry",
+            {
+                CreateNextAction<CastBladeFlurryAction>(ACTION_HIGH + 4.0f)
             }
         )
     );

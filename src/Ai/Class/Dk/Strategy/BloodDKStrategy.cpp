@@ -8,7 +8,7 @@
 #include "CreateNextAction.h"
 #include "DKActions.h"
 #include "ActionNode.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 
 class BloodDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

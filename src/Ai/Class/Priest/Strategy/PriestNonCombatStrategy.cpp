@@ -6,10 +6,11 @@
 #include "PriestNonCombatStrategy.h"
 
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ImbueAction.h"
 #include "PriestActions.h"
 #include "PriestNonCombatStrategyActionNodeFactory.h"
+#include "PetsAction.h"
 
 PriestNonCombatStrategy::PriestNonCombatStrategy(PlayerbotAI* botAI) : NonCombatStrategy(botAI)
 {

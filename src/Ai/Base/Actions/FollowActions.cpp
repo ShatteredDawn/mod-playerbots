@@ -1,6 +1,7 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
  */
 
 #include "FollowActions.h"
@@ -19,9 +20,6 @@
 #include "Position.h"
 #include "ServerFacade.h"
 #include "Transport.h"
-#include <algorithm>
-#include <array>
-#include <cmath>
 
 Transport* FollowAction::getTransportForPosTolerant(Map& map, WorldObject& ref, uint32_t phaseMask, float x, float y, float z)
 {
@@ -220,7 +218,7 @@ HandleMovingTransportsResultEnum FollowAction::handleMovingTransports(Player& ma
     if (boardingPointResult.found)
     {
         destX = boardingPointResult.x;
-        destY = boardingPointResult.z;
+        destY = boardingPointResult.y;
         destZ = boardingPointResult.z;
     }
 
@@ -254,11 +252,7 @@ HandleMovingTransportsResultEnum FollowAction::handleMovingTransports(Player& ma
         this->bot->SetStandState(UNIT_STAND_STATE_STAND);
     }
 
-    if (this->bot->IsNonMeleeSpellCast(true))
-    {
-        this->bot->CastStop();
-        this->botAI->InterruptSpell();
-    }
+    this->bot->CastStop();
 
     MotionMaster* const motionMaster = this->bot->GetMotionMaster();
 

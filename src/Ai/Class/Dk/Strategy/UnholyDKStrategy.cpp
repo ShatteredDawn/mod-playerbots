@@ -6,7 +6,8 @@
 #include "UnholyDKStrategy.h"
 #include "CreateNextAction.h"
 #include "DKActions.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
+#include "PetsAction.h"
 
 class UnholyDKStrategyActionNodeFactory : public NamedObjectFactory<ActionNode>
 {

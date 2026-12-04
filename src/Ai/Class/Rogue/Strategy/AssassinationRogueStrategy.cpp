@@ -6,7 +6,7 @@
 
 #include "AssassinationRogueStrategy.h"
 #include "CreateNextAction.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ReachTargetActions.h"
 #include "RogueActions.h"
 #include "RogueComboActions.h"

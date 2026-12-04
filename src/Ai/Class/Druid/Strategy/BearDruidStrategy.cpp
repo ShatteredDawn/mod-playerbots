@@ -7,7 +7,7 @@
 
 #include "CreateNextAction.h"
 #include "ActionNode.h"
-#include "GenericActions.h"
+#include "AttackAction.h"
 #include "ReachTargetActions.h"
 #include "DruidActions.h"
 #include "DruidShapeshiftActions.h"
