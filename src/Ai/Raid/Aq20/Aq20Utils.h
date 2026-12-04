@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDAQ20UTILS_H
-#define _PLAYERBOT_RAIDAQ20UTILS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "GameObject.h"
 #include "Unit.h"
@@ -11,5 +16,3 @@ public:
     static int32 GetOssirianDebuffTimeRemaining(Unit& ossirian);
     static GameObject* GetNearestCrystal(Unit& ossirian);
 };
-
-#endif

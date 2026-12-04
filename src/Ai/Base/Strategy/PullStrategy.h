@@ -1,10 +1,13 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * Ported from the CMaNGOS playerbots project (https://github.com/cmangos/playerbots), GPL v2,
+ * with modifications for AzerothCore.
+ * Original authors:
+ *   ike3 <ike@email.org> - original author
+ *   Sebastiaan Keek (mostlikely4r) <sebastiaan.keek@gmail.com>
+ *   David Parra Ausina (Flekz) <davidparraausina@gmail.com>
  */
 
-#ifndef _PLAYERBOT_PULLSTRATEGY_H
-#define _PLAYERBOT_PULLSTRATEGY_H
+#pragma once
 
 #include "NextAction.h"
 #include "Strategy.h"
@@ -99,5 +102,3 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     std::string const getName() override { return "pull back"; }
 };
-
-#endif

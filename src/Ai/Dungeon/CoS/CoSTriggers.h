@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONCOSTRIGGERS_H
-#define _PLAYERBOT_WOTLKDUNGEONCOSTRIGGERS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "Trigger.h"
 #include "PlayerbotAIConfig.h"
@@ -25,5 +30,3 @@ public:
     EpochRangedTrigger(PlayerbotAI* ai) : Trigger(ai, "chrono-lord epoch ranged") {}
     bool IsActive() override;
 };
-
-#endif

@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDOSTRIGGERCONTEXT_H
-#define _PLAYERBOT_RAIDOSTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "OSTriggers.h"
@@ -27,5 +32,3 @@ private:
     static Trigger* twilight_portal_enter(PlayerbotAI* ai) { return new TwilightPortalEnterTrigger(ai); }
     static Trigger* twilight_portal_exit(PlayerbotAI* ai) { return new TwilightPortalExitTrigger(ai); }
 };
-
-#endif

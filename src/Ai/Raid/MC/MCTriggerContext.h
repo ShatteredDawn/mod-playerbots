@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDMCTRIGGERCONTEXT_H
-#define _PLAYERBOT_RAIDMCTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "BossAuraTriggers.h"
 #include "NamedObjectContext.h"
@@ -46,5 +51,3 @@ private:
     static Trigger* ragnaros_fire_resistance(PlayerbotAI* botAI) { return new BossFireResistanceTrigger(botAI, "ragnaros"); }
     static Trigger* core_hound_mark(PlayerbotAI* botAI) { return new McCoreHoundMarkTrigger(botAI); }
 };
-
-#endif

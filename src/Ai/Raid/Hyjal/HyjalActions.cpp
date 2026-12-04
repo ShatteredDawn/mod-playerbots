@@ -262,7 +262,9 @@ bool AnetheronMainTankPositionBossAction::Execute(Event /*event*/)
     if (!anetheron)
         return false;
 
-    MarkTargetWithSquare(bot, anetheron);
+    if (MarkTargetWithSquare(bot, anetheron))
+        return true;
+
     SetRtiTarget(botAI, "square", anetheron);
 
     if (bot->GetVictim() != anetheron)
@@ -337,7 +339,7 @@ bool AnetheronSpreadRangedInCircleAction::Execute(Event /*event*/)
     {
         constexpr float safeDistFromPlayer = 6.0f;
         constexpr uint32 minInterval = 2000;
-        if (Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer))
+        if (Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer))
             return FleePosition(nearestPlayer->GetPosition(), safeDistFromPlayer, minInterval);
     }
 
@@ -392,7 +394,9 @@ bool AnetheronFirstAssistTankPickUpInfernalsAction::Execute(Event /*event*/)
     if (!infernal)
         return false;
 
-    MarkTargetWithDiamond(bot, infernal);
+    if (MarkTargetWithDiamond(bot, infernal))
+        return true;
+
     SetRtiTarget(botAI, "diamond", infernal);
 
     if (bot->GetVictim() != infernal)
@@ -666,7 +670,7 @@ bool KazrogalLowManaBotTakeDefensiveMeasuresAction::Execute(Event /*event*/)
 
     constexpr float safeDistance = 16.0f;
 
-    Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistance);
+    Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistance);
     if (!nearestPlayer)
         return false;
 
@@ -731,7 +735,9 @@ bool AzgalorMainTankPositionBossAction::Execute(Event /*event*/)
     if (!azgalor)
         return false;
 
-    MarkTargetWithStar(bot, azgalor);
+    if (MarkTargetWithStar(bot, azgalor))
+        return true;
+
     SetRtiTarget(botAI, "star", azgalor);
 
     if (bot->GetVictim() != azgalor)
@@ -803,7 +809,7 @@ bool AzgalorDisperseRangedAction::Execute(Event /*event*/)
     }
     else if (!doomguard || bot->GetTarget() != doomguard->GetGUID())
     {
-        Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer);
+        Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer);
         if (nearestPlayer)
             return FleePosition(nearestPlayer->GetPosition(), safeDistFromPlayer);
     }
@@ -909,7 +915,9 @@ bool AzgalorFirstAssistTankPositionDoomguardAction::Execute(Event /*event*/)
 
     if (Unit* doomguard = AI_VALUE2(Unit*, "find target", "lesser doomguard"))
     {
-        MarkTargetWithCircle(bot, doomguard);
+        if (MarkTargetWithCircle(bot, doomguard))
+            return true;
+
         SetRtiTarget(botAI, "circle", doomguard);
 
         if (bot->GetVictim() != doomguard)
@@ -1109,7 +1117,7 @@ bool ArchimondeSpreadToAvoidAirBurstAction::Execute(Event /*event*/)
 
     if (botAI->IsRanged(bot))
     {
-        Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer);
+        Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer);
         if (nearestPlayer &&
             FleePosition(nearestPlayer->GetPosition(), safeDistFromPlayer, minInterval))
         {

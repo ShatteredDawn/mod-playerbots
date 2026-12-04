@@ -1,10 +1,13 @@
 /*
- * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license, you may redistribute it
- * and/or modify it under version 3 of the License, or (at your option), any later version.
+ * Ported from the CMaNGOS playerbots project (https://github.com/cmangos/playerbots), GPL v2,
+ * with modifications for AzerothCore.
+ * Original authors:
+ *   Sebastiaan Keek (mostlikely4r) <sebastiaan.keek@gmail.com> - original author
+ *   David Parra Ausina (Flekz) <davidparraausina@gmail.com>
+ *   celguar <celguar@gmail.com>
  */
 
-#ifndef _PLAYERBOT_INVITETOGROUPACTION_H
-#define _PLAYERBOT_INVITETOGROUPACTION_H
+#pragma once
 
 #include "Action.h"
 #include "Player.h"
@@ -75,5 +78,3 @@ public:
     LfgAction(PlayerbotAI* botAI, std::string name = "lfg") : InviteToGroupAction(botAI, name) {}
     bool Execute(Event event) override;
 };
-
-#endif

@@ -45,8 +45,8 @@ void StrengthOfEarthTotemStrategy::InitTriggers(std::vector<TriggerNode*>& trigg
     );
 }
 
-StoneclawTotemStrategy::StoneclawTotemStrategy(PlayerbotAI* botAI) : GenericShamanStrategy(botAI) {}
-void StoneclawTotemStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
+StoneskinTotemStrategy::StoneskinTotemStrategy(PlayerbotAI* botAI) : GenericShamanStrategy(botAI) {}
+void StoneskinTotemStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
     GenericShamanStrategy::InitTriggers(triggers);
     triggers.push_back(

@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDAQ20TRIGGERCONTEXT_H
-#define _PLAYERBOT_RAIDAQ20TRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "Aq20Triggers.h"
@@ -15,5 +20,3 @@ public:
 private:
     static Trigger* move_to_crystal(PlayerbotAI* ai) { return new Aq20MoveToCrystalTrigger(ai); }
 };
-
-#endif

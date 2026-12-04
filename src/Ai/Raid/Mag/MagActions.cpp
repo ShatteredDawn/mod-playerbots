@@ -19,19 +19,25 @@ bool MagtheridonMainTankAttackFirstThreeChannelersAction::Execute(Event)
     if (Creature* channelerSquare = GetChanneler(bot, SOUTH_CHANNELER))
     {
         channelerTarget = channelerSquare;
-        MarkTargetWithSquare(bot, channelerSquare);
+        if (MarkTargetWithSquare(bot, channelerSquare))
+            return true;
+
         SetRtiTarget(botAI, "square", channelerSquare);
     }
     else if (Creature* channelerStar = GetChanneler(bot, WEST_CHANNELER))
     {
         channelerTarget = channelerStar;
-        MarkTargetWithStar(bot, channelerStar);
+        if (MarkTargetWithStar(bot, channelerStar))
+            return true;
+
         SetRtiTarget(botAI, "star", channelerStar);
     }
     else if (Creature* channelerCircle = GetChanneler(bot, EAST_CHANNELER))
     {
         channelerTarget = channelerCircle;
-        MarkTargetWithCircle(bot, channelerCircle);
+        if (MarkTargetWithCircle(bot, channelerCircle))
+            return true;
+
         SetRtiTarget(botAI, "circle", channelerCircle);
     }
 
@@ -62,7 +68,9 @@ bool MagtheridonFirstAssistTankAttackNWChannelerAction::Execute(Event)
     if (!channelerDiamond)
         return false;
 
-    MarkTargetWithDiamond(bot, channelerDiamond);
+    if (MarkTargetWithDiamond(bot, channelerDiamond))
+        return true;
+
     SetRtiTarget(botAI, "diamond", channelerDiamond);
 
     if (bot->GetVictim() != channelerDiamond)
@@ -96,7 +104,9 @@ bool MagtheridonSecondAssistTankAttackNEChannelerAction::Execute(Event)
     if (!channelerTriangle)
         return false;
 
-    MarkTargetWithTriangle(bot, channelerTriangle);
+    if (MarkTargetWithTriangle(bot, channelerTriangle))
+        return true;
+
     SetRtiTarget(botAI, "triangle", channelerTriangle);
 
     if (bot->GetVictim() != channelerTriangle)
@@ -180,7 +190,9 @@ bool MagtheridonAssignDpsPriorityAction::Execute(Event)
     // Listed in order of priority
     if (Creature* channelerSquare   = GetChanneler(bot, SOUTH_CHANNELER))
     {
-        MarkTargetWithSquare(bot, channelerSquare);
+        if (MarkTargetWithSquare(bot, channelerSquare))
+            return true;
+
         SetRtiTarget(botAI, "square", channelerSquare);
 
         if (bot->GetTarget() != channelerSquare->GetGUID())
@@ -188,7 +200,9 @@ bool MagtheridonAssignDpsPriorityAction::Execute(Event)
     }
     else if (Creature* channelerStar = GetChanneler(bot, WEST_CHANNELER))
     {
-        MarkTargetWithStar(bot, channelerStar);
+        if (MarkTargetWithStar(bot, channelerStar))
+            return true;
+
         SetRtiTarget(botAI, "star", channelerStar);
 
         if (bot->GetTarget() != channelerStar->GetGUID())
@@ -196,7 +210,9 @@ bool MagtheridonAssignDpsPriorityAction::Execute(Event)
     }
     else if (Creature* channelerCircle = GetChanneler(bot, EAST_CHANNELER))
     {
-        MarkTargetWithCircle(bot, channelerCircle);
+        if (MarkTargetWithCircle(bot, channelerCircle))
+            return true;
+
         SetRtiTarget(botAI, "circle", channelerCircle);
 
         if (bot->GetTarget() != channelerCircle->GetGUID())
@@ -204,7 +220,9 @@ bool MagtheridonAssignDpsPriorityAction::Execute(Event)
     }
     else if (Creature* channelerDiamond = GetChanneler(bot, NORTHWEST_CHANNELER))
     {
-        MarkTargetWithDiamond(bot, channelerDiamond);
+        if (MarkTargetWithDiamond(bot, channelerDiamond))
+            return true;
+
         SetRtiTarget(botAI, "diamond", channelerDiamond);
 
         if (bot->GetTarget() != channelerDiamond->GetGUID())
@@ -212,7 +230,9 @@ bool MagtheridonAssignDpsPriorityAction::Execute(Event)
     }
     else if (Creature* channelerTriangle = GetChanneler(bot, NORTHEAST_CHANNELER))
     {
-        MarkTargetWithTriangle(bot, channelerTriangle);
+        if (MarkTargetWithTriangle(bot, channelerTriangle))
+            return true;
+
         SetRtiTarget(botAI, "triangle", channelerTriangle);
 
         if (bot->GetTarget() != channelerTriangle->GetGUID())
@@ -304,7 +324,9 @@ bool MagtheridonMainTankPositionBossAction::Execute(Event)
     if (!magtheridon)
         return false;
 
-    MarkTargetWithCross(bot, magtheridon);
+    if (MarkTargetWithCross(bot, magtheridon))
+        return true;
+
     SetRtiTarget(botAI, "cross", magtheridon);
 
     if (bot->GetVictim() != magtheridon)
@@ -357,7 +379,7 @@ bool MagtheridonSpreadRangedAction::Execute(Event)
 
     constexpr float safeDistFromPlayer = 6.0f;
     constexpr uint32 minInterval = 1000;
-    if (Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer))
+    if (Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistFromPlayer))
         return FleePosition(nearestPlayer->GetPosition(), safeDistFromPlayer, minInterval);
 
     return false;

@@ -1,5 +1,11 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONUPTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONUPTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
+
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -19,5 +25,3 @@ class WotlkDungeonUPTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* whirlwind(PlayerbotAI* ai) { return new SkadiWhirlwindTrigger(ai); }
         static Trigger* bane(PlayerbotAI* ai) { return new YmironBaneTrigger(ai); }
 };
-
-#endif

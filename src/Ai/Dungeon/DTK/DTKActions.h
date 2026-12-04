@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONDTKACTIONS_H
-#define _PLAYERBOT_WOTLKDUNGEONDTKACTIONS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "Action.h"
 #include "AttackAction.h"
@@ -63,5 +68,3 @@ class CastTouchOfLifeAction : public CastSpellAction
 public:
     CastTouchOfLifeAction(PlayerbotAI* botAI) : CastSpellAction(botAI, "touch of life") {}
 };
-
-#endif

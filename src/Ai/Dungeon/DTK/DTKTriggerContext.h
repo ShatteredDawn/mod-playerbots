@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONDTKTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONDTKTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -24,5 +29,3 @@ class WotlkDungeonDTKTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* gift_of_tharonja(PlayerbotAI* ai) { return new GiftOfTharonjaTrigger(ai); }
         static Trigger* tharonja_out_of_melee(PlayerbotAI* ai) { return new TwoTriggers(ai, "gift of tharon'ja", "enemy out of melee"); }
 };
-
-#endif

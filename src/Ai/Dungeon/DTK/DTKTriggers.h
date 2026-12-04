@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONDTKTRIGGERS_H
-#define _PLAYERBOT_WOTLKDUNGEONDTKTRIGGERS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "Trigger.h"
 #include "PlayerbotAIConfig.h"
@@ -50,5 +55,3 @@ public:
     GiftOfTharonjaTrigger(PlayerbotAI* ai) : Trigger(ai, "gift of tharon'ja") {}
     bool IsActive() override;
 };
-
-#endif

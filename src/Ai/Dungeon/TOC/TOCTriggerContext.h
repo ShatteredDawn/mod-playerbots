@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONTOCTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONTOCTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -23,5 +28,3 @@ class WotlkDungeonToCTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* toc_mounted(PlayerbotAI* ai) { return new ToCMountedTrigger(ai); }
         static Trigger* toc_eadric(PlayerbotAI* ai) { return new ToCEadricTrigger(ai); }
 };
-
-#endif

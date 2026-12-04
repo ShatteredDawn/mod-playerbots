@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONANTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONANTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -21,5 +26,3 @@ class WotlkDungeonANTriggerContext : public NamedObjectContext<Trigger>
         // static Trigger* anubarak_impale(PlayerbotAI* ai) { return new AnubarakImpaleTrigger(ai); }
         static Trigger* anubarak_pound(PlayerbotAI* ai) { return new AnubarakPoundTrigger(ai); }
 };
-
-#endif

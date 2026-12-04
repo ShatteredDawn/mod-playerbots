@@ -1,3 +1,9 @@
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
 #include "ICCStrategy.h"
 
 #include "CreateNextAction.h"
@@ -430,27 +436,9 @@ void RaidIccStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "icc sindragosa main tank mystic buffet",
-            {
-                CreateNextAction<UniversalTauntAction>(ACTION_EMERGENCY + 3.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
             "icc sindragosa frost bomb",
             {
                 CreateNextAction<IccSindragosaFrostBombAction>(ACTION_RAID + 7.0f)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
-            "icc sindragosa tank swap position",
-            {
-                CreateNextAction<IccSindragosaTankSwapPositionAction>(ACTION_EMERGENCY + 2.0f)
             }
         )
     );

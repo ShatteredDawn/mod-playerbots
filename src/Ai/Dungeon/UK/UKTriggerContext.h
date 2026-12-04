@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONUKTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONUKTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -27,5 +32,3 @@ class WotlkDungeonUKTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* ingvar_smash_tank_return(PlayerbotAI* ai) { return new IngvarSmashTankReturnTrigger(ai); }
         static Trigger* not_behind_ingvar(PlayerbotAI* ai) { return new NotBehindIngvarTrigger(ai); }
 };
-
-#endif

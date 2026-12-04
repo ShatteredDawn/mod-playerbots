@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONOCCTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONOCCTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -29,5 +34,3 @@ class WotlkDungeonOccTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* arcane_explosion(PlayerbotAI* ai) { return new UromArcaneExplosionTrigger(ai); }
         static Trigger* time_bomb(PlayerbotAI* ai) { return new UromTimeBombTrigger(ai); }
 };
-
-#endif

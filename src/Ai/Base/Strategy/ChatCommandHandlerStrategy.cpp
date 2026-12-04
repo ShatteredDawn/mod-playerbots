@@ -48,6 +48,8 @@
 #include "PetsAction.h"
 #include "PetAttackAction.h"
 #include "LootRollAction.h"
+#include "RemoveAuraAction.h"
+#include "OutfitAction.h"
 
 class ChatCommandActionNodeFactoryInternal : public NamedObjectFactory<ActionNode>
 {
@@ -445,6 +447,7 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     this->supported.push_back({ "maintenance", CreateNextAction<MaintenanceAction>(relevance).factory });
     this->supported.push_back({ "remove glyph", CreateNextAction<RemoveGlyphAction>(relevance).factory });
     this->supported.push_back({ "autogear", CreateNextAction<AutoGearAction>(relevance).factory });
+    this->supported.push_back({ "autogear bis", CreateNextAction<BisGearAction>(relevance).factory });
     this->supported.push_back({ "equip upgrade", CreateNextAction<EquipUpgradeAction>(relevance).factory });
     this->supported.push_back({ "chat", CreateNextAction<ChangeChatAction>(relevance).factory });
     this->supported.push_back({ "home", CreateNextAction<SetHomeAction>(relevance).factory });
@@ -474,6 +477,7 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     this->supported.push_back({ "cancel aquatic form", CreateNextAction<CastCancelAquaticFormAction>(relevance).factory});
     this->supported.push_back({ "sendmail", CreateNextAction<SendMailAction>(relevance).factory });
     this->supported.push_back({ "mail", CreateNextAction<MailAction>(relevance).factory });
+    this->supported.push_back({ "outfit", CreateNextAction<OutfitAction>(relevance).factory });
     this->supported.push_back({ "go", CreateNextAction<GoAction>(relevance).factory });
     this->supported.push_back({ "debug", CreateNextAction<DebugAction>(relevance).factory });
     this->supported.push_back({ "cdebug", CreateNextAction<DebugAction>(relevance).factory });
@@ -483,6 +487,7 @@ ChatCommandHandlerStrategy::ChatCommandHandlerStrategy(PlayerbotAI* botAI) : Pas
     this->supported.push_back({ "craft", CreateNextAction<SetCraftAction>(relevance).factory });
     this->supported.push_back({ "flag", CreateNextAction<FlagAction>(relevance).factory });
     this->supported.push_back({ "range", CreateNextAction<RangeAction>(relevance).factory });
+    this->supported.push_back({ "ra", CreateNextAction<RemoveAuraAction>(relevance).factory });
     this->supported.push_back({ "give leader", CreateNextAction<GiveLeaderAction>(relevance).factory });
     this->supported.push_back({ "cheat", CreateNextAction<CheatAction>(relevance).factory });
     this->supported.push_back({ "ginvite", CreateNextAction<GuildInviteAction>(relevance).factory });

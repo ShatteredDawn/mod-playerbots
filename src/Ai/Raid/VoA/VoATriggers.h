@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDVOATRIGGERS_H
-#define _PLAYERBOT_RAIDVOATRIGGERS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "EventMap.h"
 #include "GenericTriggers.h"
@@ -46,5 +51,3 @@ public:
     EmalonFallFromFloorTrigger(PlayerbotAI* ai) : Trigger(ai, "emalon fall from floor trigger") {}
     bool IsActive() override;
 };
-
-#endif

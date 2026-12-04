@@ -77,7 +77,7 @@ void ShadowPriestAoeStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "shadow word: pain on attacker",
             {
-                CreateNextAction<CastPowerWordPainOnAttackerAction>(ACTION_NORMAL + 5.0f)
+                CreateNextAction<CastShadowWordPainOnAttackerAction>(ACTION_NORMAL + 5.0f)
             }
         )
     );
@@ -129,7 +129,7 @@ void ShadowPriestDebuffStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
         new TriggerNode(
             "shadow word: pain",
             {
-                CreateNextAction<CastPowerWordPainAction>(ACTION_HIGH + 1.0f)
+                CreateNextAction<CastShadowWordPainAction>(ACTION_HIGH + 1.0f)
             }
         )
     );

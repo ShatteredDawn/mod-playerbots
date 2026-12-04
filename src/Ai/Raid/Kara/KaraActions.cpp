@@ -22,14 +22,13 @@ bool ManaWarpStunCreatureBeforeWarpBreachAction::Execute(Event)
     if (!manaWarp)
         return false;
 
-    static const std::array<const char*, 8> spells =
+    static const std::array<const char*, 7> spells =
     {
         "bash",
         "concussion blow",
         "hammer of justice",
         "kidney shot",
         "maim",
-        "revenge stun",
         "shadowfury",
         "shockwave"
     };
@@ -51,8 +50,11 @@ bool AttumenTheHuntsmanMarkTargetAction::Execute(Event)
     Unit* attumenMounted = GetFirstAliveUnitByEntry(botAI, NPC_ATTUMEN_THE_HUNTSMAN_MOUNTED);
     if (attumenMounted)
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
-            MarkTargetWithStar(bot, attumenMounted);
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID) &&
+            MarkTargetWithStar(bot, attumenMounted))
+        {
+            return true;
+        }
 
         SetRtiTarget(botAI, "star", attumenMounted);
 
@@ -64,8 +66,11 @@ bool AttumenTheHuntsmanMarkTargetAction::Execute(Event)
     }
     else if (Unit* midnight = AI_VALUE2(Unit*, "find target", "midnight"))
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
-            MarkTargetWithStar(bot, midnight);
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID) &&
+            MarkTargetWithStar(bot, midnight))
+        {
+            return true;
+        }
 
         if (!botAI->IsAssistTankOfIndex(bot, 0))
         {
@@ -93,7 +98,9 @@ bool AttumenTheHuntsmanSplitBossesAction::Execute(Event)
     if (!attumen)
         return false;
 
-    MarkTargetWithSquare(bot, attumen);
+    if (MarkTargetWithSquare(bot, attumen))
+        return true;
+
     SetRtiTarget(botAI, "square", attumen);
 
     if (bot->GetVictim() != attumen)
@@ -102,7 +109,7 @@ bool AttumenTheHuntsmanSplitBossesAction::Execute(Event)
     if (attumen->GetVictim() == bot && midnight->GetVictim() != bot)
     {
         const float safeDistance = 6.0f;
-        Unit* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistance);
+        Player* nearestPlayer = GetNearestPlayerInRadius(bot, safeDistance);
         if (nearestPlayer && attumen->GetExactDist2d(nearestPlayer) < safeDistance)
             return MoveFromGroup(safeDistance + 2.0f);
     }
@@ -165,7 +172,9 @@ bool MoroesMainTankAttackBossAction::Execute(Event)
     if (!moroes)
         return false;
 
-    MarkTargetWithCircle(bot, moroes);
+    if (MarkTargetWithCircle(bot, moroes))
+        return true;
+
     SetRtiTarget(botAI, "circle", moroes);
 
     if (bot->GetVictim() != moroes)
@@ -177,20 +186,20 @@ bool MoroesMainTankAttackBossAction::Execute(Event)
 // Mark targets with skull in the recommended kill order
 bool MoroesMarkTargetAction::Execute(Event)
 {
-    Unit* dorothea = AI_VALUE2(Unit*, "find target", "baroness dorothea millstipe");
-    Unit* catriona = AI_VALUE2(Unit*, "find target", "lady catriona von'indi");
-    Unit* keira = AI_VALUE2(Unit*, "find target", "lady keira berrybuck");
-    Unit* rafe = AI_VALUE2(Unit*, "find target", "baron rafe dreuger");
-    Unit* robin = AI_VALUE2(Unit*, "find target", "lord robin daris");
-    Unit* crispin = AI_VALUE2(Unit*, "find target", "lord crispin ference");
-    Unit* target = GetFirstAliveUnit({dorothea, catriona, keira, rafe, robin, crispin});
-
-    if (target)
+    static const std::array<const char*, 6> moroesGuests =
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
-            MarkTargetWithSkull(bot, target);
+        "baroness dorothea millstipe",
+        "lady catriona von'indi",
+        "lady keira berrybuck",
+        "baron rafe dreuger",
+        "lord robin daris",
+        "lord crispin ference"
+    };
 
-        SetRtiTarget(botAI, "skull", target);
+    for (const char* name : moroesGuests)
+    {
+        if (Unit* guest = AI_VALUE2(Unit*, "find target", name))
+            return MarkTargetWithSkull(bot, guest);
     }
 
     return false;
@@ -369,7 +378,7 @@ bool RomuloAndJulianneMarkTargetAction::Execute(Event)
         target = (romulo->GetHealthPct() >= julianne->GetHealthPct()) ? romulo : julianne;
 
     if (target)
-        MarkTargetWithSkull(bot, target);
+        return MarkTargetWithSkull(bot, target);
 
     return false;
 }
@@ -379,16 +388,11 @@ bool RomuloAndJulianneMarkTargetAction::Execute(Event)
 // Mark targets with skull in the recommended kill order
 bool WizardOfOzMarkTargetAction::Execute(Event)
 {
-    Unit* dorothee = AI_VALUE2(Unit*, "find target", "dorothee");
-    Unit* tito = AI_VALUE2(Unit*, "find target", "tito");
-    Unit* roar = AI_VALUE2(Unit*, "find target", "roar");
-    Unit* strawman = AI_VALUE2(Unit*, "find target", "strawman");
-    Unit* tinhead = AI_VALUE2(Unit*, "find target", "tinhead");
-    Unit* crone = AI_VALUE2(Unit*, "find target", "the crone");
-    Unit* target = GetFirstAliveUnit({dorothee, tito, roar, strawman, tinhead, crone});
-
-    if (target)
-        MarkTargetWithSkull(bot, target);
+    for (const char* name : GetOzTargets())
+    {
+        if (Unit* target = AI_VALUE2(Unit*, "find target", name))
+            return MarkTargetWithSkull(bot, target);
+    }
 
     return false;
 }
@@ -405,17 +409,10 @@ bool WizardOfOzScorchStrawmanAction::Execute(Event)
 
 // The Curator
 
-// Prioritize destroying Astral Flares
 bool TheCuratorMarkAstralFlareAction::Execute(Event)
 {
-    Unit* flare = AI_VALUE2(Unit*, "find target", "astral flare");
-    if (!flare)
-        return false;
-
-    if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
-        MarkTargetWithSkull(bot, flare);
-
-    SetRtiTarget(botAI, "skull", flare);
+    if (Unit* flare = AI_VALUE2(Unit*, "find target", "astral flare"))
+        return MarkTargetWithSkull(bot, flare);
 
     return false;
 }
@@ -428,7 +425,9 @@ bool TheCuratorPositionBossAction::Execute(Event)
     if (!curator)
         return false;
 
-    MarkTargetWithCircle(bot, curator);
+    if (MarkTargetWithCircle(bot, curator))
+        return true;
+
     SetRtiTarget(botAI, "circle", curator);
 
     if (bot->GetVictim() != curator)
@@ -459,7 +458,7 @@ bool TheCuratorPositionBossAction::Execute(Event)
 bool TheCuratorSpreadRangedAction::Execute(Event)
 {
     const float minDistance = 5.0f;
-    Unit* nearestPlayer = GetNearestPlayerInRadius(bot, minDistance);
+    Player* nearestPlayer = GetNearestPlayerInRadius(bot, minDistance);
 
     if (nearestPlayer)
     {
@@ -476,13 +475,18 @@ bool TheCuratorSpreadRangedAction::Execute(Event)
 // Prioritize (1) Demon Chains, (2) Kil'rek, (3) Illhoof
 bool TerestianIllhoofMarkTargetAction::Execute(Event)
 {
-    Unit* demonChains = GetFirstAliveUnitByEntry(botAI, NPC_DEMON_CHAINS);
-    Unit* kilrek = GetFirstAliveUnitByEntry(botAI, NPC_KILREK);
-    Unit* illhoof = AI_VALUE2(Unit*, "find target", "terestian illhoof");
+    static const std::array<const char*, 3> illhoofTargets =
+    {
+        "demon chains",
+        "kil'rek",
+        "terestian illhoof"
+    };
 
-    Unit* target = GetFirstAliveUnit({demonChains, kilrek, illhoof});
-    if (target)
-        MarkTargetWithSkull(bot, target);
+    for (const char* name : illhoofTargets)
+    {
+        if (Unit* target = AI_VALUE2(Unit*, "find target", name))
+            return MarkTargetWithSkull(bot, target);
+    }
 
     return false;
 }
@@ -526,10 +530,8 @@ bool ShadeOfAranStopMovingDuringFlameWreathAction::Execute(Event)
 // Mark Conjured Elementals with skull so DPS can burn them down
 bool ShadeOfAranMarkConjuredElementalAction::Execute(Event)
 {
-    Unit* elemental = GetFirstAliveUnitByEntry(botAI, NPC_CONJURED_ELEMENTAL);
-
-    if (elemental)
-        MarkTargetWithSkull(bot, elemental);
+    if (Unit* elemental = GetFirstAliveUnitByEntry(botAI, NPC_CONJURED_ELEMENTAL))
+        return MarkTargetWithSkull(bot, elemental);
 
     return false;
 }
@@ -1013,7 +1015,7 @@ bool NetherspiteManageTimersAndTrackersAction::Execute(Event)
     if (netherspite->GetHealth() == netherspite->GetMaxHealth() &&
         !netherspite->HasAura(SPELL_GREEN_BEAM_HEAL))
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
             netherspiteDpsWaitTimer.insert_or_assign(instanceId, now);
 
         if (botAI->IsTank(bot) && !bot->HasAura(SPELL_RED_BEAM_DEBUFF))
@@ -1024,7 +1026,7 @@ bool NetherspiteManageTimersAndTrackersAction::Execute(Event)
     }
     else if (netherspite->HasAura(SPELL_NETHERSPITE_BANISHED))
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
             netherspiteDpsWaitTimer.erase(instanceId);
 
         if (botAI->IsTank(bot))
@@ -1035,7 +1037,7 @@ bool NetherspiteManageTimersAndTrackersAction::Execute(Event)
     }
     else if (!netherspite->HasAura(SPELL_NETHERSPITE_BANISHED))
     {
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
             netherspiteDpsWaitTimer.try_emplace(instanceId, now);
 
         if (botAI->IsTank(bot) && bot->HasAura(SPELL_RED_BEAM_DEBUFF))
@@ -1265,7 +1267,8 @@ bool NightbaneGroundPhasePositionBossAction::Execute(Event)
     if (!nightbane)
         return false;
 
-    MarkTargetWithSkull(bot, nightbane);
+    if (MarkTargetWithSkull(bot, nightbane))
+        return true;
 
     if (bot->GetVictim() != nightbane)
         return Attack(nightbane);
@@ -1404,7 +1407,8 @@ bool NightbaneFlightPhaseMovementAction::Execute(Event)
     if (!nightbane || nightbane->GetPositionZ() <= NIGHTBANE_FLIGHT_Z)
         return false;
 
-    MarkTargetWithMoon(bot, nightbane);
+    if (MarkTargetWithMoon(bot, nightbane))
+        return true;
 
     Unit* botTarget = botAI->GetUnit(bot->GetTarget());
     if (botTarget && botTarget == nightbane)
@@ -1463,7 +1467,7 @@ bool NightbaneManageTimersAndTrackersAction::Execute(Event)
         if (botAI->IsRanged(bot))
             nightbaneRangedStep.erase(botGuid);
 
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
             nightbaneDpsWaitTimer.erase(instanceId);
     }
     // Erase flight phase timer and Rain of Bones tracker on ground phase and start DPS wait timer
@@ -1471,7 +1475,7 @@ bool NightbaneManageTimersAndTrackersAction::Execute(Event)
     {
         nightbaneRainOfBonesHit.erase(botGuid);
 
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
         {
             nightbaneFlightPhaseStartTimer.erase(instanceId);
             nightbaneDpsWaitTimer.try_emplace(instanceId, now);
@@ -1487,7 +1491,7 @@ bool NightbaneManageTimersAndTrackersAction::Execute(Event)
         if (botAI->IsRanged(bot))
             nightbaneRangedStep.erase(botGuid);
 
-        if (IsMechanicTrackerBot(botAI, bot, KARAZHAN_MAP_ID, nullptr))
+        if (IsMechanicTrackerBot(bot, KARAZHAN_MAP_ID))
         {
             nightbaneDpsWaitTimer.erase(instanceId);
             nightbaneFlightPhaseStartTimer.try_emplace(instanceId, now);

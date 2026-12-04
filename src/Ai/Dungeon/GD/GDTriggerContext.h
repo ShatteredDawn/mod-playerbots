@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_WOTLKDUNGEONGDTRIGGERCONTEXT_H
-#define _PLAYERBOT_WOTLKDUNGEONGDTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "NamedObjectContext.h"
 #include "AiObjectContext.h"
@@ -19,5 +24,3 @@ class WotlkDungeonGDTriggerContext : public NamedObjectContext<Trigger>
         static Trigger* snake_wrap(PlayerbotAI* ai) { return new SladranSnakeWrapTrigger(ai); }
         static Trigger* whirling_slash(PlayerbotAI* ai) { return new GaldarahWhirlingSlashTrigger(ai); }
 };
-
-#endif

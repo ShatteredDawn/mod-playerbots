@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_TBCDUNGEONAUCHENAICRYPTSTRIGGERCONTEXT_H
-#define _PLAYERBOT_TBCDUNGEONAUCHENAICRYPTSTRIGGERCONTEXT_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "AiObjectContext.h"
 #include "TriggerContext.h"
@@ -31,5 +36,3 @@ private:
     static Trigger* shirrak_ranged_keep_distance(
         PlayerbotAI* botAI) { return new ShirrakRangedKeepDistanceTrigger(botAI); }
 };
-
-#endif

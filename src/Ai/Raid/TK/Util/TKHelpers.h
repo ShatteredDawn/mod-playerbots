@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDTEMPESTKEEPHELPERS_H_
-#define _PLAYERBOT_RAIDTEMPESTKEEPHELPERS_H_
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include <ctime>
 #include <unordered_map>
@@ -154,5 +159,3 @@ namespace TempestKeepHelpers
     bool IsAnyLegendaryWeaponDead(Player* bot);
     bool HasEquippableItemForSlot(Player* bot, uint8 slot);
 }
-
-#endif

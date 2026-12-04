@@ -188,7 +188,7 @@ void PriestHealerDpsStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "healer should attack",
             {
-                CreateNextAction<CastPowerWordPainAction>(ACTION_DEFAULT + 0.5f),
+                CreateNextAction<CastShadowWordPainAction>(ACTION_DEFAULT + 0.5f),
                 CreateNextAction<CastHolyFireAction>(ACTION_DEFAULT + 0.4f),
                 CreateNextAction<CastSmiteAction>(ACTION_DEFAULT + 0.3f),
                 CreateNextAction<CastMindBlastAction>(ACTION_DEFAULT + 0.2f),

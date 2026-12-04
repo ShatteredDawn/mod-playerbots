@@ -1,5 +1,10 @@
-#ifndef _PLAYERBOT_RAIDMCMULTIPLIERS_H
-#define _PLAYERBOT_RAIDMCMULTIPLIERS_H
+/*
+ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
+ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
+ * or (at your option) any later version.
+ */
+
+#pragma once
 
 #include "Multiplier.h"
 
@@ -23,5 +28,3 @@ public:
     GolemaggMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "golemagg multiplier") {}
     float GetValue(Action& action) override;
 };
-
-#endif

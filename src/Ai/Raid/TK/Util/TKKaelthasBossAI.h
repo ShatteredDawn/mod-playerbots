@@ -1,5 +1,4 @@
-#ifndef _PLAYERBOT_RAIDTEMPESTKEEPKAELTHASBOSSAI_H_
-#define _PLAYERBOT_RAIDTEMPESTKEEPKAELTHASBOSSAI_H_
+#pragma once
 
 #include "ScriptedCreature.h"
 
@@ -50,5 +49,3 @@ private:
     uint8 _advisorsAlive;
     bool _transitionSceneReached = false;
 };
-
-#endif
