@@ -90,10 +90,10 @@ private:
     Position const _position;
 };
 
-class AzilzonTanksPositionBossAction : public ZulAmanTanksPositionBossAction
+class AkilzonTanksPositionBossAction : public ZulAmanTanksPositionBossAction
 {
 public:
-    AzilzonTanksPositionBossAction(PlayerbotAI* botAI)
+    AkilzonTanksPositionBossAction(PlayerbotAI* botAI)
         : ZulAmanTanksPositionBossAction(botAI, "akil'zon tanks position boss", "akil'zon", ZaHelpers::AKILZON_TANK_POSITION) {}
 };
 

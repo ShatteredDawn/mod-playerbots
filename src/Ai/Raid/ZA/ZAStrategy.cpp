@@ -44,7 +44,7 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "akil'zon should be tanked",
             {
-                CreateNextAction<AzilzonTanksPositionBossAction>(ACTION_RAID)
+                CreateNextAction<AkilzonTanksPositionBossAction>(ACTION_RAID)
             }
         )
     );
@@ -201,7 +201,7 @@ void RaidZulAmanStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "hex lord malacrass should prioritize adds",
             {
-                CreateNextAction<HexLordMalacrassAssignDpsPriorityAction>(ACTION_EMERGENCY)
+                CreateNextAction<HexLordMalacrassAssignDpsPriorityAction>(ACTION_RAID)
             }
         )
     );
