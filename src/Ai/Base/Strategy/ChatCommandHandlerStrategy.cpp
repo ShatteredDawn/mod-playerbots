@@ -366,7 +366,7 @@ void ChatCommandHandlerStrategy::InitTriggers(std::vector<TriggerNode*>& trigger
     );
     triggers.push_back(
         new TriggerNode(
-            "force rebuff",
+            "rebuff",
             {
                 CreateNextAction<ForceRebuffAction>(relevance)
             }
