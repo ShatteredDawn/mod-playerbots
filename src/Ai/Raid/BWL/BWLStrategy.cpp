@@ -172,15 +172,6 @@ void RaidBwlStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "bwl wild magic",
-            {
-                CreateNextAction<CastIceBlockAction>(ACTION_RAID)
-            }
-        )
-    );
-
-    triggers.push_back(
-        new TriggerNode(
             "bwl death talon wyrmguard tank",
             {
                 CreateNextAction<BwlDeathTalonWyrmguardTankMoveAwayAction>(ACTION_RAID)
