@@ -60,7 +60,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "magtheridon burning abyssal spawned",
             {
-                CreateNextAction<MagtheridonWarlockCcBurningAbyssalAction>(ACTION_RAID + 1.0f)
+                CreateNextAction<MagtheridonWarlockCcBurningAbyssalAction>(ACTION_RAID + 2.0f)
             }
         )
     );
@@ -103,7 +103,7 @@ void RaidMagtheridonStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(
         new TriggerNode(
-            "magtheridon need to manage timers and assignments",
+            "magtheridon should manage timers and assignments",
             {
                 CreateNextAction<MagtheridonUpdateTimersAndAssignmentsAction>(ACTION_EMERGENCY + 10.0f)
             }

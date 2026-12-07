@@ -126,7 +126,7 @@ void RaidHyjalStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
         new TriggerNode(
             "anetheron infernals should be tanked away",
             {
-                CreateNextAction<AnetheronBringInfernalToInfernalTankAction>(ACTION_EMERGENCY + 1.0f)
+                CreateNextAction<AnetheronInfernalTankTakePositionAction>(ACTION_EMERGENCY + 1.0f)
             }
         )
     );
